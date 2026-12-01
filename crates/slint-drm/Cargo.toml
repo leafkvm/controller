@@ -1,0 +1,31 @@
+[package]
+name = "slint-drm"
+version.workspace = true
+edition.workspace = true
+license = "GPL-3.0-only"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+i-slint-core = { workspace = true, default-features = false}
+drm.workspace = true
+nix = {workspace = true, features = ["fs"]}
+bytemuck.workspace = true
+log.workspace = true
+drm-ffi.workspace = true
+tokio = {workspace = true, features = ["full"]}
+leafkvm-evdev = { workspace = true, features = ["tokio"] }
+i-slint-common.workspace = true
+slint = { workspace = true, features = ["compat-1-2", "renderer-software"], default-features = false }
+tempfile.workspace = true
+leafkvm-common = { workspace = true, features = ["drm", "sendfd", "rk-rga"] }
+sendfd.workspace = true
+serde_json = { workspace = true }
+png.workspace = true
+rk-rga.workspace = true
+
+[features]
+default = []
+
+[dev-dependencies]
+husky-rs.workspace = true

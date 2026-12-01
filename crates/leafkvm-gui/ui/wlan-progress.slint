@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, VerticalBox, LineEdit, ComboBox, ScrollView, SpinBox } from "std-widgets.slint";
+import { LoadingSpinner } from "loading-spinner.slint";
+
+export component WlanProgress {
+  in-out property <string> current-wifi-ssid: "Some WLAN";
+  in-out property <bool> failed: true;
+  in property <string> fail-msg: "Some really long failed message here for example if the WLAN is not in range or the password is wrong or something like that";
+
+  callback dismissed();
+
+  wifi-connecting := TouchArea { // Msk any button below this component
+    Rectangle {
+      background: black;
+      VerticalLayout {
+        padding: 25px;
+        Text {
+          text: root.current-wifi-ssid;
+          color: white;
+          font-size: 20px;
+          horizontal-alignment: center;
+          overflow: elide;
+        }
+
+        Text {
+          text: !root.failed ? @tr("Connecting...") :
+            root.fail-msg == "WRONG_KEY" ? @tr("Wrong Key") :
+            root.fail-msg == "AUTH_FAILED" ? @tr("Wrong Password") :
+            root.fail-msg == "TIMEOUT" ? @tr("Timed Out") :
+            @tr("Failed to Connect");
+          color: white;
+          font-size: 18px;
+          horizontal-alignment: center;
+          overflow: elide;
+        }
+
+        if !root.failed : Rectangle {
+          LoadingSpinner { }
+          height: 60px;
+        }
+
+        // A request the server rejected: its error text is all there is to show.
+        if root.failed && root.fail-msg != "WRONG_KEY" && root.fail-msg != "AUTH_FAILED"
+          && root.fail-msg != "TIMEOUT" && root.fail-msg != "CONN_FAILED" : Text {
+          text: root.fail-msg;
+          color: lightgray;
+          font-size: 14px;
+          horizontal-alignment: center;
+          wrap: word-wrap;
+        }
+
+        VerticalLayout {
+          alignment: end;
+          HorizontalLayout {
+            padding-left: 80px;
+            padding-right: 80px;
+            Button {
+              text: root.failed ? @tr("Back") : @tr("Cancel");
+              height: 40px;
+              clicked => {
+                dismissed();
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

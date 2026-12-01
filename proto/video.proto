@@ -1,0 +1,213 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Video capture, shared encoder configuration, and EDID management.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+enum VideoInputError {
+    VIDEO_INPUT_ERROR_NONE = 0;
+    VIDEO_INPUT_ERROR_NO_SIGNAL = 1;
+    VIDEO_INPUT_ERROR_NO_LOCK = 2;
+    VIDEO_INPUT_ERROR_OUT_OF_RANGE = 3;
+}
+
+// Receiver bring-up progression.
+enum VideoInputStage {
+    VIDEO_INPUT_STAGE_UNKNOWN = 0;
+    VIDEO_INPUT_STAGE_NO_EDID = 1;
+    VIDEO_INPUT_STAGE_NO_SOURCE = 2;
+    VIDEO_INPUT_STAGE_CONNECTING = 3;
+    VIDEO_INPUT_STAGE_WAIT_CLOCK = 4;
+    VIDEO_INPUT_STAGE_LINK_SETUP = 5;
+    VIDEO_INPUT_STAGE_WAIT_INFOFRAME = 6;
+    VIDEO_INPUT_STAGE_WAIT_SYNC = 7;
+    VIDEO_INPUT_STAGE_LOCKED = 8;
+}
+
+// Reason the last receiver bring-up attempt failed before retrying.
+enum VideoInputFailure {
+    VIDEO_INPUT_FAILURE_NONE = 0;
+    VIDEO_INPUT_FAILURE_CLOCK_LOST = 1;
+    VIDEO_INPUT_FAILURE_LINK_SETUP = 2;
+    VIDEO_INPUT_FAILURE_INFOFRAME = 3;
+    VIDEO_INPUT_FAILURE_NO_SYNC = 4;
+    VIDEO_INPUT_FAILURE_SYNC_LOST = 5;
+    VIDEO_INPUT_FAILURE_BAD_TIMING = 6;
+    VIDEO_INPUT_FAILURE_FORMAT = 7;
+}
+
+enum VideoSourceEncoding {
+    VIDEO_SOURCE_ENCODING_UNSPECIFIED = 0;
+    VIDEO_SOURCE_ENCODING_RGB = 1;
+    VIDEO_SOURCE_ENCODING_YUV444 = 2;
+    VIDEO_SOURCE_ENCODING_YUV422 = 3;
+    VIDEO_SOURCE_ENCODING_YUV420 = 4;
+}
+
+enum VideoSourceRange {
+    VIDEO_SOURCE_RANGE_UNSPECIFIED = 0;
+    VIDEO_SOURCE_RANGE_LIMITED = 1;
+    VIDEO_SOURCE_RANGE_FULL = 2;
+}
+
+enum VideoSourceColorSpace {
+    VIDEO_SOURCE_COLOR_SPACE_UNSPECIFIED = 0;
+    VIDEO_SOURCE_COLOR_SPACE_BT601_525 = 1;
+    VIDEO_SOURCE_COLOR_SPACE_BT601_625 = 2;
+    VIDEO_SOURCE_COLOR_SPACE_BT709 = 3;
+    VIDEO_SOURCE_COLOR_SPACE_BT2020_NCL = 4;
+}
+
+message VideoSourceColor {
+    VideoSourceEncoding encoding = 1;
+    uint32 bits_per_component = 2;
+    VideoSourceRange range = 3;
+    VideoSourceColorSpace space = 4;
+}
+
+// Receiver timings normalized to full pixel dimensions for YUV420.
+message VideoSourceTimings {
+    uint64 pixel_clock_hz = 1;
+    uint32 horizontal_active = 2;
+    uint32 horizontal_total = 3;
+    uint32 horizontal_front_porch = 4;
+    uint32 horizontal_sync_width = 5;
+    uint32 horizontal_back_porch = 6;
+    uint32 vertical_active = 7;
+    uint32 vertical_total = 8;
+    uint32 vertical_front_porch = 9;
+    uint32 vertical_sync_width = 10;
+    uint32 vertical_back_porch = 11;
+    bool horizontal_sync_positive = 12;
+    bool vertical_sync_positive = 13;
+    bool interlaced = 14;
+    uint64 frame_rate_numerator = 15;
+    uint64 frame_rate_denominator = 16;
+}
+
+message VideoInputState {
+    bool ready = 1;
+    VideoInputError error = 2;
+    uint32 width = 3;
+    uint32 height = 4;
+    double frames_per_second = 5;
+    VideoSourceTimings timings = 6; // present while `ready`
+    VideoSourceColor color = 7;     // present while `ready`
+    VideoInputStage stage = 8;
+    VideoInputFailure last_failure = 9;
+    uint32 failure_count = 10;      // consecutive failures; reset to 0 once locked
+    uint32 audio_sample_rate_hz = 11; // 0 when no audio is present
+}
+
+enum VideoCodec {
+    VIDEO_CODEC_H264 = 0;
+    VIDEO_CODEC_H265 = 1;
+}
+
+enum EncoderMode {
+    // Intra refresh (GDR) on, infinite GOP, bandwidth-estimated bitrate
+    // capped by `bitrate_kbps`.
+    ENCODER_MODE_BEST_EXPERIENCE = 0;
+    // Intra refresh off, infinite GOP, fixed target `bitrate_kbps` without BWE.
+    ENCODER_MODE_MINIMAL_BANDWIDTH = 1;
+}
+
+// AUTO negotiates a codec supported by all viewers; explicit choices do not
+// downgrade when an incompatible viewer connects.
+enum EncoderCodec {
+    ENCODER_CODEC_AUTO = 0;
+    ENCODER_CODEC_H264 = 1;
+    ENCODER_CODEC_H265 = 2;
+}
+
+message EncoderConfig {
+    EncoderMode mode = 1;
+    EncoderCodec codec = 2;
+    uint32 bitrate_kbps = 3; // 100..=120000
+    bool chroma444 = 4;
+}
+
+enum StreamState {
+    STREAM_STATE_OK = 0;
+    STREAM_STATE_NO_COMMON_CODEC = 1;
+}
+
+enum AutoBitrateState {
+    AUTO_BITRATE_STATE_UNSPECIFIED = 0;
+    AUTO_BITRATE_STATE_PROBING = 1;
+    AUTO_BITRATE_STATE_AT_CEILING = 2;
+    AUTO_BITRATE_STATE_ADAPTING = 3;
+    AUTO_BITRATE_STATE_CONGESTED = 4;
+}
+
+// Read-only, lazy: sampled on demand while the connection stats panel is open.
+message AutoBitrateStatus {
+    AutoBitrateState state = 1;
+    uint32 target_bitrate_kbps = 2;
+    uint32 estimated_bitrate_kbps = 3;
+}
+
+// Effective parameters of the running shared encoder. When stopped, only
+// `viewers` and `state` are populated.
+message StreamInfo {
+    optional VideoCodec codec = 1;
+    uint32 bitrate_kbps = 2;
+    bool auto_bitrate = 3;
+    bool chroma444 = 4;
+    bool intra_refresh = 5;
+    uint32 viewers = 6;
+    StreamState state = 7;
+}
+
+// AUTO selects VGA when a VGA converter is detected on the sense line, else HDMI.
+enum VideoInputMode {
+    VIDEO_INPUT_MODE_AUTO = 0;
+    VIDEO_INPUT_MODE_HDMI = 1;
+    VIDEO_INPUT_MODE_VGA = 2;
+}
+
+enum VideoInput {
+    VIDEO_INPUT_HDMI = 0;
+    VIDEO_INPUT_VGA = 1;
+}
+
+// `hdmi` and `vga` are file-store paths (files.proto) to `.hex` or `.json`
+// EDID entries.
+message EdidConfig {
+    VideoInputMode mode = 1;
+    string hdmi = 2;
+    string vga = 3;
+}
+
+// Currently active capture input and the outcome of applying its selected EDID.
+message ActiveVideoInput {
+    VideoInput input = 1;
+    bool vga_detected = 2;
+    // Empty when the selected EDID (or no-EDID marker) is presented;
+    // otherwise why applying it failed (receiver presents no EDID).
+    string edid_error = 3;
+}
+
+// Active source viewport inside the capture frame, used to remap absolute mouse input.
+message MouseCalibration {
+    uint32 x = 1;
+    uint32 y = 2;
+    uint32 w = 3;
+    uint32 h = 4;
+    uint32 frame_width = 5;
+    uint32 frame_height = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+// Detects the active viewport bounding box from one captured frame.
+message CalibrateResolutionRequest {}

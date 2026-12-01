@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Interactive PTY channel (`/api/ws?channel=terminal` or WebRTC `terminal`
+// data channel; requires `full` tier). Client sends `open` first and waits
+// for `ready` before sending `input`; closing the channel terminates the PTY.
+
+message TerminalSize {
+    uint32 rows = 1; // 0 = default (24), else 1..65535
+    uint32 cols = 2; // 0 = default (80), else 1..65535
+}
+
+message TerminalOpen {
+    uint32 rows = 1; // 0 = default (24), else 1..65535
+    uint32 cols = 2; // 0 = default (80), else 1..65535
+    // Omit to start the login shell; otherwise executed directly without a shell.
+    optional string executable = 3;
+    repeated string args = 4; // requires `executable`; excludes argv[0]
+}
+
+message TerminalClientMessage {
+    oneof msg {
+        TerminalOpen open = 1;
+        bytes input = 2;
+        TerminalSize resize = 3;
+    }
+}
+
+message TerminalReady {}
+
+message TerminalExit {
+    optional int32 exit_code = 1;
+    optional string error = 2;
+}
+
+message TerminalServerMessage {
+    oneof msg {
+        TerminalReady ready = 1;
+        bytes output = 2;
+        TerminalExit exit = 3; // final message before channel close
+    }
+}

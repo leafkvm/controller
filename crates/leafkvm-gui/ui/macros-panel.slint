@@ -1,0 +1,98 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Button, Palette } from "std-widgets.slint";
+import { CornerButton } from "corner-button.slint";
+import { Separator } from "state-item.slint";
+import { MacroStatus } from "global-state.slint";
+
+// Playback details only. Saved macro selection uses the shared ChoicePopup.
+export component MacrosPanel inherits Rectangle {
+    callback dismissed();
+    background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+    border-radius: 5px;
+    drop-shadow-blur: 5px;
+    drop-shadow-color: black;
+    // Consume gestures in the panel rather than panning the video beneath it.
+    TouchArea { }
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 4px;
+        HorizontalLayout {
+            height: 36px;
+            CornerButton {
+                width: 36px;
+                height: 36px;
+                icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+                clicked => { root.dismissed(); }
+            }
+            Text {
+                text: @tr("Run macro");
+                font-size: 22px;
+                font-weight: 500;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                color: Palette.foreground;
+            }
+        }
+        Separator { }
+        VerticalLayout {
+            spacing: 4px;
+            HorizontalLayout {
+                spacing: 3px;
+                Image {
+                    width: 22px;
+                    source: MacroStatus.status-image();
+                    image-fit: contain;
+                    colorize: MacroStatus.state.failed ? orangered : Palette.foreground;
+                }
+                Text {
+                    min-width: 0;
+                    horizontal-stretch: 1;
+                    text: MacroStatus.state.current != "" ? MacroStatus.state.current : @tr("Keyboard activity");
+                    wrap: char-wrap;
+                    overflow: elide;
+                    max-height: 42px;
+                    font-size: 16px;
+                    color: Palette.foreground;
+                }
+            }
+            Text {
+                text: MacroStatus.status-text() + (MacroStatus.state.progress != "" ? ", " + MacroStatus.state.progress : "");
+                font-size: 13px;
+                color: grey;
+            }
+            Text {
+                vertical-stretch: 1;
+                min-height: 0;
+                wrap: word-wrap;
+                overflow: elide;
+                text: MacroStatus.state.failed ? MacroStatus.state.failed-msg +
+                    (MacroStatus.state.message != "" ? "\n" + MacroStatus.state.message : "") : MacroStatus.state.message;
+                font-size: 13px;
+                color: MacroStatus.state.failed ? orangered : grey;
+            }
+            if MacroStatus.state.running: HorizontalLayout {
+                height: 42px;
+                spacing: 8px;
+                Button {
+                    text: MacroStatus.state.paused ? @tr("Resume") : @tr("Pause");
+                    clicked => {
+                        if MacroStatus.state.paused { MacroStatus.resume(); }
+                        else { MacroStatus.pause(); }
+                    }
+                }
+                Button {
+                    text: @tr("Stop");
+                    clicked => { MacroStatus.stop(); }
+                }
+            }
+        }
+        if !MacroStatus.state.running: Button {
+            text: @tr("Close");
+            min-height: 44px;
+            clicked => { root.dismissed(); }
+        }
+    }
+}

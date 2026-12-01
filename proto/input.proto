@@ -1,0 +1,137 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// HID input reports, server-side Rhai macro playback, and mouse jiggler.
+//
+// Keyboard keepalive contract:
+// KeyboardReport is whole-state. While any key or modifier is held, the
+// client must re-send the current state every 100 ms. If no report arrives
+// for 250 ms while keys are held, the server releases all keys and latches
+// the held keys/modifiers, ignoring them in subsequent reports until a
+// report arrives without them. Disconnecting also releases all keys held by
+// that connection. Server-side macro playback is exempt from keepalive.
+
+// ---------------------------------------------------------------------------
+// Reports (fire-and-forget via ClientMessage.input)
+// ---------------------------------------------------------------------------
+
+message KeyboardReport {
+    uint32 modifier = 1; // HID modifier bitmask
+    bytes keys = 2;      // up to 6 HID usage codes
+}
+
+message AbsMouseReport {
+    int32 x = 1; // 0..32767
+    int32 y = 2; // 0..32767
+    uint32 buttons = 3; // HID button bitmask
+}
+
+message RelMouseReport {
+    sint32 dx = 1;
+    sint32 dy = 2;
+    uint32 buttons = 3;
+}
+
+message WheelReport {
+    // Fractional wheel notches (+Y = up, +X = right).
+    double wheel_y = 1;
+    double wheel_x = 2;
+    bool high_precision = 3;
+    // Route to the boot relative mouse's vertical wheel (ignores wheel_x and high_precision).
+    bool relative = 4;
+}
+
+message InputReport {
+    oneof report {
+        KeyboardReport keyboard = 1;
+        AbsMouseReport abs_mouse = 2;
+        RelMouseReport rel_mouse = 3;
+        WheelReport wheel = 4;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Macro playback
+// ---------------------------------------------------------------------------
+
+// Runs a Rhai macro (at most one active at a time; tied to the initiating
+// RPC connection's lifetime). Source is capped at 16 KiB.
+message RunMacroRequest {
+    oneof source {
+        string path = 1;  // file-store path under `macros/`
+        bytes script = 2; // transient Rhai source (e.g. client-resolved text paste)
+    }
+    bool paste = 3;
+    // Compile and validate syntax/variables without executing or claiming the playback slot.
+    bool dry_run = 4;
+}
+
+message RunMacroResponse {
+    string execution_id = 1; // empty on dry_run or compile failure
+    string error = 2;        // non-empty on compile failure
+    uint32 line = 3;         // 1-based source line of compile error, or 0
+}
+
+message CancelMacroRequest {}
+message PauseMacroRequest {}
+message ResumeMacroRequest {}
+
+enum MacroPhase {
+    MACRO_PHASE_UNSPECIFIED = 0;
+    MACRO_PHASE_STARTED = 1;
+    MACRO_PHASE_PROGRESS = 2;
+    MACRO_PHASE_FINISHED = 3;
+    MACRO_PHASE_CANCELLED = 4;
+    MACRO_PHASE_FAILED = 5;
+    MACRO_PHASE_PAUSED = 6;
+    MACRO_PHASE_RESUMED = 7;
+}
+
+// Broadcast on macro lifecycle transitions and steps; private `print`
+// reports are sent only to the initiating RPC connection.
+message MacroEvent {
+    string execution_id = 1;
+    MacroPhase phase = 2;
+    string name = 3;  // filename stem for stored macros; empty for transient runs
+    bool paste = 4;
+    string error = 5; // set when phase is FAILED
+    // Private script print output (initiating connection only; rate-limited).
+    optional string message = 6;
+    // Optional step progress attached to a private print report (0 <= cur_step <= all_step, all_step > 0).
+    optional uint32 cur_step = 7;
+    optional uint32 all_step = 8;
+}
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+// Opaque frontend keyboard layout identifier (ASCII letters, digits, '-'
+// and '_', at most 32 bytes; "" = client default).
+message KeyboardLayout {
+    string layout = 1;
+}
+
+message Jiggler {
+    bool enabled = 1;
+    uint32 inactivity_limit_seconds = 2;
+    uint32 jitter_percentage = 3;
+    string schedule_crontab = 4; // 6-field cron expression
+}
+
+message KeysDownState {
+    uint32 modifier = 1;
+    bytes keys = 2; // 6 bytes, 0 = empty slot
+}
+
+message KeyboardLedState {
+    bool num_lock = 1;
+    bool caps_lock = 2;
+    bool scroll_lock = 3;
+    bool compose = 4;
+    bool kana = 5;
+}

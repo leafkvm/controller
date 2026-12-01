@@ -1,0 +1,94 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "common.proto";
+
+// Tailscale integration: installer, daemon status, and CLI passthrough.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+enum VpnInstallPhase {
+    VPN_INSTALL_PHASE_IDLE = 0;
+    VPN_INSTALL_PHASE_DOWNLOADING = 1;
+    VPN_INSTALL_PHASE_EXTRACTING = 2;
+    VPN_INSTALL_PHASE_INSTALLING = 3;
+    VPN_INSTALL_PHASE_COMPLETED = 4;
+    VPN_INSTALL_PHASE_FAILED = 5;
+}
+
+message VpnInstallState {
+    VpnInstallPhase phase = 1;
+    TransferProgress download = 2; // populated while DOWNLOADING
+    optional string error = 3;     // populated when FAILED
+    optional string version = 4;
+}
+
+message TailscaleStatus {
+    bool daemon_active = 1;
+    string status_json = 2; // raw tailscaled localapi `/v0/status`
+    string prefs_json = 3;  // raw tailscaled localapi `/v0/prefs`
+    // True when both the tailscaled binary and tailscaled.service exist.
+    bool installed = 4;
+}
+
+// Backed by `/userdata/tailscale/disable` (`ConditionPathExists=!` on
+// `tailscaled.service`) and starts/stops the service on write. Cleared
+// automatically when `start_tailscale_install` completes.
+message TailscaleEnabled {
+    bool enabled = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+enum TailscaleDownloadSource {
+    TAILSCALE_DOWNLOAD_SOURCE_OFFICIAL = 0;
+    TAILSCALE_DOWNLOAD_SOURCE_LEAFKVM_CDN = 1;
+}
+
+message StartTailscaleInstallRequest {
+    oneof source {
+        // Latest stable release for this architecture from the chosen mirror.
+        TailscaleDownloadSource latest = 1;
+        string custom_url = 2;
+    }
+}
+
+message CancelVpnInstallRequest {}
+
+// Spawns `tailscale <args...>`; output and exit stream via `Event.tailscale_command_event`.
+message RunTailscaleCommandRequest {
+    repeated string args = 1;
+}
+
+message RunTailscaleCommandResponse {
+    uint32 pid = 1;
+}
+
+// Sends SIGTERM to a process started by `run_tailscale_command`.
+message TerminateTailscaleCommandRequest {
+    uint32 pid = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+message TailscaleCommandExit {
+    optional int32 exit_code = 1; // unset when killed by signal
+}
+
+message TailscaleCommandEvent {
+    uint32 pid = 1;
+    oneof event {
+        string output = 2;
+        TailscaleCommandExit exit = 3;
+    }
+}

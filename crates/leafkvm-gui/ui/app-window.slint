@@ -1,0 +1,440 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, VerticalBox, Palette } from "std-widgets.slint";
+import { MainPage } from "main-page.slint";
+import { FactoryResetPage } from "factory-reset-page.slint";
+import { StartingPage } from "starting-page.slint";
+import { TouchTestWindow } from "touch-test-window.slint";
+import {
+    GlobalState,
+    ActivePage,
+    VideoStatus,
+    UsbStatus,
+    SystemStatus,
+    EthernetStatus,
+    WlanStatus,
+    NetworkSharingStatus,
+    RemoteAccessStatus,
+    ManualAuthState,
+    ManualAuthStatus,
+    WlanForm,
+    UsbMediaForm,
+    EthernetForm,
+    VideoPreview,
+    MacroStatus,
+} from "global-state.slint";
+import { ScreenView, MacroPicker } from "screen-view.slint";
+import { WlanPage } from "wlan-connect.slint";
+import { EthernetPage } from "ethernet-page.slint";
+import { VirtualKeyboardHandler, KeyModel } from "virtual-keyboard.slint";
+import { UsbPage } from "usb-page.slint";
+import { SysInfoPage } from "sys-info-page.slint";
+import { LicensesPage } from "licenses-page.slint";
+import { TailscalePage } from "tailscale-page.slint";
+import { NetworkSharingPage } from "network-sharing-page.slint";
+import { BackendDisconnectedPage } from "backend-disconnected.slint";
+import { SwipeConfirm } from "swipe-confirm.slint";
+
+export {
+    TouchTestWindow,
+    GlobalState,
+    VideoStatus,
+    UsbStatus,
+    SystemStatus,
+    EthernetStatus,
+    WlanStatus,
+    NetworkSharingStatus,
+    RemoteAccessStatus,
+    ManualAuthState,
+    ManualAuthStatus,
+    WlanForm,
+    UsbMediaForm,
+    EthernetForm,
+    VideoPreview,
+    MacroStatus,
+}
+export { VirtualKeyboardHandler, KeyModel }
+export { Choice } from "editor-popup.slint";
+export { MacroPicker }
+
+export enum RuntimeStatus { Starting, Ready, BackendDisconnected, BackendFailed, Emergency, FactoryReset }
+
+export component AppWindow inherits Window {
+    width: 320px;
+    height: 240px;
+    default-font-size: 16px;
+    default-font-weight: 400;
+    default-font-family: "Inter";
+    background: transparent;
+
+    in property <RuntimeStatus> runtime-status: Starting;
+    in property <string> reset-log;
+
+    in property <bool> button-pressed: false;
+
+    changed button-pressed => {
+        if !button-pressed {
+            if button-press-time >= threshold-loader && button-press-time < threshold-reset {
+                GlobalState.reboot-loader();
+                button-press-time = -100;
+                debug("Rebooting in loader mode");
+            } else if button-press-time >= threshold-reset {
+                // nothing here, as we have initiated factory reset
+            } else {
+                // reset
+                button-press-time = -100;
+            }
+        } else {
+            button-press-time = 0;
+        }
+    }
+
+    property <int> button-press-time: -1;
+    property <int> threshold-loader: 5;
+    property <int> threshold-reset: 10;
+
+    property <int> threshold-reset-confirm: 19;
+    if button-press-time >= 0: TouchArea {
+        z: 1.0;
+        clicked => {
+            button-press-time = -100;
+        }
+
+        Rectangle {
+            countdown-timer := Timer {
+                interval: 1s;
+                triggered() => {
+                    button-press-time += 1;
+                    if button-press-time < threshold-loader {
+                        text.text = @tr("Continue holding\nfor loader mode...\n{}s", threshold-loader - button-press-time);
+                    } else if button-press-time < threshold-reset {
+                        text.text = @tr("Release for loader mode\n\nHold to reset default... {}s", threshold-reset - button-press-time);
+                    } else if button-press-time < threshold-reset-confirm {
+                        text.text = @tr("Factory reset will start in {}s\nTap to cancel", threshold-reset-confirm - button-press-time);
+                    } else if button-press-time >= threshold-reset-confirm {
+                        countdown-timer.stop();
+                        debug("Factory reset...");
+                        GlobalState.factory-reset();
+                    }
+                }
+            }
+
+            height: 150px;
+            width: 260px;
+            border-width: 2px;
+            border-color: Colors.lightskyblue;
+            border-radius: 10px;
+            background: black;
+
+            text := Text {
+                vertical-stretch: 1;
+
+                width: 80%;
+                text: @tr("Continue holding\nfor loader mode...\n{}s", threshold_loader);
+                color: Colors.lightskyblue;
+                font-size: 20px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    rustdesk-popup := PopupWindow {
+        Rectangle {
+            border-radius: 5px;
+            border-color: #0285F6;
+            border-width: 2px;
+            background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+
+            drop-shadow-blur: 5px;
+            drop-shadow-color: black;
+
+            VerticalLayout {
+                padding: 10px;
+                alignment: space-between;
+                spacing: 15px;
+
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("Incoming RustDesk Connection");
+                    font-size: 15px;
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 10px;
+                    Image {
+                        source: @image-url("resources/icons/rd-48.png");
+                        width: 48px;
+                        height: 48px;
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: 4px;
+
+                        Text {
+                            text: RemoteAccessStatus.remote.rustdesk-peer-name;
+                            font-size: 20px;
+                        }
+
+                        Text {
+                            text: RemoteAccessStatus.remote.rustdesk-peer-id;
+                            font-size: 16px;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: stretch;
+                    spacing: 10px;
+
+                    Button {
+                        text: @tr("Accept");
+                        primary: true;
+                        clicked => {
+                            rustdesk-popup.close();
+                            root.rustdesk-connection-action(true);
+                        }
+                    }
+
+                    Button {
+                        text: @tr("Cancel");
+                        clicked => {
+                            rustdesk-popup.close();
+                            root.rustdesk-connection-action(false);
+                        }
+                    }
+                }
+            }
+        }
+
+        width: 240px;
+        height: 160px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+
+        close-policy: no-auto-close;
+    }
+
+    // A remote client asking for an access token (POST /api/auth/manual).
+    // Like the RustDesk connection dialog, plus a tier picker — the client
+    // never asks for a tier, the person at the screen decides.
+    manual-auth-popup := PopupWindow {
+        Rectangle {
+            border-radius: 5px;
+            border-color: #0285F6;
+            border-width: 2px;
+            background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+
+            drop-shadow-blur: 5px;
+            drop-shadow-color: black;
+
+            VerticalLayout {
+                padding: 10px;
+                alignment: space-between;
+                spacing: 8px;
+
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("Access Request");
+                    font-size: 15px;
+                }
+
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 2px;
+
+                    Text {
+                        text: ManualAuthStatus.pending.name == "" ? @tr("(unnamed)") : ManualAuthStatus.pending.name;
+                        font-size: 18px;
+                        horizontal-alignment: center;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: ManualAuthStatus.pending.client-ip;
+                        font-size: 14px;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: stretch;
+                    spacing: 4px;
+
+                    for tier in [
+                        { text: @tr("View"), value: "read_only" },
+                        { text: @tr("Control"), value: "control" },
+                        { text: @tr("Full"), value: "full" },
+                    ]: tier-area := TouchArea {
+                        clicked => {
+                            ManualAuthStatus.selected-tier = tier.value;
+                        }
+
+                        Rectangle {
+                            border-radius: 4px;
+                            background: parent.pressed ? (Palette.color-scheme == ColorScheme.dark ? #2a2a2a : #c4c4c4) : transparent;
+
+                            HorizontalLayout {
+                                padding: 2px;
+                                spacing: 4px;
+                                alignment: center;
+
+                                Image {
+                                    width: 22px;
+                                    height: 22px;
+                                    image-fit: contain;
+                                    source: tier.value == ManualAuthStatus.selected-tier ?
+                                        (Palette.color-scheme == ColorScheme.dark ? @image-url("resources/icons/ImRadioChecked22Light.png") : @image-url("resources/icons/ImRadioChecked22.png")) :
+                                        (Palette.color-scheme == ColorScheme.dark ? @image-url("resources/icons/ImRadioUnchecked22Light.png") : @image-url("resources/icons/ImRadioUnchecked22.png"));
+                                }
+
+                                Text {
+                                    text: tier.text;
+                                    font-size: 14px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: stretch;
+                    spacing: 10px;
+
+                    // Granting takes a swipe, not a tap: anybody on the
+                    // network can make this dialog appear at a moment of
+                    // their choosing, possibly under a finger about to tap.
+                    SwipeConfirm {
+                        horizontal-stretch: 1;
+                        text: @tr("Swipe to allow");
+                        confirmed => {
+                            manual-auth-popup.close();
+                            root.manual-auth-action(true, ManualAuthStatus.selected-tier);
+                        }
+                    }
+
+                    Button {
+                        horizontal-stretch: 0;
+                        text: @tr("Reject");
+                        clicked => {
+                            manual-auth-popup.close();
+                            root.manual-auth-action(false, ManualAuthStatus.selected-tier);
+                        }
+                    }
+                }
+            }
+        }
+
+        width: 290px;
+        height: 200px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+
+        close-policy: no-auto-close;
+    }
+
+    sharing-reconnect-popup := PopupWindow {
+        Rectangle {
+            border-radius: 5px;
+            border-color: #0285F6;
+            border-width: 2px;
+            background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+
+            drop-shadow-blur: 5px;
+            drop-shadow-color: black;
+
+            VerticalLayout {
+                padding: 12px;
+                alignment: space-between;
+                spacing: 14px;
+
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("Network Sharing");
+                    font-size: 17px;
+                    font-weight: 600;
+                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                }
+
+                Text {
+                    text: @tr("You may need to reconnect to the hotspot to access the network.");
+                    font-size: 15px;
+                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+
+                    Button {
+                        text: @tr("OK");
+                        primary: true;
+                        clicked => {
+                            sharing-reconnect-popup.close();
+                        }
+                    }
+                }
+            }
+        }
+
+        width: 250px;
+        height: 140px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+
+        close-policy: no-auto-close;
+    }
+
+    callback rustdesk-connection-action(bool);
+    // approve, tier ("read_only" / "control" / "full")
+    callback manual-auth-action(bool, string);
+
+    public function show-rustdesk-popup() {
+        if runtime-status == RuntimeStatus.Ready { rustdesk-popup.show(); }
+    }
+
+    public function hide-rustdesk-popup() {
+        rustdesk-popup.close();
+    }
+
+    public function show-manual-auth-popup() {
+        if runtime-status == RuntimeStatus.Ready { manual-auth-popup.show(); }
+    }
+
+    public function hide-manual-auth-popup() {
+        manual-auth-popup.close();
+    }
+
+    public function show-sharing-reconnect-popup() {
+        if runtime-status == RuntimeStatus.Ready { sharing-reconnect-popup.show(); }
+    }
+
+    public function hide-sharing-reconnect-popup() { sharing-reconnect-popup.close(); }
+
+    if runtime-status == RuntimeStatus.Ready: Rectangle {
+        if GlobalState.page == ActivePage.MainPage: MainPage { }
+        if GlobalState.page == ActivePage.EthernetPage: EthernetPage { }
+        if GlobalState.page == ActivePage.ScreenViewPage: ScreenView { }
+        if GlobalState.page == ActivePage.WlanPage: WlanPage { }
+        if GlobalState.page == ActivePage.UsbPage: UsbPage { }
+        if GlobalState.page == ActivePage.SysInfoPage: SysInfoPage { }
+        if GlobalState.page == ActivePage.LicensesPage: LicensesPage { }
+        if GlobalState.page == ActivePage.TailscalePage: TailscalePage { }
+        if GlobalState.page == ActivePage.NetworkSharingPage: NetworkSharingPage { }
+    }
+    if runtime-status == RuntimeStatus.Starting: StartingPage { }
+    if runtime-status == RuntimeStatus.BackendDisconnected
+        || runtime-status == RuntimeStatus.BackendFailed
+        || runtime-status == RuntimeStatus.Emergency: BackendDisconnectedPage {
+        startup-failed: runtime-status == RuntimeStatus.BackendFailed;
+        emergency: runtime-status == RuntimeStatus.Emergency;
+    }
+    if runtime-status == RuntimeStatus.FactoryReset: FactoryResetPage { log: root.reset-log; }
+}

@@ -1,0 +1,155 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Virtual media (USB mass-storage emulation). Backing files live in the
+// file store (files.proto, conventionally under `media/`) or are streamed
+// over HTTP range requests. File-store images require the
+// `onboard_storage_emulation` build feature (`DeviceInfo.onboard_storage_emulation_supported`).
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+enum VirtualMediaMode {
+    VIRTUAL_MEDIA_MODE_CDROM = 0;   // read-only optical disc
+    VIRTUAL_MEDIA_MODE_DISK_RO = 1; // write-protected removable disk
+    VIRTUAL_MEDIA_MODE_DISK_RW = 2; // writable removable disk
+}
+
+// Virtual drive state: empty (`source` unset), inserted (`inserted = true`),
+// or ejected by the target (`source` set, `inserted = false`).
+message VirtualMediaState {
+    oneof source {
+        string path = 1; // file-store path (files.proto)
+        string url = 2;  // HTTP range-streamed URL
+    }
+    VirtualMediaMode mode = 3;
+    uint64 size = 4;
+    // False with `source` set means the target ejected the medium (or boot
+    // re-attach failed); InsertMedia or a USB reconfiguration inserts it again.
+    bool inserted = 5;
+    // Target holds the medium lock (mounted on Linux/macOS, active write
+    // burst on Windows). Ejecting a busy DISK_RW medium requires `force`.
+    bool busy = 6;
+    optional string volume_label = 7;
+    optional string fs_type = 8;
+}
+
+// Live transfer counters for the inserted medium since insertion.
+message VirtualMediaStats {
+    bool inserted = 1;
+    int64 since_unix_ms = 2;
+    uint64 image_size = 3;
+
+    uint64 read_bytes = 4;
+    uint64 write_bytes = 5;
+    uint64 read_errors = 6;
+    uint64 write_errors = 7;
+    double read_bytes_per_sec = 8;
+    double write_bytes_per_sec = 9;
+
+    bool dirty = 10; // target wrote since last flush (DISK_RW only)
+    optional uint64 write_age_ms = 11;
+
+    optional HttpMediaStats http = 12;
+}
+
+// Read-cache and range-fetch counters for an HTTP medium since mount.
+message HttpMediaStats {
+    uint64 fetches = 1;
+    uint64 fetched_bytes = 2;
+    uint64 fetch_errors = 3;
+    uint64 fetches_in_flight = 4;
+    optional string last_error = 5;
+    optional int64 last_error_unix_ms = 6;
+
+    uint64 cache_used_bytes = 7;
+    uint64 cache_budget_bytes = 8;
+    uint64 runs = 9;
+    uint64 evictions = 10;
+
+    optional double ttfb_median_ms = 11;
+    optional double link_mbps = 12;
+    uint64 run_cap_bytes = 13;
+
+    double fetched_bytes_per_sec = 14;
+}
+
+// Most recently mounted HTTP image URLs, newest first, deduplicated.
+message HttpMediaHistory {
+    repeated HttpMediaHistoryEntry entries = 1;
+}
+
+message HttpMediaHistoryEntry {
+    string url = 1;
+    int64 mounted_unix_ms = 2;
+}
+
+message ClearHttpMediaHistoryRequest {}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+// Mounts a remote image over HTTP range requests (CDROM or DISK_RO only).
+// Fails if a medium is currently inserted.
+message MountHttpMediaRequest {
+    string url = 1;
+    VirtualMediaMode mode = 2;
+}
+
+// Probes up to 16 candidate HTTP(S) mirror URLs in parallel (DNS + TCP
+// connect for all, HTTP HEAD on the 5 lowest-latency connections). Results
+// stream via Event.mirror_probe_event keyed by `probe_id`.
+message ProbeMirrorsRequest {
+    repeated string urls = 1;
+}
+
+message ProbeMirrorsResponse {
+    uint32 probe_id = 1;
+}
+
+message MirrorHead {
+    uint32 status = 1;
+    optional uint64 size = 2;
+    bool accepts_ranges = 3;
+    uint32 latency_ms = 4;
+    optional string redirected_to = 5;
+}
+
+message MirrorProbeEvent {
+    uint32 probe_id = 1;
+    string url = 2;
+    optional uint32 ping_ms = 3;
+    optional MirrorHead head = 4;
+    optional string error = 5;
+    bool done = 6; // final event for `probe_id` (`url` is empty)
+}
+
+// Mounts a file-store image (`media/`). Fails if a medium is currently
+// inserted. Persists across reboots.
+message MountStorageMediaRequest {
+    string path = 1;
+    VirtualMediaMode mode = 2;
+}
+
+// Ejects any inserted medium and clears the drive selection. Fails with
+// ERROR_CODE_MEDIA_BUSY if a DISK_RW medium is locked by the target unless
+// `force` is set.
+message EjectMediaRequest {
+    bool force = 1;
+}
+
+// Re-inserts a target-ejected medium. No-op when already inserted.
+message InsertMediaRequest {}
+
+// Creates a preallocated, MBR-partitioned (single 0x07 partition from 1 MiB)
+// blank disk image in the file store.
+message CreateDiskImageRequest {
+    string path = 1;
+    uint64 size = 2; // multiple of 512, at least 2 MiB
+}

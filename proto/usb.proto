@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// USB gadget configuration and state.
+
+// Exposed USB gadget functions and device descriptors. Changes rebuild the
+// gadget and trigger re-enumeration on the target host.
+message UsbConfig {
+    bool absolute_mouse = 1;
+    bool relative_mouse = 2;
+    bool keyboard = 3;
+    bool mass_storage = 4;
+
+    uint32 vendor_id = 5;
+    uint32 product_id = 6;
+    string serial_number = 7;
+    string manufacturer = 8;
+    string product = 9;
+}
+
+// Kernel UDC state string ("configured", "not attached", ...).
+message UsbState {
+    string state = 1;
+}
+
+// Detaches and reattaches the USB gadget (~1 s) to force host re-enumeration.
+message ReconnectUsbRequest {}

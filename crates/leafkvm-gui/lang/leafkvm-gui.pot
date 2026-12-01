@@ -1,0 +1,1762 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: leafkvm-gui VERSION\n"
+"POT-Creation-Date: 2026-11-25 08:29+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: crates/leafkvm-gui/ui/app-window.slint:110
+#: crates/leafkvm-gui/ui/app-window.slint:110
+msgctxt "AppWindow"
+msgid "Continue holding\nfor loader mode...\n{}s"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:112
+msgctxt "AppWindow"
+msgid "Release for loader mode\n\nHold to reset default... {}s"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:114
+msgctxt "AppWindow"
+msgid "Factory reset will start in {}s\nTap to cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:161
+msgctxt "AppWindow"
+msgid "Incoming RustDesk Connection"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:194
+msgctxt "AppWindow"
+msgid "Accept"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:203
+msgctxt "AppWindow"
+msgid "Cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:241
+msgctxt "AppWindow"
+msgid "Access Request"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:250
+msgctxt "AppWindow"
+msgid "(unnamed)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:268
+msgctxt "AppWindow"
+msgid "View"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:269
+msgctxt "AppWindow"
+msgid "Control"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:270
+msgctxt "AppWindow"
+msgid "Full"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:315
+msgctxt "AppWindow"
+msgid "Swipe to allow"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:324
+msgctxt "AppWindow"
+msgid "Reject"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:359
+msgctxt "AppWindow"
+msgid "Network Sharing"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:366
+msgctxt "AppWindow"
+msgid "You may need to reconnect to the hotspot to access the network."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:377
+msgctxt "AppWindow"
+msgid "OK"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:20
+msgctxt "BackendDisconnectedPage"
+msgid "Reboot?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:25
+msgctxt "BackendDisconnectedPage"
+msgid "Enter loader mode?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:30
+msgctxt "BackendDisconnectedPage"
+msgid "Clear configuration?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:31
+msgctxt "BackendDisconnectedPage"
+msgid "Resets device config and tokens. User files are kept."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:36
+msgctxt "BackendDisconnectedPage"
+msgid "Factory reset?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:37
+msgctxt "BackendDisconnectedPage"
+msgid "Erases all user data and reboots."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:66
+msgctxt "BackendDisconnectedPage"
+msgid "Emergency mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:67
+msgctxt "BackendDisconnectedPage"
+msgid "Service failed to start"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:68
+msgctxt "BackendDisconnectedPage"
+msgid "Backend disconnected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:77
+msgctxt "BackendDisconnectedPage"
+msgid "System startup failed. Reboot or reset the device."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:78
+msgctxt "BackendDisconnectedPage"
+msgid "Clear config or factory reset to recover."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:79
+msgctxt "BackendDisconnectedPage"
+msgid "Waiting for the service to reconnect..."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:95
+msgctxt "BackendDisconnectedPage"
+msgid "Clear config"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:102
+msgctxt "BackendDisconnectedPage"
+msgid "Factory reset"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:113
+msgctxt "BackendDisconnectedPage"
+msgid "Reboot"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/backend-disconnected.slint:120
+msgctxt "BackendDisconnectedPage"
+msgid "Loader mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/editor-popup.slint:271
+msgctxt "ChoicePopup"
+msgid "Cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/editor-popup.slint:285
+msgctxt "ChoicePopup"
+msgid "OK"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/editor-popup.slint:347
+msgctxt "ImagePopup"
+msgid "OK"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/editor-popup.slint:409
+msgctxt "ConfirmPopup"
+msgid "Cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/editor-popup.slint:416
+msgctxt "ConfirmPopup"
+msgid "Confirm"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:26
+msgctxt "EthernetPage"
+msgid "{} d {} h"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:29
+msgctxt "EthernetPage"
+msgid "{} d"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:32
+msgctxt "EthernetPage"
+msgid "{} h {} min"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:35
+msgctxt "EthernetPage"
+msgid "{} h"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:38
+msgctxt "EthernetPage"
+msgid "{} min"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:40
+msgctxt "EthernetPage"
+msgid "< 1 min"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:46
+msgctxt "EthernetPage"
+msgid "Address Configuration"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:48
+msgctxt "EthernetPage"
+msgid "DHCP (Automatic)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:49
+msgctxt "EthernetPage"
+msgid "Static (Manual)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:50
+#: crates/leafkvm-gui/ui/ethernet-page.slint:50
+#: crates/leafkvm-gui/ui/ethernet-page.slint:50
+msgctxt "EthernetPage"
+msgid "Disabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:60
+msgctxt "EthernetPage"
+msgid "IP Address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:69
+msgctxt "EthernetPage"
+msgid "Need CIDR (e.g. \"/24\")"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:71
+msgctxt "EthernetPage"
+msgid "Invalid Address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:76
+msgctxt "EthernetPage"
+msgid "Gateway IP Address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:88
+msgctxt "EthernetPage"
+msgid "Invalid IP Address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:93
+msgctxt "EthernetPage"
+msgid "DNS Servers (comma-separated)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:101
+msgctxt "EthernetPage"
+msgid "Invalid DNS List"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:109
+#: crates/leafkvm-gui/ui/ethernet-page.slint:109
+msgctxt "EthernetPage"
+msgid "DHCP Server"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:111
+msgctxt "EthernetPage"
+msgid "Enabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:140
+#: crates/leafkvm-gui/ui/ethernet-page.slint:140
+msgctxt "EthernetPage"
+msgid "DHCP Status"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:140
+msgctxt "EthernetPage"
+msgid "Ethernet"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:149
+msgctxt "EthernetPage"
+msgid "Config"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:172
+#: crates/leafkvm-gui/ui/ethernet-page.slint:172
+msgctxt "EthernetPage"
+msgid "IP"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:176
+msgctxt "EthernetPage"
+msgid "Not connected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:179
+msgctxt "EthernetPage"
+msgid "Configuring link"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:182
+msgctxt "EthernetPage"
+msgid "Configuring address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:194
+#: crates/leafkvm-gui/ui/ethernet-page.slint:194
+msgctxt "EthernetPage"
+msgid "Gateway"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:197
+#: crates/leafkvm-gui/ui/ethernet-page.slint:197
+#: crates/leafkvm-gui/ui/ethernet-page.slint:197
+#: crates/leafkvm-gui/ui/ethernet-page.slint:197
+#: crates/leafkvm-gui/ui/ethernet-page.slint:197
+msgctxt "EthernetPage"
+msgid "N/A"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:204
+#: crates/leafkvm-gui/ui/ethernet-page.slint:204
+msgctxt "EthernetPage"
+msgid "DNS"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:217
+msgctxt "EthernetPage"
+msgid "Active"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:218
+msgctxt "EthernetPage"
+msgid "Inactive"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:218
+msgctxt "EthernetPage"
+msgid "Requesting"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:248
+msgctxt "EthernetPage"
+msgid "Server"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:258
+msgctxt "EthernetPage"
+msgid "Lease Time"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:269
+msgctxt "EthernetPage"
+msgid "Expires In"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:282
+msgctxt "EthernetPage"
+msgid "Renewing…"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:282
+msgctxt "EthernetPage"
+msgid "Renew Lease"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:310
+#: crates/leafkvm-gui/ui/ethernet-page.slint:310
+#: crates/leafkvm-gui/ui/ethernet-page.slint:310
+msgctxt "EthernetPage"
+msgid "Not set"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ethernet-page.slint:368
+msgctxt "EthernetPage"
+msgid "Tap right-top corner to config"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:279
+msgctxt "VideoStatus"
+msgid "No EDID"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:281
+msgctxt "VideoStatus"
+msgid "No signal"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:283
+msgctxt "VideoStatus"
+msgid "Detecting"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:285
+msgctxt "VideoStatus"
+msgid "Unstable signal"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:287
+msgctxt "VideoStatus"
+msgid "Unsupported mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:289
+msgctxt "VideoStatus"
+msgid "Not connected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:300
+msgctxt "UsbStatus"
+msgid "Not attached"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:301
+msgctxt "UsbStatus"
+msgid "Attached"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:302
+msgctxt "UsbStatus"
+msgid "Powered"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:303
+msgctxt "UsbStatus"
+msgid "Reconnecting"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:304
+msgctxt "UsbStatus"
+msgid "Unauthenticated"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:305
+msgctxt "UsbStatus"
+msgid "Default"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:306
+msgctxt "UsbStatus"
+msgid "Addressed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:307
+msgctxt "UsbStatus"
+msgid "Configured"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:308
+msgctxt "UsbStatus"
+msgid "Suspended"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:309
+msgctxt "UsbStatus"
+msgid "Closed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:361
+msgctxt "RemoteAccessStatus"
+msgid "Connected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:362
+msgctxt "RemoteAccessStatus"
+msgid "Disconnected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:363
+msgctxt "RemoteAccessStatus"
+msgid "Needs login"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:364
+msgctxt "RemoteAccessStatus"
+msgid "Needs approval"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:365
+msgctxt "RemoteAccessStatus"
+msgid "Starting"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:366
+msgctxt "RemoteAccessStatus"
+msgid "Initializing"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:368
+msgctxt "RemoteAccessStatus"
+msgid "Daemon inactive"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:368
+msgctxt "RemoteAccessStatus"
+msgid "Not installed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:370
+msgctxt "RemoteAccessStatus"
+msgid "Unknown"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:487
+msgctxt "MacroStatus"
+msgid "Failed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:488
+msgctxt "MacroStatus"
+msgid "Paused"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:489
+msgctxt "MacroStatus"
+msgid "Running"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:490
+msgctxt "MacroStatus"
+msgid "Completed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ip-selector.slint:35
+msgctxt "IPSelector"
+msgid "IP Selector"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/ip-selector.slint:84
+msgctxt "IPSelector"
+msgid "X"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/licenses-page.slint:31
+msgctxt "LicensesPage"
+msgid "Open-Source Licenses"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/macros-panel.slint:31
+msgctxt "MacrosPanel"
+msgid "Run macro"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/macros-panel.slint:53
+msgctxt "MacrosPanel"
+msgid "Keyboard activity"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/macros-panel.slint:80
+msgctxt "MacrosPanel"
+msgid "Resume"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/macros-panel.slint:80
+msgctxt "MacrosPanel"
+msgid "Pause"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/macros-panel.slint:87
+msgctxt "MacrosPanel"
+msgid "Stop"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/macros-panel.slint:93
+msgctxt "MacrosPanel"
+msgid "Close"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-page.slint:22
+msgctxt "MainPage"
+msgid "LeafKVM"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-page.slint:40
+msgctxt "MainPage"
+msgid "V"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:23
+msgctxt "MainViewTab1"
+msgid "Ethernet"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:27
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:27
+msgctxt "MainViewTab1"
+msgid "Disabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:31
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:31
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:31
+msgctxt "MainViewTab1"
+msgid "Not connected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:35
+msgctxt "MainViewTab1"
+msgid "Configuring link"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:39
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:39
+msgctxt "MainViewTab1"
+msgid "Configuring address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:54
+msgctxt "MainViewTab1"
+msgid "Hotspot"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:54
+msgctxt "MainViewTab1"
+msgid "WLAN"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:64
+msgctxt "MainViewTab1"
+msgid "Bridged"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:69
+msgctxt "MainViewTab1"
+msgid "Configuring"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:87
+msgctxt "MainViewTab1"
+msgid "Connecting"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:108
+msgctxt "MainViewTab1"
+msgid "USB"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-1.slint:133
+msgctxt "MainViewTab1"
+msgid "Video"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:26
+msgctxt "MainViewTab2"
+msgid "Service disabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:39
+msgctxt "MainViewTab2"
+msgid "Tailscale"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:53
+msgctxt "MainViewTab2"
+msgid "Network Sharing"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:57
+msgctxt "MainViewTab2"
+msgid "Off"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:61
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:61
+msgctxt "MainViewTab2"
+msgid "Router"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:62
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:62
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:62
+msgctxt "MainViewTab2"
+msgid "Pending"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:67
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:67
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:67
+msgctxt "MainViewTab2"
+msgid "Active"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:71
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:71
+msgctxt "MainViewTab2"
+msgid "Receiver"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:81
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:81
+msgctxt "MainViewTab2"
+msgid "Bridge"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:139
+msgctxt "MainViewTab2"
+msgid "More connectivity coming soon!"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/metrics-bars.slint:78
+msgctxt "MetricsBars"
+msgid "CPU"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/metrics-bars.slint:88
+msgctxt "MetricsBars"
+msgid "TMP"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/metrics-bars.slint:98
+msgctxt "MetricsBars"
+msgid "PWR"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/metrics-bars.slint:108
+msgctxt "MetricsBars"
+msgid "RAM"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:95
+msgctxt "SharingModePane"
+msgid "Active"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:95
+msgctxt "SharingModePane"
+msgid "Pending"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:95
+msgctxt "SharingModePane"
+msgid "Off"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:110
+msgctxt "SharingModePane"
+msgid "Wireless Router Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:110
+msgctxt "SharingModePane"
+msgid "Wireless Receiver Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:110
+msgctxt "SharingModePane"
+msgid "Bridge Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:179
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:179
+msgctxt "SharingModePane"
+msgid "WAN"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:179
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:179
+msgctxt "SharingModePane"
+msgid "LAN"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:218
+msgctxt "SharingModePane"
+msgid "Share Ethernet to the WLAN hotspot."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:219
+msgctxt "SharingModePane"
+msgid "Share WLAN network to Ethernet."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:220
+msgctxt "SharingModePane"
+msgid "Bridge Ethernet and the WLAN hotspot."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:263
+msgctxt "SharingModePane"
+msgid "Required"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:270
+msgctxt "SharingModePane"
+msgid "WLAN in AP mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:275
+msgctxt "SharingModePane"
+msgid "WLAN in Station mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:280
+msgctxt "SharingModePane"
+msgid "Enable Ethernet"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:285
+msgctxt "SharingModePane"
+msgid "Set static Ethernet IP"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:290
+msgctxt "SharingModePane"
+msgid "Recommended"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:297
+msgctxt "SharingModePane"
+msgid "Enable DHCP server"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/network-sharing-page.slint:332
+msgctxt "NetworkSharingPage"
+msgid "Network Sharing"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:64
+msgctxt "ScreenView"
+msgid "Video Input Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:66
+msgctxt "ScreenView"
+msgid "Auto"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:67
+msgctxt "ScreenView"
+msgid "HD Video"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:68
+msgctxt "ScreenView"
+msgid "VGA"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:80
+#: crates/leafkvm-gui/ui/screen-view.slint:80
+msgctxt "ScreenView"
+msgid "Run macro"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:81
+msgctxt "ScreenView"
+msgid "Loading macros…"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:82
+msgctxt "ScreenView"
+msgid "Load failed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:83
+msgctxt "ScreenView"
+msgid "No saved macros"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:121
+msgctxt "ScreenView"
+msgid "Input Preview"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:128
+msgctxt "ScreenView"
+msgid "Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:324
+msgctxt "ScreenView"
+msgid "Drag to pan"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:350
+msgctxt "ScreenView"
+msgid "Swipe or pinch to zoom"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:445
+msgctxt "ScreenView"
+msgid "Keyboard activity"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:471
+msgctxt "ScreenView"
+msgid "Resume"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:471
+msgctxt "ScreenView"
+msgid "Pause"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:478
+msgctxt "ScreenView"
+msgid "Stop"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/screen-view.slint:482
+msgctxt "ScreenView"
+msgid "Close"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/starting-page.slint:64
+msgctxt "StartingPage"
+msgid "System is starting..."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:36
+msgctxt "InfoLine"
+msgid "N/A"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:69
+msgctxt "SysInfoPage"
+msgid "Enter Loader Mode?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:74
+msgctxt "SysInfoPage"
+msgid "Reboot?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:94
+msgctxt "SysInfoPage"
+msgid "System Information"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:125
+msgctxt "SysInfoPage"
+msgid "OS"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:129
+msgctxt "SysInfoPage"
+msgid "Kernel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:133
+msgctxt "SysInfoPage"
+msgid "Hostname"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:137
+msgctxt "SysInfoPage"
+msgid "CPU"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:138
+msgctxt "SysInfoPage"
+msgid "{} ({} cores)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:141
+msgctxt "SysInfoPage"
+msgid "Memory"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:142
+msgctxt "SysInfoPage"
+msgid "{} total"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:145
+msgctxt "SysInfoPage"
+msgid "User storage"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:146
+msgctxt "SysInfoPage"
+msgid "{} used\n{} available"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:149
+msgctxt "SysInfoPage"
+msgid "Software version"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:153
+msgctxt "SysInfoPage"
+msgid "Hardware version"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:155
+msgctxt "SysInfoPage"
+msgid "Invalid"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:159
+msgctxt "SysInfoPage"
+msgid "Ethernet MAC"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:164
+msgctxt "SysInfoPage"
+msgid "WLAN MAC"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:170
+msgctxt "SysInfoPage"
+msgid "Time"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:175
+msgctxt "SysInfoPage"
+msgid "Uptime"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:179
+msgctxt "SysInfoPage"
+msgid "1 day, {}"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:180
+msgctxt "SysInfoPage"
+msgid "{} days, {}"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:186
+msgctxt "SysInfoPage"
+msgid "Measurements"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:205
+msgctxt "SysInfoPage"
+msgid "Video input"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:213
+msgctxt "SysInfoPage"
+msgid "Video timing"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:218
+msgctxt "SysInfoPage"
+msgid "Audio input"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:220
+msgctxt "SysInfoPage"
+msgid "Not present"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:224
+msgctxt "SysInfoPage"
+msgid "USB state"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:228
+msgctxt "SysInfoPage"
+msgid "CPU usage"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:232
+msgctxt "SysInfoPage"
+msgid "Load (1/5/15 min)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:236
+msgctxt "SysInfoPage"
+msgid "CPU temperature"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:240
+msgctxt "SysInfoPage"
+msgid "CPU frequency"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:244
+msgctxt "SysInfoPage"
+msgid "DDR bandwidth"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:248
+msgctxt "SysInfoPage"
+msgid "DDR clock / bus"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:252
+msgctxt "SysInfoPage"
+msgid "Memory used"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:256
+msgctxt "SysInfoPage"
+msgid "Supply voltage"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:260
+msgctxt "SysInfoPage"
+msgid "HD Video 5V"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:264
+msgctxt "SysInfoPage"
+msgid "USB 1 input current"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:268
+msgctxt "SysInfoPage"
+msgid "USB 2 input current"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:297
+msgctxt "SysInfoPage"
+msgid "Device ID"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:319
+msgctxt "SysInfoPage"
+msgid "Loader Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:325
+msgctxt "SysInfoPage"
+msgid "Reboot"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/sys-info-page.slint:350
+msgctxt "SysInfoPage"
+msgid "Open-Source Licenses"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:111
+msgctxt "TailscaleLoginPopup"
+msgid "Operation failed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:111
+msgctxt "TailscaleLoginPopup"
+msgid "Scan to log in"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:159
+msgctxt "TailscaleLoginPopup"
+msgid "OK"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:159
+msgctxt "TailscaleLoginPopup"
+msgid "Cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:227
+msgctxt "TailscalePage"
+msgid "Download Source"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:229
+msgctxt "TailscalePage"
+msgid "Official"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:230
+msgctxt "TailscalePage"
+msgid "China Accelerated"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:240
+msgctxt "TailscalePage"
+msgid "Log out of Tailscale?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:241
+msgctxt "TailscalePage"
+msgid "You will need to log in again to reconnect."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:268
+msgctxt "TailscalePage"
+msgid "Tailscale Settings"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:268
+msgctxt "TailscalePage"
+msgid "Tailscale"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:278
+#: crates/leafkvm-gui/ui/tailscale-page.slint:278
+msgctxt "TailscalePage"
+msgid "Service"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:279
+msgctxt "TailscalePage"
+msgid "Enable"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:288
+msgctxt "TailscalePage"
+msgid "Action"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:289
+msgctxt "TailscalePage"
+msgid "Install"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:299
+msgctxt "TailscalePage"
+msgid "Start"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:308
+msgctxt "TailscalePage"
+msgid "Manage"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:309
+msgctxt "TailscalePage"
+msgid "Settings"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:326
+msgctxt "TailscalePage"
+msgid "Downloading Tailscale..."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:327
+msgctxt "TailscalePage"
+msgid "Extracting..."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:328
+msgctxt "TailscalePage"
+msgid "Installing..."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:336
+#: crates/leafkvm-gui/ui/tailscale-page.slint:336
+msgctxt "TailscalePage"
+msgid "Version {}"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:388
+msgctxt "TailscalePage"
+msgid "Cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:407
+msgctxt "TailscalePage"
+msgid "Service disabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:416
+msgctxt "TailscalePage"
+msgid "Tap Enable in the top-right corner"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:436
+msgctxt "TailscalePage"
+msgid "Installation failed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:437
+msgctxt "TailscalePage"
+msgid "Tailscale not installed"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:438
+msgctxt "TailscalePage"
+msgid "Daemon inactive"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:456
+msgctxt "TailscalePage"
+msgid "Tap Install in the top-right corner"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:456
+msgctxt "TailscalePage"
+msgid "Tap Start in the top-right corner"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:474
+msgctxt "TailscalePage"
+msgid "Accept Routes"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:485
+msgctxt "TailscalePage"
+msgid "Accept DNS"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:497
+msgctxt "TailscalePage"
+msgid "Reinstall / Update"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:517
+#: crates/leafkvm-gui/ui/tailscale-page.slint:517
+msgctxt "TailscalePage"
+msgid "Status"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:518
+msgctxt "TailscalePage"
+msgid "Connected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:518
+msgctxt "TailscalePage"
+msgid "Disconnected"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:543
+msgctxt "TailscalePage"
+msgid "IP"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:545
+#: crates/leafkvm-gui/ui/tailscale-page.slint:545
+#: crates/leafkvm-gui/ui/tailscale-page.slint:545
+msgctxt "TailscalePage"
+msgid "N/A"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:555
+msgctxt "TailscalePage"
+msgid "Hostname"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:566
+msgctxt "TailscalePage"
+msgid "User"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:568
+msgctxt "TailscalePage"
+msgid "Tap to log in"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:56
+msgctxt "ResetButton"
+msgid "Reset"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:94
+msgctxt "GestureArea"
+msgid "active"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:104
+msgctxt "GestureArea"
+msgid "ended"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:108
+msgctxt "GestureArea"
+msgid "cancelled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:145
+msgctxt "InfoPanel"
+msgid "Scale"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:150
+msgctxt "InfoPanel"
+msgid "Rotation"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:155
+msgctxt "InfoPanel"
+msgid "State"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:163
+msgctxt "TouchTestWindow"
+msgid "Native Gestures Demo"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:168
+#: crates/leafkvm-gui/ui/touch-test-window.slint:168
+msgctxt "TouchTestWindow"
+msgid "idle"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:196
+#: crates/leafkvm-gui/ui/touch-test-window.slint:196
+msgctxt "TouchTestWindow"
+msgid "Demo"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:204
+msgctxt "TouchTestWindow"
+msgid "Pinch • Rotate"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:211
+#: crates/leafkvm-gui/ui/touch-test-window.slint:211
+msgctxt "TouchTestWindow"
+msgid "Enabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/touch-test-window.slint:231
+msgctxt "TouchTestWindow"
+msgid "Pinch to zoom  •  Rotate with two fingers"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:219
+msgctxt "UsbPage"
+msgid "USB"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:233
+msgctxt "UsbPage"
+msgid "Keyboard"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:241
+#: crates/leafkvm-gui/ui/usb-page.slint:241
+msgctxt "UsbPage"
+msgid "Mouse"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:243
+msgctxt "UsbPage"
+msgid "Absolute + Relative"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:244
+msgctxt "UsbPage"
+msgid "Absolute"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:245
+msgctxt "UsbPage"
+msgid "Relative"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:245
+#: crates/leafkvm-gui/ui/usb-page.slint:245
+msgctxt "UsbPage"
+msgid "Off"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:252
+#: crates/leafkvm-gui/ui/usb-page.slint:252
+msgctxt "UsbPage"
+msgid "Virtual Media"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:255
+#: crates/leafkvm-gui/ui/usb-page.slint:255
+msgctxt "UsbPage"
+msgid "Ejecting…"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:256
+msgctxt "UsbPage"
+msgid "Mounted"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:256
+msgctxt "UsbPage"
+msgid "No image"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:274
+#: crates/leafkvm-gui/ui/usb-page.slint:274
+msgctxt "UsbPage"
+msgid "Changing a USB function briefly disconnects the virtual media."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:295
+msgctxt "UsbPage"
+msgid "Absolute Mouse"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:302
+msgctxt "UsbPage"
+msgid "Relative Mouse"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:309
+msgctxt "UsbPage"
+msgid "Mouse Jiggler"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:394
+msgctxt "UsbPage"
+msgid "Mass Storage"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:401
+msgctxt "UsbPage"
+msgid "Mounting images from this screen is not supported on this device."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:405
+msgctxt "UsbPage"
+msgid "Turn on Mass Storage to mount an image."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:412
+msgctxt "UsbPage"
+msgid "Current Mounted"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:428
+msgctxt "UsbPage"
+msgid "Available Medias"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:468
+msgctxt "UsbPage"
+msgid "Replace Image?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:468
+msgctxt "UsbPage"
+msgid "Mount Image?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/usb-page.slint:492
+msgctxt "UsbPage"
+msgid "Ejects {}"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:112
+#: crates/leafkvm-gui/ui/wlan-connect.slint:112
+msgctxt "WlanPage"
+msgid "Mode"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:114
+msgctxt "WlanPage"
+msgid "Client (Station)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:115
+msgctxt "WlanPage"
+msgid "Hotspot (AP)"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:116
+#: crates/leafkvm-gui/ui/wlan-connect.slint:116
+#: crates/leafkvm-gui/ui/wlan-connect.slint:116
+msgctxt "WlanPage"
+msgid "Disabled"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:127
+#: crates/leafkvm-gui/ui/wlan-connect.slint:127
+msgctxt "WlanPage"
+msgid "SSID"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:135
+#: crates/leafkvm-gui/ui/wlan-connect.slint:135
+msgctxt "WlanPage"
+msgid "Cannot be empty"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:138
+#: crates/leafkvm-gui/ui/wlan-connect.slint:138
+msgctxt "WlanPage"
+msgid "Too long"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:145
+#: crates/leafkvm-gui/ui/wlan-connect.slint:145
+#: crates/leafkvm-gui/ui/wlan-connect.slint:145
+msgctxt "WlanPage"
+msgid "Password"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:156
+#: crates/leafkvm-gui/ui/wlan-connect.slint:156
+msgctxt "WlanPage"
+msgid "Too short"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:169
+msgctxt "WlanPage"
+msgid "AP Band"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:171
+#: crates/leafkvm-gui/ui/wlan-connect.slint:171
+msgctxt "WlanPage"
+msgid "2.4GHz"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:172
+#: crates/leafkvm-gui/ui/wlan-connect.slint:172
+msgctxt "WlanPage"
+msgid "5GHz"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:185
+msgctxt "WlanPage"
+msgid "Scan to connect"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:222
+msgctxt "WlanPage"
+msgid "Access Point"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:222
+msgctxt "WlanPage"
+msgid "Connect to WLAN"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:231
+msgctxt "WlanPage"
+msgid "Station"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:232
+msgctxt "WlanPage"
+msgid "AP"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:271
+msgctxt "WlanPage"
+msgid "Connected Network"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:283
+msgctxt "WlanPage"
+msgid "Saved Networks"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:303
+msgctxt "WlanPage"
+msgid "Available Networks"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:344
+#: crates/leafkvm-gui/ui/wlan-connect.slint:344
+#: crates/leafkvm-gui/ui/wlan-connect.slint:344
+msgctxt "WlanPage"
+msgid "Not set"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:355
+msgctxt "WlanPage"
+msgid "PSK"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:370
+#: crates/leafkvm-gui/ui/wlan-connect.slint:370
+msgctxt "WlanPage"
+msgid "Band"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:385
+msgctxt "WlanPage"
+msgid "QR Code"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:388
+msgctxt "WlanPage"
+msgid "Click to show"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:405
+msgctxt "WlanPage"
+msgid "Tap right-top corner to configure"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:463
+msgctxt "WlanPage"
+msgid "Authentication"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:476
+msgctxt "WlanPage"
+msgid "N/A"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:477
+msgctxt "WlanPage"
+msgid "2.4GHz / 5GHz"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:487
+#: crates/leafkvm-gui/ui/wlan-connect.slint:487
+msgctxt "WlanPage"
+msgid "Key"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:489
+#: crates/leafkvm-gui/ui/wlan-connect.slint:489
+#: crates/leafkvm-gui/ui/wlan-connect.slint:489
+msgctxt "WlanPage"
+msgid "Tap to Edit"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-connect.slint:502
+#: crates/leafkvm-gui/ui/wlan-connect.slint:502
+msgctxt "WlanPage"
+msgid "Username"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:28
+msgctxt "WlanProgress"
+msgid "Connecting..."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:29
+msgctxt "WlanProgress"
+msgid "Wrong Key"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:30
+msgctxt "WlanProgress"
+msgid "Wrong Password"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:31
+msgctxt "WlanProgress"
+msgid "Timed Out"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:32
+msgctxt "WlanProgress"
+msgid "Failed to Connect"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:60
+msgctxt "WlanProgress"
+msgid "Back"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/wlan-progress.slint:60
+msgctxt "WlanProgress"
+msgid "Cancel"
+msgstr ""

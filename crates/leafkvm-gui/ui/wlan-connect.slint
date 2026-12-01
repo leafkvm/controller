@@ -1,0 +1,571 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, VerticalBox, LineEdit, ComboBox, ScrollView, SpinBox } from "std-widgets.slint";
+import { IPSelector } from "ip-selector.slint";
+import { LoadingSpinner } from "loading-spinner.slint";
+import { VirtualKeyboard } from "virtual-keyboard.slint";
+import { WlanProgress } from "wlan-progress.slint";
+import { GlobalState, ActivePage, WlanPage, wlanInformation, WlanStatus, WlanForm } from "global-state.slint";
+import { CornerButton, CornerButtonText } from "corner-button.slint";
+import { TextEditPopup, ChoicePopup, ImagePopup } from "editor-popup.slint";
+import { Separator, StateItem } from "state-item.slint";
+
+export component WlanItem {
+  in property <wlanInformation> wlan;
+  in property <bool> can-remove;
+  callback clicked();
+  callback remove();
+
+  height: 30px;
+  TouchArea {
+    clicked => {
+      clicked();
+    }
+    Rectangle {
+      border-radius: 5px;
+      background: parent.pressed ? #555555 : transparent;
+      HorizontalLayout {
+        spacing: 15px;
+        Image {
+          source: wlan.wlan-signal-strength < -75 ? @image-url("resources/icons/MdOutlineWifi1Bar24.png") :
+                wlan.wlan-signal-strength < -60 ? @image-url("resources/icons/MdOutlineWifi2Bar24.png") :
+                @image-url("resources/icons/MdOutlineWifi24.png");
+          width: 24px;
+        }
+        Text {
+          font-size: 17px;
+          overflow: TextOverflow.elide;
+          text: wlan.wlan-ssid;
+          color: white;
+          vertical-alignment: TextVerticalAlignment.center;
+        }
+        HorizontalLayout {
+          alignment: end;
+          padding-right: 0px;
+          if wlan.wlan-auth != "Open" : Image {
+            source: @image-url("resources/icons/IoMdLock18.png");
+            width: 18px;
+          }
+          if wlan.wlan-auth == "Open" : Image {
+            width: 18px;
+          }
+          Rectangle {
+            width: 10px;
+          }
+          if can-remove: TouchArea {
+            width: 40px;
+            clicked => { remove() ; }
+            Rectangle {
+              border-radius: 5px;
+              background: parent.pressed ? #555555 : transparent;
+            }
+            // The glyph (columns 5-18) ends on the row's right edge.
+            Image {
+              x: parent.width - 19px;
+              source: @image-url("resources/icons/MdDeleteOutline24.png");
+              width: 24px;
+            }
+          }
+          // As StateItem's: grey, the glyph (columns 6-11) on the right edge.
+          if !can-remove : Rectangle {
+            width: 11px;
+            Image {
+              x: -1px;
+              width: 17px;
+              height: 17px;
+              source: @image-url("resources/icons/MdKeyboardArrowRight17.png");
+              colorize: grey;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export component WlanPage inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+  property <bool> station-network-list-empty: WlanStatus.wlan.saved.length == 0
+    && WlanStatus.wlan.available.length == 0;
+  property <string> wpa-state: WlanStatus.wlan.status.wlan-wpa-state;
+  // wpa_supplicant's status has no SSID in some of the early states.
+  property <bool> has-current-network: WlanStatus.wlan.current.wlan-ssid != "" && !(
+    root.wpa-state == "" ||
+    root.wpa-state == "DISCONNECTED" ||
+    root.wpa-state == "INACTIVE" ||
+    root.wpa-state == "INTERFACE_DISABLED" ||
+    root.wpa-state == "UNKNOWN" ||
+    root.wpa-state == "SCANNING");
+  property <string> connect-auth: WlanForm.draft.to-connect.wlan-auth;
+  property <bool> can-connect: root.connect-auth == "Open"
+    || (root.connect-auth == "PSK" && WlanForm.draft.psk.character-count >= 8)
+    || (root.connect-auth == "EAP" && WlanForm.draft.username.character-count > 0
+        && WlanForm.draft.psk.character-count > 0);
+
+  change-popup := ChoicePopup {
+    y: 30px;
+    x: 60px;
+    width: 200px;
+    title: @tr("Mode");
+    choices: [
+      { value: "Station", text: @tr("Client (Station)") },
+      { value: "AP", text: @tr("Hotspot (AP)") },
+      { value: "None", text: @tr("Disabled")},
+    ];
+    value: WlanForm.draft.mode;
+    accepted(choice) => {
+      debug("Changing mode to " + choice);
+      WlanForm.draft.mode = choice;
+      WlanForm.apply-ap-settings();
+    }
+  }
+
+  ap-ssid-editor := TextEditPopup {
+    placeholder: @tr("SSID");
+    text: WlanForm.draft.ap-setting.ap-ssid;
+    accepted(new-text) => {
+      WlanForm.draft.ap-setting.ap-ssid = new-text;
+      WlanForm.apply-ap-settings();
+    }
+    validate(new-text) => {
+      if new-text.character-count == 0 {
+        return @tr("Cannot be empty");
+      }
+      if new-text.character-count > 32 {
+        return @tr("Too long");
+      }
+      return "";
+    }
+  }
+
+  ap-psk-editor := TextEditPopup {
+    placeholder: @tr("Password");
+    text: WlanForm.draft.ap-setting.ap-psk;
+    accepted(new-text) => {
+      WlanForm.draft.ap-setting.ap-psk = new-text;
+      WlanForm.apply-ap-settings();
+    }
+    validate(new-text) => {
+      if new-text.character-count == 0 {
+        return ""; // no password
+      }
+      if new-text.character-count < 8 {
+        return @tr("Too short");
+      }
+      if new-text.character-count > 63 {
+        return @tr("Too long");
+      }
+      return "";
+    }
+  }
+
+  ap-band-popup := ChoicePopup {
+    y: 30px;
+    x: 60px;
+    width: 200px;
+    title: @tr("AP Band");
+    choices: [
+      { value: "2.4GHz", text: @tr("2.4GHz") },
+      { value: "5GHz", text: @tr("5GHz") },
+    ];
+    value: WlanForm.draft.ap-setting.ap-band;
+    accepted(choice) => {
+      WlanForm.draft.ap-setting.ap-band = choice;
+      WlanForm.apply-ap-settings();
+    }
+  }
+
+  ap-qrcode-popup := ImagePopup {
+    y: floor((root.height - self.height) / 2px) * 1px;
+    x: 60px;
+    width: 200px;
+    title: @tr("Scan to connect");
+    image-source: WlanStatus.wlan.ap-qrcode;
+  }
+
+  if GlobalState.wlanpage == WlanPage.SelectWlan : VerticalLayout {
+    // A scan takes the radio off channel, which hurts a working connection:
+    // scan once for a fresh list, then leave it to wpa_supplicant's bgscan.
+    // Otherwise scan again 5 s after the last one ended: the timer restarts
+    // when station-scan-ready comes back.
+    property <bool> scanned: false;
+    wlan-scan-timer := Timer {
+        interval: 100ms;
+        running: WlanForm.draft.mode == "Station"
+                 && !WlanForm.draft.is-connecting
+                 && (!parent.scanned
+                     || (WlanStatus.wlan.station-scan-ready && root.wpa-state != "COMPLETED"));
+        triggered() => {
+          wlan-scan-timer.interval = 5s;
+          parent.scanned = true;
+          WlanStatus.scan();
+        }
+    }
+    HorizontalLayout {
+      alignment: LayoutAlignment.stretch;
+      CornerButton {
+        width: 50px;
+        height: 40px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+          TextInputInterface.text-input-focused = false;
+          GlobalState.page = ActivePage.MainPage;
+        }
+      }
+      Text {
+        horizontal-stretch: 1;
+        font-size: 22px;
+        font-weight: 500;
+        text: WlanForm.draft.mode == "AP" ? @tr("Access Point") : @tr("Connect to WLAN");
+        vertical-alignment: center;
+        horizontal-alignment: left;
+        color: white;
+      }
+      CornerButtonText {
+        height: 40px;
+        width: 60px;
+        desc: @tr("Mode");
+        value: WlanForm.draft.mode == "Station" ? @tr("Station") :
+               WlanForm.draft.mode == "AP" ? @tr("AP") :
+               @tr("Disabled");
+
+        clicked => {
+          change-popup.show();
+        }
+      }
+    }
+
+    if WlanForm.draft.mode == "Station"
+      && !WlanStatus.wlan.station-scan-ready
+      && root.station-network-list-empty : VerticalLayout {
+      vertical-stretch: 1.0;
+      alignment: LayoutAlignment.center;
+      Rectangle {
+        height: 80px;
+        HorizontalLayout {
+          alignment: LayoutAlignment.center;
+          VerticalLayout {
+            alignment: LayoutAlignment.center;
+            LoadingSpinner { }
+          }
+        }
+      }
+    }
+
+    if WlanForm.draft.mode == "Station"
+      && (WlanStatus.wlan.station-scan-ready || !root.station-network-list-empty) : Flickable
+    {
+      height: 200px;
+      flicked() => {
+        TextInputInterface.text-input-focused = false;
+      }
+      VerticalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        alignment: start;
+        spacing: 5px;
+        if root.has-current-network : Text {
+          text: @tr("Connected Network");
+          color: darkgray;
+          font-size: 17px;
+        }
+        if root.has-current-network : WlanItem {
+          wlan: WlanStatus.wlan.current;
+          can-remove: true;
+          remove => {
+            WlanStatus.forget(WlanStatus.wlan.current.wlan-ssid);
+          }
+        }
+        if WlanStatus.wlan.saved.length > 0 : Text {
+          text: @tr("Saved Networks");
+          color: darkgray;
+          font-size: 17px;
+        }
+        for wlan in WlanStatus.wlan.saved : WlanItem {
+          wlan: wlan;
+          can-remove: true;
+          remove => {
+            WlanStatus.forget(wlan.wlan-ssid);
+          }
+          clicked => {
+            // connect directly
+            WlanForm.draft.to-connect = wlan;
+            GlobalState.wlanpage = WlanPage.SelectWlan;
+            WlanForm.draft.is-connecting = true;
+            WlanForm.draft.failed = false;
+            WlanForm.connect(wlan.wlan-ssid, false, "", "");
+          }
+        }
+        Text {
+          text: @tr("Available Networks");
+          color: darkgray;
+          font-size: 17px;
+        }
+        for wlan in WlanStatus.wlan.available : WlanItem {
+          wlan: wlan;
+          can-remove: false;
+          clicked => {
+            // authentication needed
+            WlanForm.draft.to-connect = wlan;
+            WlanForm.draft.psk = "";
+            WlanForm.draft.username = "";
+            GlobalState.wlanpage = WlanPage.ConfirmWlan;
+          }
+        }
+        Rectangle {
+          // reserve some space
+          height: 30px;
+        }
+      }
+    }
+    
+    if WlanForm.draft.mode == "AP" : VerticalLayout {
+      vertical-stretch: 1.0;
+      alignment: LayoutAlignment.center;
+      spacing: 2px;
+      padding-left: 20px;
+      padding-right: 20px;
+
+      padding-bottom: 1px; // Align all item to grid to avoid display glitch
+
+      StateItem {
+        has-page: true;
+        clicked() => {
+          ap-ssid-editor.show();
+        }
+        icon: @image-url("resources/icons/MdOutlineWifiTethering24.png");
+        name: @tr("SSID");
+        value: WlanForm.draft.ap-setting.ap-ssid;
+        value-mono: true;
+        is_ok: true;
+        placeholder: @tr("Not set");
+      }
+
+      Separator {}
+
+      StateItem {
+        has-page: true;
+        clicked() => {
+          ap-psk-editor.show();
+        }
+        icon: @image-url("resources/icons/IoKey24.png");
+        name: @tr("PSK");
+        value: WlanForm.draft.ap-setting.ap-psk;
+        value-mono: WlanForm.draft.ap-setting.ap-psk.character-count > 0;
+        is_ok: true;
+        placeholder: @tr("Not set");
+      }
+
+      Separator {}
+
+      StateItem {
+        has-page: true;
+        clicked() => {
+          ap-band-popup.show();
+        }
+        icon: @image-url("resources/icons/SiNeptune24.png");
+        name: @tr("Band");
+        value: WlanForm.draft.ap-setting.ap-band;
+        is_ok: true;
+        placeholder: @tr("Not set");
+      }
+
+      Separator {}
+
+      StateItem {
+        has-page: true;
+        clicked() => {
+          WlanStatus.generate-ap-qrcode();
+          ap-qrcode-popup.show();
+        }
+        icon: @image-url("resources/icons/MdOutlineQrCode24.png");
+        name: @tr("QR Code");
+        value: "";
+        is_ok: false;
+        placeholder: @tr("Click to show");
+      }
+    }
+
+    if WlanForm.draft.mode == "None" : VerticalLayout {
+      Text {
+        font-size: 22px;
+        font-weight: 500;
+        text: @tr("Disabled");
+        vertical-alignment: bottom;
+        horizontal-alignment: center;
+        color: white;
+      } 
+
+      Text {
+        font-size: 14px;
+        font-weight: 500;
+        text: @tr("Tap right-top corner to configure");
+        vertical-alignment: top;
+        horizontal-alignment: center;
+        color: gray;
+      }
+    }
+  }
+
+  if GlobalState.wlanpage == WlanPage.ConfirmWlan : VerticalLayout {
+    HorizontalLayout {
+      alignment: stretch;
+      CornerButton {
+        width: 50px;
+        height: 50px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+          TextInputInterface.text-input-focused = false;
+          GlobalState.wlanpage = WlanPage.SelectWlan;
+        }
+      }
+      Text {
+        font-size: 22px;
+        font-weight: 500;
+        text: WlanForm.draft.to-connect.wlan-ssid;
+        horizontal-alignment: left;
+        vertical-alignment: center;
+        overflow: elide;
+        color: white;
+      }
+      if root.can-connect : CornerButton {
+        width: 50px;
+        icon: @image-url("resources/icons/IoMdCheckmark24.png");
+        clicked => {
+          GlobalState.wlanpage = WlanPage.SelectWlan;
+          WlanForm.draft.is-connecting = true;
+          WlanForm.draft.failed = false;
+          if WlanForm.draft.to-connect.wlan-auth == "Open" {
+            WlanForm.connect(WlanForm.draft.to-connect.wlan-ssid, false, "", "")
+          } else if WlanForm.draft.to-connect.wlan-auth == "PSK" {
+            WlanForm.connect(WlanForm.draft.to-connect.wlan-ssid, true, "", WlanForm.draft.psk)
+          } else if WlanForm.draft.to-connect.wlan-auth == "EAP" {
+            WlanForm.connect(WlanForm.draft.to-connect.wlan-ssid, true, WlanForm.draft.username, WlanForm.draft.psk)
+          }
+        }
+      }
+    }
+
+    VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 20px;
+      padding-right: 20px;
+      alignment: center;
+      spacing: 2px;
+
+      StateItem {
+        icon: WlanForm.draft.to-connect.wlan-auth == "Open" ?
+          @image-url("resources/icons/IoMdUnlock24.png") : 
+          @image-url("resources/icons/IoMdLock24.png");
+        name: @tr("Authentication");
+        is_ok: true;
+        value: WlanForm.draft.to-connect.wlan-auth;
+      }
+
+      Separator { }
+
+      // The scan's bands for this SSID (both when its APs differ).
+      StateItem {
+        property <wlanInformation> wlan: WlanForm.draft.to-connect;
+        icon: @image-url("resources/icons/SiNeptune24.png");
+        name: @tr("Band");
+        is_ok: true;
+        placeholder: @tr("N/A");
+        value: wlan.wlan-a-band && wlan.wlan-g-band ? @tr("2.4GHz / 5GHz") :
+          wlan.wlan-a-band ? @tr("5GHz") :
+          wlan.wlan-g-band ? @tr("2.4GHz") : "";
+      }
+
+      if WlanForm.draft.to-connect.wlan-auth == "PSK" : Separator { }
+
+      if WlanForm.draft.to-connect.wlan-auth == "PSK" : StateItem {
+        has-page: true;
+        icon: @image-url("resources/icons/IoKey24.png");
+        name: @tr("Key");
+        is_ok: WlanForm.draft.psk.character-count > 0;
+        value: WlanForm.draft.psk.character-count > 0 ? WlanForm.draft.psk : @tr("Tap to Edit");
+        value-mono: WlanForm.draft.psk.character-count > 0;
+
+        clicked => {
+          psk_editor.show();
+        }
+      }
+
+      if WlanForm.draft.to-connect.wlan-auth == "EAP" : Separator { }
+
+      if WlanForm.draft.to-connect.wlan-auth == "EAP" : StateItem {
+        has-page: true;
+        icon: @image-url("resources/icons/FaCircleUser24.png");
+        name: @tr("Username");
+        is_ok: WlanForm.draft.username.character-count > 0;
+        value: WlanForm.draft.username.character-count > 0 ? WlanForm.draft.username : @tr("Tap to Edit");
+        value-mono: WlanForm.draft.username.character-count > 0;
+
+        clicked => {
+          username_editor.show();
+        }
+      }
+
+      if WlanForm.draft.to-connect.wlan-auth == "EAP" : Separator { }
+
+      if WlanForm.draft.to-connect.wlan-auth == "EAP" : StateItem {
+        has-page: true;
+        icon: @image-url("resources/icons/IoKey24.png");
+        name: @tr("Password");
+        is_ok: WlanForm.draft.psk.character-count > 0;
+        value: WlanForm.draft.psk.character-count > 0 ? WlanForm.draft.psk : @tr("Tap to Edit");
+        value-mono: WlanForm.draft.psk.character-count > 0;
+
+        clicked => {
+          psk_editor.show();
+        }
+      }
+    }
+  }
+
+  if WlanForm.draft.is-connecting : WlanProgress {
+    width: 100%;
+    height: 100%;
+    current-wifi-ssid: WlanForm.draft.to-connect.wlan-ssid;
+    failed: WlanForm.draft.failed;
+    fail-msg: WlanForm.draft.failed-msg;
+    dismissed => {
+      // A new network: Cancel ends the attempt (forgetting is what removes
+      // its unproven profile), and a failure goes back to fix the password.
+      // A saved network just keeps auto-connecting in the background.
+      if !WlanForm.draft.to-connect.wlan-saved && !WlanForm.draft.failed {
+        WlanStatus.forget(WlanForm.draft.to-connect.wlan-ssid);
+      }
+      WlanForm.draft.is-connecting = false;
+      GlobalState.wlanpage = !WlanForm.draft.to-connect.wlan-saved && WlanForm.draft.failed
+        ? WlanPage.ConfirmWlan : WlanPage.SelectWlan;
+    }
+  }
+
+  psk_editor := TextEditPopup {
+    placeholder: WlanForm.draft.to-connect.wlan-auth == "EAP" ? @tr("Password") : @tr("Key");
+    text <=> WlanForm.draft.psk;
+
+    validate(new-text) => {
+      if (WlanForm.draft.to-connect.wlan-auth == "EAP") {
+        return "";
+      }
+      if new-text.character-count == 0 {
+        return @tr("Cannot be empty");
+      }
+      if WlanForm.draft.to-connect.wlan-auth == "PSK" && new-text.character-count < 8 {
+        return @tr("Too short");
+      }
+      return "";
+    }
+  }
+
+  username_editor := TextEditPopup {
+    placeholder: @tr("Username");
+    text <=> WlanForm.draft.username;
+  }
+
+}

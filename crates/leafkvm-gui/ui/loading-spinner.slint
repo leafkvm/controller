@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// Slint's software renderer — the one `leafkvm-gui` runs on device — ignores
+// item transforms, so `transform-rotation` never actually spins anything there
+// (slint-ui/slint#6068). Instead of relying on a rotation, this component walks
+// through a strip of pre-rotated frames by animating `source-clip-y`.
+//
+// The strip is `resources/icons/AiOutlineLoading40-frames.png`: 36 frames of
+// 40x40 stacked vertically, so each frame maps 1:1 to the 40px element the way
+// the other 24px icons map 1:1 to their 24px elements. It is generated from the
+// original SVG by `icon-builder/index.js` (`renderRotatedFrames`).
+//
+// At 18px (an inline spinner in a list row) it uses
+// `AiOutlineLoading18-frames.png`, the same arc rendered at that size: the
+// 40px frames scaled down have rough edges.
+export component LoadingSpinner inherits Image {
+    width: 40px;
+    height: 40px;
+
+    // One 10 degree step every 3.25ms of animation time, i.e. the same speed
+    // the old `transform-rotation: Math.mod(animation-tick() / 3.25ms, 360) *
+    // 1deg` binding had.
+    property <int> frame: Math.mod(Math.floor(animation-tick() / 3.25ms / 10.0), 36);
+
+    property <int> size: root.width == 18px ? 18 : 40;
+    source: size == 18 ? @image-url("resources/icons/AiOutlineLoading18-frames.png") :
+        @image-url("resources/icons/AiOutlineLoading40-frames.png");
+    source-clip-x: 0;
+    source-clip-y: frame * size;
+    source-clip-width: size;
+    source-clip-height: size;
+}

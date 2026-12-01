@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// The on/off pill of the settings rows. Only drawn: the row (or caller)
+// takes the tap.
+export component ToggleSwitch {
+  in property <bool> checked;
+
+  width: 44px;
+  height: 24px;
+  Rectangle {
+    border-radius: 12px;
+    background: root.checked ? #2563eb : #555555;
+    animate background { duration: 150ms; }
+    Rectangle {
+      width: 20px;
+      height: 20px;
+      y: 2px;
+      x: root.checked ? parent.width - self.width - 2px : 2px;
+      animate x { duration: 150ms; easing: ease-in-out; }
+      border-radius: 10px;
+      background: white;
+    }
+  }
+}

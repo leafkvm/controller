@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// RustDesk remote-access integration.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+message RustdeskStatus {
+    int32 latency_ms = 1;
+    int64 self_id = 2;
+    bool key_registered = 3;
+    uint32 conn_count = 4;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+message RustdeskCmActionRequest {
+    int32 conn_id = 1;
+    bool approve = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+message RustdeskCmEvent {
+    message LoginRequest {
+        int32 conn_id = 1;
+        string peer_id = 2;
+        string name = 3;
+        bool authorized = 4;
+    }
+    message ConnectionClosed {
+        int32 conn_id = 1;
+    }
+    oneof event {
+        LoginRequest login_request = 1;
+        ConnectionClosed connection_closed = 2;
+    }
+}

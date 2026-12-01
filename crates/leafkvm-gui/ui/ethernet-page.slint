@@ -1,0 +1,375 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { CornerButton, CornerButtonText } from "corner-button.slint";
+import { GlobalState, ActivePage, EthernetStatus, EthernetForm, InterfaceStatus } from "global-state.slint";
+import { Separator, StateItem } from "state-item.slint";
+import { TextEditPopup, ChoicePopup } from "editor-popup.slint";
+import { Button } from "std-widgets.slint";
+
+export component EthernetPage inherits Rectangle {
+  // Fixed size: the editor popups take this as their geometry.
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  // The DHCP Status page (server, lease, renew) is up.
+  property <bool> dhcp-details: false;
+  property <InterfaceStatus> status: EthernetStatus.ethernet.status;
+
+  // "2 d 4 h", "12 h", "11 h 52 min", "45 min", "< 1 min".
+  function duration-text(secs: int) -> string {
+    let d = floor(secs / 86400);
+    let h = floor(mod(secs, 86400) / 3600);
+    let m = floor(mod(secs, 3600) / 60);
+    if d > 0 && h > 0 {
+      return @tr("{} d {} h", d, h);
+    }
+    if d > 0 {
+      return @tr("{} d", d);
+    }
+    if h > 0 && m > 0 {
+      return @tr("{} h {} min", h, m);
+    }
+    if h > 0 {
+      return @tr("{} h", h);
+    }
+    if m > 0 {
+      return @tr("{} min", m);
+    }
+    return @tr("< 1 min");
+  }
+    change-mode-popup := ChoicePopup {
+      y: 30px;
+      x: 60px;
+      width: 200px;
+      title: @tr("Address Configuration");
+      choices: [
+        { value: "DHCP", text: @tr("DHCP (Automatic)") },
+        { value: "Static", text: @tr("Static (Manual)") },
+        { value: "None", text: @tr("Disabled") }
+      ];
+      value: EthernetForm.draft.addr-mode;
+      accepted(choice) => {
+        EthernetForm.draft.addr-mode = choice;
+        EthernetForm.apply-settings();
+      }
+    }
+
+    ip-addr-editor := TextEditPopup {
+      placeholder: @tr("IP Address");
+      numeric: true;
+      text: EthernetForm.draft.static-settings.ip;
+      accepted(new-text) => {
+        EthernetForm.draft.static-settings.ip = new-text;
+        EthernetForm.apply-settings();
+      }
+      validate(new-text) => {
+        if GlobalState.validate-ip(new-text, false) {
+          return @tr("Need CIDR (e.g. \"/24\")");
+        }
+        return GlobalState.validate-ip(new-text, true) ? "" : @tr("Invalid Address");
+      }
+    }
+
+    gw-editor := TextEditPopup {
+      placeholder: @tr("Gateway IP Address");
+      numeric: true;
+      text: EthernetForm.draft.static-settings.gateway;
+      accepted(new-text) => {
+        EthernetForm.draft.static-settings.gateway = new-text;
+        EthernetForm.apply-settings();
+      }
+      validate(new-text) => {
+        if (new-text) == "" {
+          // Allow empty gateway
+          return "";
+        }
+        return GlobalState.validate-ip(new-text, false) ? "" : @tr("Invalid IP Address");
+      }
+    }
+
+    dns-editor := TextEditPopup {
+      placeholder: @tr("DNS Servers (comma-separated)");
+      numeric: true;
+      text: EthernetForm.draft.static-settings.dns;
+      accepted(new-text) => {
+        EthernetForm.draft.static-settings.dns = new-text;
+        EthernetForm.apply-settings();
+      }
+      validate(new-text) => {
+        return GlobalState.validate-ip-list(new-text) ? "" : @tr("Invalid DNS List");
+      }
+    }
+
+    dhcp-enable-popup := ChoicePopup {
+      y: 30px;
+      x: 60px;
+      width: 200px;
+      title: @tr("DHCP Server");
+      choices: [
+        { value: "Enabled", text: @tr("Enabled") },
+        { value: "Disabled", text: @tr("Disabled") }
+      ];
+      value: EthernetForm.draft.static-settings.dhcp-server ? "Enabled" : "Disabled";
+      accepted(choice) => {
+        EthernetForm.draft.static-settings.dhcp-server = choice == "Enabled";
+        EthernetForm.apply-settings();
+      }
+    }
+
+    VerticalLayout {
+      HorizontalLayout {
+        alignment: LayoutAlignment.stretch;
+        CornerButton {
+          width: 50px;
+          height: 40px;
+          icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+          clicked => {
+            if root.dhcp-details {
+              root.dhcp-details = false;
+            } else {
+              GlobalState.page = ActivePage.MainPage;
+            }
+          }
+        }
+        Text {
+          horizontal-stretch: 1;
+          font-size: 22px;
+          font-weight: 500;
+          text: root.dhcp-details ? @tr("DHCP Status") : @tr("Ethernet");
+          vertical-alignment: center;
+          horizontal-alignment: left;
+          color: white;
+        }
+
+        if !root.dhcp-details : CornerButtonText {
+          height: 40px;
+          width: 60px;
+          desc: @tr("Config");
+          value: EthernetForm.draft.addr-mode;
+
+          clicked => {
+            change-mode-popup.show();
+          }
+        }
+      }
+
+      // What DHCP handed out, in the same rows as the Static mode (read
+      // only here: the lease decides). DHCP Status opens the lease.
+      if EthernetForm.draft.addr-mode == "DHCP" && !root.dhcp-details : VerticalLayout {
+        property <bool> up: root.status.state == "routable";
+        vertical-stretch: 1.0;
+        alignment: LayoutAlignment.center;
+        spacing: 2px;
+        padding-left: 20px;
+        padding-right: 20px;
+
+        padding-bottom: 1px; // Align all item to grid to avoid display glitch
+
+        StateItem {
+          icon: @image-url("resources/icons/PiNetwork24.png");
+          name: @tr("IP");
+          is_ok: up;
+          states [
+            not-connected when root.status.state == "no-carrier": {
+              value: @tr("Not connected");
+            }
+            configuring when root.status.state == "carrier": {
+              value: @tr("Configuring link");
+            }
+            configuring when root.status.state == "degraded": {
+              value: @tr("Configuring address");
+            }
+            ok when up: {
+              value: root.status.prefix-len > 0 ? root.status.ip + "/" + root.status.prefix-len : root.status.ip;
+            }
+          ]
+        }
+
+        Separator {}
+
+        StateItem {
+          icon: @image-url("resources/icons/GrGateway24.png");
+          name: @tr("Gateway");
+          value: root.status.gateway;
+          is_ok: true;
+          placeholder: @tr("N/A");
+        }
+
+        Separator {}
+
+        StateItem {
+          icon: @image-url("resources/icons/MdDns24.png");
+          name: @tr("DNS");
+          value: root.status.dns;
+          is_ok: true;
+          placeholder: @tr("N/A");
+        }
+
+        Separator {}
+
+        StateItem {
+          has-page: true;
+          icon: @image-url("resources/icons/MdMiscellaneousServices24.png");
+          name: @tr("DHCP Status");
+          is_ok: root.status.lease-active;
+          value: root.status.lease-active ? @tr("Active") :
+            root.status.state == "no-carrier" ? @tr("Inactive") : @tr("Requesting");
+          clicked => {
+            EthernetStatus.refresh-lease();
+            root.dhcp-details = true;
+          }
+        }
+      }
+
+      // The lease: who gave it, for how long, what is left; and a renew.
+      if EthernetForm.draft.addr-mode == "DHCP" && root.dhcp-details : VerticalLayout {
+        property <bool> renewing: false;
+        vertical-stretch: 1.0;
+        alignment: LayoutAlignment.center;
+        spacing: 2px;
+        padding-left: 20px;
+        padding-right: 20px;
+
+        Timer {
+          interval: 10s;
+          running: true;
+          triggered => { EthernetStatus.refresh-lease(); }
+        }
+        Timer {
+          interval: 3s;
+          running: renewing;
+          triggered => { renewing = false; }
+        }
+
+        StateItem {
+          icon: @image-url("resources/icons/MdMiscellaneousServices24.png");
+          name: @tr("Server");
+          value: root.status.dhcp-server;
+          is_ok: true;
+          placeholder: @tr("N/A");
+        }
+
+        Separator {}
+
+        StateItem {
+          icon: @image-url("resources/icons/MdAccessTime24.png");
+          name: @tr("Lease Time");
+          is_ok: true;
+          placeholder: @tr("N/A");
+          value: root.status.lease-secs <= 0 ? "" :
+            root.duration-text(root.status.lease-secs);
+        }
+
+        Separator {}
+
+        StateItem {
+          icon: @image-url("resources/icons/MdTimer24.png");
+          name: @tr("Expires In");
+          is_ok: true;
+          placeholder: @tr("N/A");
+          value: root.status.lease-remaining-secs <= 0 ? "" :
+            root.duration-text(root.status.lease-remaining-secs);
+        }
+
+        HorizontalLayout {
+          padding-top: 10px;
+          alignment: center;
+          Button {
+            width: 160px;
+            height: 36px;
+            text: renewing ? @tr("Renewing…") : @tr("Renew Lease");
+            enabled: !renewing && root.status.state != "no-carrier";
+            clicked => {
+              renewing = true;
+              EthernetStatus.renew-lease();
+            }
+          }
+        }
+      }
+
+      if EthernetForm.draft.addr-mode == "Static" : VerticalLayout {
+        vertical-stretch: 1.0;
+        alignment: LayoutAlignment.center;
+        spacing: 2px;
+        padding-left: 20px;
+        padding-right: 20px;
+
+        padding-bottom: 1px; // Align all item to grid to avoid display glitch
+
+        StateItem {
+          has-page: true;
+          clicked() => {
+            ip-addr-editor.show();
+          }
+          icon: @image-url("resources/icons/PiNetwork24.png");
+          name: @tr("IP");
+          value: EthernetForm.draft.static-settings.ip;
+          is_ok: true;
+          placeholder: @tr("Not set");
+        }
+
+        Separator {}
+
+        StateItem {
+          has-page: true;
+          clicked() => {
+            gw-editor.show();
+          }
+          icon: @image-url("resources/icons/GrGateway24.png");
+          name: @tr("Gateway");
+          value: EthernetForm.draft.static-settings.gateway;
+          is_ok: true;
+          placeholder: @tr("Not set");
+        }
+
+        Separator {}
+
+        StateItem {
+          has-page: true;
+          clicked() => {
+            dns-editor.show();
+          }
+          icon: @image-url("resources/icons/MdDns24.png");
+          name: @tr("DNS");
+          value: EthernetForm.draft.static-settings.dns;
+          is_ok: true;
+          placeholder: @tr("Not set");
+        }
+
+        Separator {}
+
+        StateItem {
+          has-page: true;
+          clicked() => {
+            dhcp-enable-popup.show();
+          }
+          icon: @image-url("resources/icons/MdMiscellaneousServices24.png");
+          name: @tr("DHCP Server");
+          value: EthernetForm.draft.static-settings.dhcp-server ? "Enabled" : "Disabled";
+          is_ok: true;
+        }
+      }
+
+      if EthernetForm.draft.addr-mode == "None" : VerticalLayout {
+        Text {
+          font-size: 22px;
+          font-weight: 500;
+          text: @tr("Disabled");
+          vertical-alignment: bottom;
+          horizontal-alignment: center;
+          color: white;
+        } 
+
+        Text {
+          font-size: 14px;
+          font-weight: 500;
+          text: @tr("Tap right-top corner to config");
+          vertical-alignment: top;
+          horizontal-alignment: center;
+          color: gray;
+        }
+      }
+    }
+}

@@ -1,0 +1,1380 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: leafkvm-gui\n"
+"POT-Creation-Date: 2026-05-04 16:24+0000\n"
+"PO-Revision-Date: 2026-05-05 00:00+0800\n"
+"Last-Translator: LeafKVM\n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "AppWindow"
+msgid "Continue holding\nfor loader mode...\n{}s"
+msgstr "Continue holding\nfor loader mode...\n{}s"
+
+msgctxt "AppWindow"
+msgid "Release for loader mode\n\nHold to reset default... {}s"
+msgstr "Release for loader mode\n\nHold to reset default... {}s"
+
+msgctxt "AppWindow"
+msgid "Factory reset will start in {}s\nTap to cancel"
+msgstr "Factory reset will start in {}s\nTap to cancel"
+
+msgctxt "AppWindow"
+msgid "Incoming RustDesk Connection"
+msgstr "Incoming RustDesk Connection"
+
+msgctxt "AppWindow"
+msgid "Accept"
+msgstr "Accept"
+
+msgctxt "AppWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "AppWindow"
+msgid "Access Request"
+msgstr "Access Request"
+
+msgctxt "AppWindow"
+msgid "(unnamed)"
+msgstr "(unnamed)"
+
+msgctxt "AppWindow"
+msgid "View"
+msgstr "View"
+
+msgctxt "AppWindow"
+msgid "Control"
+msgstr "Control"
+
+msgctxt "AppWindow"
+msgid "Full"
+msgstr "Full"
+
+msgctxt "AppWindow"
+msgid "Swipe to allow"
+msgstr "Swipe to allow"
+
+msgctxt "AppWindow"
+msgid "Reject"
+msgstr "Reject"
+
+msgctxt "AppWindow"
+msgid "Network Sharing"
+msgstr "Network Sharing"
+
+msgctxt "AppWindow"
+msgid "You may need to reconnect to the hotspot to access the network."
+msgstr "You may need to reconnect to the hotspot to access the network."
+
+msgctxt "AppWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "ChoicePopup"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "ChoicePopup"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "ImagePopup"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "EthernetPage"
+msgid "Address Configuration"
+msgstr "Address Configuration"
+
+msgctxt "EthernetPage"
+msgid "DHCP (Automatic)"
+msgstr "DHCP (Automatic)"
+
+msgctxt "EthernetPage"
+msgid "Static (Manual)"
+msgstr "Static (Manual)"
+
+msgctxt "EthernetPage"
+msgid "Disabled"
+msgstr "Disabled"
+
+msgctxt "EthernetPage"
+msgid "IP Address"
+msgstr "IP Address"
+
+msgctxt "EthernetPage"
+msgid "Need CIDR (e.g. \"/24\")"
+msgstr "Need CIDR (e.g. \"/24\")"
+
+msgctxt "EthernetPage"
+msgid "Invalid Address"
+msgstr "Invalid Address"
+
+msgctxt "EthernetPage"
+msgid "Gateway IP Address"
+msgstr "Gateway IP Address"
+
+msgctxt "EthernetPage"
+msgid "Invalid IP Address"
+msgstr "Invalid IP Address"
+
+msgctxt "EthernetPage"
+msgid "DNS Servers (comma-separated)"
+msgstr "DNS Servers (comma-separated)"
+
+msgctxt "EthernetPage"
+msgid "Invalid DNS List"
+msgstr "Invalid DNS List"
+
+msgctxt "EthernetPage"
+msgid "DHCP Server"
+msgstr "DHCP Server"
+
+msgctxt "EthernetPage"
+msgid "Enabled"
+msgstr "Enabled"
+
+msgctxt "EthernetPage"
+msgid "Ethernet"
+msgstr "Ethernet"
+
+msgctxt "EthernetPage"
+msgid "Config"
+msgstr "Config"
+
+msgctxt "EthernetPage"
+msgid "Not connected"
+msgstr "Not connected"
+
+msgctxt "EthernetPage"
+msgid "Configuring link"
+msgstr "Configuring link"
+
+msgctxt "EthernetPage"
+msgid "Configuring address"
+msgstr "Configuring address"
+
+msgctxt "EthernetPage"
+msgid "Gateway"
+msgstr "Gateway"
+
+msgctxt "EthernetPage"
+msgid "DNS"
+msgstr "DNS"
+
+msgctxt "EthernetPage"
+msgid "Not set"
+msgstr "Not set"
+
+msgctxt "EthernetPage"
+msgid "N/A"
+msgstr "N/A"
+
+msgctxt "EthernetPage"
+msgid "IP"
+msgstr "IP"
+
+msgctxt "EthernetPage"
+msgid "DHCP Status"
+msgstr "DHCP Status"
+
+msgctxt "EthernetPage"
+msgid "Server"
+msgstr "Server"
+
+msgctxt "EthernetPage"
+msgid "Active"
+msgstr "Active"
+
+msgctxt "EthernetPage"
+msgid "Requesting"
+msgstr "Requesting"
+
+msgctxt "EthernetPage"
+msgid "Inactive"
+msgstr "Inactive"
+
+msgctxt "EthernetPage"
+msgid "Lease Time"
+msgstr "Lease Time"
+
+msgctxt "EthernetPage"
+msgid "Expires In"
+msgstr "Expires In"
+
+msgctxt "EthernetPage"
+msgid "Renewing…"
+msgstr "Renewing…"
+
+msgctxt "EthernetPage"
+msgid "Renew Lease"
+msgstr "Renew Lease"
+
+msgctxt "EthernetPage"
+msgid "{} h {} min"
+msgstr "{} h {} min"
+
+msgctxt "EthernetPage"
+msgid "{} h"
+msgstr "{} h"
+
+msgctxt "EthernetPage"
+msgid "{} min"
+msgstr "{} min"
+
+msgctxt "EthernetPage"
+msgid "< 1 min"
+msgstr "< 1 min"
+
+msgctxt "EthernetPage"
+msgid "{} d {} h"
+msgstr "{} d {} h"
+
+msgctxt "EthernetPage"
+msgid "{} d"
+msgstr "{} d"
+
+msgctxt "EthernetPage"
+msgid "Tap right-top corner to config"
+msgstr "Tap right-top corner to config"
+
+msgctxt "IPSelector"
+msgid "IP Selector"
+msgstr "IP Selector"
+
+msgctxt "IPSelector"
+msgid "X"
+msgstr "X"
+
+msgctxt "MainPage"
+msgid "Key Not Provisioned1"
+msgstr "Key Not Provisioned1"
+
+msgctxt "MainPage"
+msgid "Running Provision..."
+msgstr "Running Provision..."
+
+msgctxt "MainPage"
+msgid "Provision failed"
+msgstr "Provision failed"
+
+msgctxt "MainPage"
+msgid "Provision"
+msgstr "Provision"
+
+msgctxt "MainPage"
+msgid "LeafKVM"
+msgstr "LeafKVM"
+
+msgctxt "MainPage"
+msgid "V"
+msgstr "V"
+
+msgctxt "MainViewTab1"
+msgid "Ethernet"
+msgstr "Ethernet"
+
+msgctxt "MainViewTab1"
+msgid "Disabled"
+msgstr "Disabled"
+
+msgctxt "MainViewTab1"
+msgid "Not connected"
+msgstr "Not connected"
+
+msgctxt "MainViewTab1"
+msgid "Configuring link"
+msgstr "Configuring link"
+
+msgctxt "MainViewTab1"
+msgid "Configuring address"
+msgstr "Configuring address"
+
+msgctxt "MainViewTab1"
+msgid "Hotspot"
+msgstr "Hotspot"
+
+msgctxt "MainViewTab1"
+msgid "WLAN"
+msgstr "WLAN"
+
+msgctxt "MainViewTab1"
+msgid "Bridged"
+msgstr "Bridged"
+
+msgctxt "MainViewTab1"
+msgid "Configuring"
+msgstr "Configuring"
+
+msgctxt "MainViewTab1"
+msgid "Connecting"
+msgstr "Connecting"
+
+msgctxt "MainViewTab1"
+msgid "USB"
+msgstr "USB"
+
+msgctxt "MainViewTab1"
+msgid "Video"
+msgstr "Video"
+
+msgctxt "MainViewTab2"
+msgid "Service disabled"
+msgstr "Service disabled"
+
+msgctxt "MainViewTab2"
+msgid "Tailscale"
+msgstr "Tailscale"
+
+msgctxt "MainViewTab2"
+msgid "Network Sharing"
+msgstr "Network Sharing"
+
+msgctxt "MainViewTab2"
+msgid "Off"
+msgstr "Off"
+
+msgctxt "MainViewTab2"
+msgid "Router"
+msgstr "Router"
+
+msgctxt "MainViewTab2"
+msgid "Pending"
+msgstr "Pending"
+
+msgctxt "MainViewTab2"
+msgid "Active"
+msgstr "Active"
+
+msgctxt "MainViewTab2"
+msgid "Receiver"
+msgstr "Receiver"
+
+msgctxt "MainViewTab2"
+msgid "Bridge"
+msgstr "Bridge"
+
+msgctxt "MainViewTab2"
+msgid "More connectivity coming soon!"
+msgstr "More connectivity coming soon!"
+
+msgctxt "MetricsBars"
+msgid "CPU"
+msgstr "CPU"
+
+msgctxt "MetricsBars"
+msgid "TMP"
+msgstr "TMP"
+
+msgctxt "MetricsBars"
+msgid "PWR"
+msgstr "PWR"
+
+msgctxt "MetricsBars"
+msgid "RAM"
+msgstr "RAM"
+
+msgctxt "SharingModePane"
+msgid "Active"
+msgstr "Active"
+
+msgctxt "SharingModePane"
+msgid "Pending"
+msgstr "Pending"
+
+msgctxt "SharingModePane"
+msgid "Off"
+msgstr "Off"
+
+msgctxt "SharingModePane"
+msgid "Wireless Router Mode"
+msgstr "Wireless Router Mode"
+
+msgctxt "SharingModePane"
+msgid "Wireless Receiver Mode"
+msgstr "Wireless Receiver Mode"
+
+msgctxt "SharingModePane"
+msgid "Bridge Mode"
+msgstr "Bridge Mode"
+
+msgctxt "SharingModePane"
+msgid "WAN"
+msgstr "WAN"
+
+msgctxt "SharingModePane"
+msgid "LAN"
+msgstr "LAN"
+
+msgctxt "SharingModePane"
+msgid "Share Ethernet to the WLAN hotspot."
+msgstr "Share Ethernet to the WLAN hotspot."
+
+msgctxt "SharingModePane"
+msgid "Share WLAN network to Ethernet."
+msgstr "Share WLAN network to Ethernet."
+
+msgctxt "SharingModePane"
+msgid "Bridge Ethernet and the WLAN hotspot."
+msgstr "Bridge Ethernet and the WLAN hotspot."
+
+msgctxt "SharingModePane"
+msgid "Required"
+msgstr "Required"
+
+msgctxt "SharingModePane"
+msgid "WLAN in AP mode"
+msgstr "WLAN in AP mode"
+
+msgctxt "SharingModePane"
+msgid "WLAN in Station mode"
+msgstr "WLAN in Station mode"
+
+msgctxt "SharingModePane"
+msgid "Enable Ethernet"
+msgstr "Enable Ethernet"
+
+msgctxt "SharingModePane"
+msgid "Set static Ethernet IP"
+msgstr "Set static Ethernet IP"
+
+msgctxt "SharingModePane"
+msgid "Recommended"
+msgstr "Recommended"
+
+msgctxt "SharingModePane"
+msgid "Enable DHCP server"
+msgstr "Enable DHCP server"
+
+msgctxt "NetworkSharingPage"
+msgid "Network Sharing"
+msgstr "Network Sharing"
+
+msgctxt "ScreenView"
+msgid "Video Input Mode"
+msgstr "Video Input Mode"
+
+msgctxt "ScreenView"
+msgid "Auto"
+msgstr "Auto"
+
+msgctxt "ScreenView"
+msgid "HD Video"
+msgstr "HD Video"
+
+msgctxt "ScreenView"
+msgid "VGA"
+msgstr "VGA"
+
+msgctxt "ScreenView"
+msgid "Input Preview"
+msgstr "Input Preview"
+
+msgctxt "ScreenView"
+msgid "Mode"
+msgstr "Mode"
+
+msgctxt "ScreenView"
+msgid "Drag to pan"
+msgstr "Drag to pan"
+
+msgctxt "ScreenView"
+msgid "Swipe or pinch to zoom"
+msgstr "Swipe or pinch to zoom"
+
+msgctxt "SysInfoPage"
+msgid "System Information"
+msgstr "System Information"
+
+msgctxt "SysInfoPage"
+msgid "Time"
+msgstr "Time"
+
+msgctxt "SysInfoPage"
+msgid "Measurements"
+msgstr "Measurements"
+
+msgctxt "SysInfoPage"
+msgid "Video input"
+msgstr "Video input"
+
+msgctxt "SysInfoPage"
+msgid "Video timing"
+msgstr "Video timing"
+
+msgctxt "SysInfoPage"
+msgid "Audio input"
+msgstr "Audio input"
+
+msgctxt "SysInfoPage"
+msgid "Not present"
+msgstr "Not present"
+
+msgctxt "SysInfoPage"
+msgid "USB state"
+msgstr "USB state"
+
+msgctxt "SysInfoPage"
+msgid "CPU usage"
+msgstr "CPU usage"
+
+msgctxt "SysInfoPage"
+msgid "Load (1/5/15 min)"
+msgstr "Load (1/5/15 min)"
+
+msgctxt "SysInfoPage"
+msgid "CPU temperature"
+msgstr "CPU temperature"
+
+msgctxt "SysInfoPage"
+msgid "CPU frequency"
+msgstr "CPU frequency"
+
+msgctxt "SysInfoPage"
+msgid "DDR bandwidth"
+msgstr "DDR bandwidth"
+
+msgctxt "SysInfoPage"
+msgid "DDR clock / bus"
+msgstr "DDR clock / bus"
+
+msgctxt "SysInfoPage"
+msgid "Memory used"
+msgstr "Memory used"
+
+msgctxt "SysInfoPage"
+msgid "Supply voltage"
+msgstr "Supply voltage"
+
+msgctxt "SysInfoPage"
+msgid "HD Video 5V"
+msgstr "HD Video 5V"
+
+msgctxt "SysInfoPage"
+msgid "USB 1 input current"
+msgstr "USB 1 input current"
+
+msgctxt "SysInfoPage"
+msgid "USB 2 input current"
+msgstr "USB 2 input current"
+
+msgctxt "SysInfoPage"
+msgid "OS"
+msgstr "OS"
+
+msgctxt "SysInfoPage"
+msgid "Kernel"
+msgstr "Kernel"
+
+msgctxt "SysInfoPage"
+msgid "Hostname"
+msgstr "Hostname"
+
+msgctxt "SysInfoPage"
+msgid "CPU"
+msgstr "CPU"
+
+msgctxt "SysInfoPage"
+msgid "{} ({} cores)"
+msgstr "{} ({} cores)"
+
+msgctxt "SysInfoPage"
+msgid "Memory"
+msgstr "Memory"
+
+msgctxt "SysInfoPage"
+msgid "{} total"
+msgstr "{} total"
+
+msgctxt "SysInfoPage"
+msgid "User storage"
+msgstr "User storage"
+
+msgctxt "SysInfoPage"
+msgid "{} used\n{} available"
+msgstr "{} used\n{} available"
+
+msgctxt "SysInfoPage"
+msgid "Software version"
+msgstr "Software version"
+
+msgctxt "SysInfoPage"
+msgid "Hardware version"
+msgstr "Hardware version"
+
+msgctxt "SysInfoPage"
+msgid "Invalid"
+msgstr "Invalid"
+
+msgctxt "SysInfoPage"
+msgid "Ethernet MAC"
+msgstr "Ethernet MAC"
+
+msgctxt "SysInfoPage"
+msgid "WLAN MAC"
+msgstr "WLAN MAC"
+
+msgctxt "SysInfoPage"
+msgid "1 day, {}"
+msgstr "1 day, {}"
+
+msgctxt "SysInfoPage"
+msgid "{} days, {}"
+msgstr "{} days, {}"
+
+msgctxt "InfoLine"
+msgid "N/A"
+msgstr "N/A"
+
+msgctxt "SysInfoPage"
+msgid "Uptime"
+msgstr "Uptime"
+
+msgctxt "SysInfoPage"
+msgid "Device ID"
+msgstr "Device ID"
+
+msgctxt "TailscalePage"
+msgid "Tailscale"
+msgstr "Tailscale"
+
+msgctxt "TailscalePage"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "TailscalePage"
+msgid "Connected"
+msgstr "Connected"
+
+msgctxt "TailscalePage"
+msgid "Daemon inactive"
+msgstr "Daemon inactive"
+
+msgctxt "TailscalePage"
+msgid "Hostname"
+msgstr "Hostname"
+
+msgctxt "TailscalePage"
+msgid "User"
+msgstr "User"
+
+msgctxt "TailscalePage"
+msgid "Service disabled"
+msgstr "Service disabled"
+
+msgctxt "TailscalePage"
+msgid "IP"
+msgstr "IP"
+
+msgctxt "TailscalePage"
+msgid "N/A"
+msgstr "N/A"
+
+msgctxt "TailscalePage"
+msgid "Version {}"
+msgstr "Version {}"
+
+msgctxt "ResetButton"
+msgid "Reset"
+msgstr "Reset"
+
+msgctxt "GestureArea"
+msgid "active"
+msgstr "active"
+
+msgctxt "GestureArea"
+msgid "ended"
+msgstr "ended"
+
+msgctxt "GestureArea"
+msgid "cancelled"
+msgstr "cancelled"
+
+msgctxt "InfoPanel"
+msgid "Scale"
+msgstr "Scale"
+
+msgctxt "InfoPanel"
+msgid "Rotation"
+msgstr "Rotation"
+
+msgctxt "InfoPanel"
+msgid "State"
+msgstr "State"
+
+msgctxt "TouchTestWindow"
+msgid "Native Gestures Demo"
+msgstr "Native Gestures Demo"
+
+msgctxt "TouchTestWindow"
+msgid "idle"
+msgstr "idle"
+
+msgctxt "TouchTestWindow"
+msgid "Demo"
+msgstr "Demo"
+
+msgctxt "TouchTestWindow"
+msgid "Pinch • Rotate"
+msgstr "Pinch • Rotate"
+
+msgctxt "TouchTestWindow"
+msgid "Enabled"
+msgstr "Enabled"
+
+msgctxt "TouchTestWindow"
+msgid "Pinch to zoom  •  Rotate with two fingers"
+msgstr "Pinch to zoom  •  Rotate with two fingers"
+
+msgctxt "UsbPage"
+msgid "Virtual Media"
+msgstr "Virtual Media"
+
+msgctxt "UsbPage"
+msgid "Current Mounted"
+msgstr "Current Mounted"
+
+msgctxt "UsbPage"
+msgid "Available Medias"
+msgstr "Available Medias"
+
+msgctxt "UsbPage"
+msgid "Mount Image?"
+msgstr "Mount Image?"
+
+msgctxt "UsbPage"
+msgid "Keyboard"
+msgstr "Keyboard"
+
+msgctxt "UsbPage"
+msgid "Absolute Mouse"
+msgstr "Absolute Mouse"
+
+msgctxt "UsbPage"
+msgid "Relative Mouse"
+msgstr "Relative Mouse"
+
+msgctxt "UsbPage"
+msgid "Mouse Jiggler"
+msgstr "Mouse Jiggler"
+
+msgctxt "UsbPage"
+msgid "Mounting images from this screen is not supported on this device."
+msgstr "Mounting images from this screen is not supported on this device."
+
+msgctxt "UsbPage"
+msgid "Replace Image?"
+msgstr "Replace Image?"
+
+msgctxt "UsbPage"
+msgid "Ejects {}"
+msgstr "Ejects {}"
+
+msgctxt "UsbPage"
+msgid "USB"
+msgstr "USB"
+
+msgctxt "UsbPage"
+msgid "Mouse"
+msgstr "Mouse"
+
+msgctxt "UsbPage"
+msgid "Absolute + Relative"
+msgstr "Absolute + Relative"
+
+msgctxt "UsbPage"
+msgid "Absolute"
+msgstr "Absolute"
+
+msgctxt "UsbPage"
+msgid "Relative"
+msgstr "Relative"
+
+msgctxt "UsbPage"
+msgid "Off"
+msgstr "Off"
+
+msgctxt "UsbPage"
+msgid "No image"
+msgstr "No image"
+
+msgctxt "UsbPage"
+msgid "Mounted"
+msgstr "Mounted"
+
+msgctxt "UsbPage"
+msgid "Changing a USB function briefly disconnects the virtual media."
+msgstr "Changing a USB function briefly disconnects the virtual media."
+
+msgctxt "UsbPage"
+msgid "Mass Storage"
+msgstr "Mass Storage"
+
+msgctxt "UsbPage"
+msgid "Turn on Mass Storage to mount an image."
+msgstr "Turn on Mass Storage to mount an image."
+
+msgctxt "WlanPage"
+msgid "Mode"
+msgstr "Mode"
+
+msgctxt "WlanPage"
+msgid "Client (Station)"
+msgstr "Client (Station)"
+
+msgctxt "WlanPage"
+msgid "Hotspot (AP)"
+msgstr "Hotspot (AP)"
+
+msgctxt "WlanPage"
+msgid "Station"
+msgstr "Station"
+
+msgctxt "WlanPage"
+msgid "AP"
+msgstr "AP"
+
+msgctxt "WlanPage"
+msgid "Disabled"
+msgstr "Disabled"
+
+msgctxt "WlanPage"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "WlanPage"
+msgid "Cannot be empty"
+msgstr "Cannot be empty"
+
+msgctxt "WlanPage"
+msgid "Too short"
+msgstr "Too short"
+
+msgctxt "WlanPage"
+msgid "AP Band"
+msgstr "AP Band"
+
+msgctxt "WlanPage"
+msgid "2.4GHz"
+msgstr "2.4GHz"
+
+msgctxt "WlanPage"
+msgid "5GHz"
+msgstr "5GHz"
+
+msgctxt "WlanPage"
+msgid "Scan to connect"
+msgstr "Scan to connect"
+
+msgctxt "WlanPage"
+msgid "Access Point"
+msgstr "Access Point"
+
+msgctxt "WlanPage"
+msgid "Connect to WLAN"
+msgstr "Connect to WLAN"
+
+msgctxt "WlanPage"
+msgid "Connected Network"
+msgstr "Connected Network"
+
+msgctxt "WlanPage"
+msgid "Saved Networks"
+msgstr "Saved Networks"
+
+msgctxt "WlanPage"
+msgid "Available Networks"
+msgstr "Available Networks"
+
+msgctxt "WlanPage"
+msgid "SSID"
+msgstr "SSID"
+
+msgctxt "WlanPage"
+msgid "Not set"
+msgstr "Not set"
+
+msgctxt "WlanPage"
+msgid "PSK"
+msgstr "PSK"
+
+msgctxt "WlanPage"
+msgid "Band"
+msgstr "Band"
+
+msgctxt "WlanPage"
+msgid "QR Code"
+msgstr "QR Code"
+
+msgctxt "WlanPage"
+msgid "Click to show"
+msgstr "Click to show"
+
+msgctxt "WlanPage"
+msgid "Tap right-top corner to configure"
+msgstr "Tap right-top corner to configure"
+
+msgctxt "WlanPage"
+msgid "Authentication"
+msgstr "Authentication"
+
+msgctxt "WlanPage"
+msgid "Key"
+msgstr "Key"
+
+msgctxt "WlanPage"
+msgid "Username"
+msgstr "Username"
+
+msgctxt "WlanProgress"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Backend disconnected"
+msgstr "Backend disconnected"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Waiting for the service to reconnect..."
+msgstr "Waiting for the service to reconnect..."
+
+msgctxt "BackendDisconnectedPage"
+msgid "Reboot"
+msgstr "Reboot"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Loader mode"
+msgstr "Loader mode"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Reboot?"
+msgstr "Reboot?"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Enter loader mode?"
+msgstr "Enter loader mode?"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Emergency mode"
+msgstr "Emergency mode"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Service failed to start"
+msgstr "Service failed to start"
+
+msgctxt "BackendDisconnectedPage"
+msgid "System startup failed. Reboot or reset the device."
+msgstr "System startup failed. Reboot or reset the device."
+
+msgctxt "BackendDisconnectedPage"
+msgid "Clear config or factory reset to recover."
+msgstr "Clear config or factory reset to recover."
+
+msgctxt "BackendDisconnectedPage"
+msgid "Clear config"
+msgstr "Clear config"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Factory reset"
+msgstr "Factory reset"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Clear configuration?"
+msgstr "Clear configuration?"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Resets device config and tokens. User files are kept."
+msgstr "Resets device config and tokens. User files are kept."
+
+msgctxt "BackendDisconnectedPage"
+msgid "Factory reset?"
+msgstr "Factory reset?"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Erases all user data and reboots."
+msgstr "Erases all user data and reboots."
+
+msgctxt "VideoStatus"
+msgid "Not connected"
+msgstr "Not connected"
+
+msgctxt "VideoStatus"
+msgid "No EDID"
+msgstr "No EDID"
+
+msgctxt "VideoStatus"
+msgid "No signal"
+msgstr "No signal"
+
+msgctxt "VideoStatus"
+msgid "Detecting"
+msgstr "Detecting"
+
+msgctxt "VideoStatus"
+msgid "Unstable signal"
+msgstr "Unstable signal"
+
+msgctxt "VideoStatus"
+msgid "Unsupported mode"
+msgstr "Unsupported mode"
+
+msgctxt "SysInfoPage"
+msgid "Loader Mode"
+msgstr "Loader Mode"
+
+msgctxt "SysInfoPage"
+msgid "Enter Loader Mode?"
+msgstr "Enter Loader Mode?"
+
+msgctxt "SysInfoPage"
+msgid "Reboot?"
+msgstr "Reboot?"
+
+msgctxt "SysInfoPage"
+msgid "Reboot"
+msgstr "Reboot"
+
+msgctxt "ConfirmPopup"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "ConfirmPopup"
+msgid "Confirm"
+msgstr "Confirm"
+
+msgctxt "WlanProgress"
+msgid "Back"
+msgstr "Back"
+
+msgctxt "WlanPage"
+msgid "Too long"
+msgstr "Too long"
+
+msgctxt "WlanPage"
+msgid "Tap to Edit"
+msgstr "Tap to Edit"
+
+msgctxt "WlanProgress"
+msgid "Connecting..."
+msgstr "Connecting..."
+
+msgctxt "WlanProgress"
+msgid "Wrong Key"
+msgstr "Wrong Key"
+
+msgctxt "WlanProgress"
+msgid "Wrong Password"
+msgstr "Wrong Password"
+
+msgctxt "WlanProgress"
+msgid "Timed Out"
+msgstr "Timed Out"
+
+msgctxt "WlanProgress"
+msgid "Failed to Connect"
+msgstr "Failed to Connect"
+
+msgctxt "UsbStatus"
+msgid "Not attached"
+msgstr "Not attached"
+
+msgctxt "UsbStatus"
+msgid "Attached"
+msgstr "Attached"
+
+msgctxt "UsbStatus"
+msgid "Powered"
+msgstr "Powered"
+
+msgctxt "UsbStatus"
+msgid "Reconnecting"
+msgstr "Reconnecting"
+
+msgctxt "UsbStatus"
+msgid "Unauthenticated"
+msgstr "Unauthenticated"
+
+msgctxt "UsbStatus"
+msgid "Default"
+msgstr "Default"
+
+msgctxt "UsbStatus"
+msgid "Addressed"
+msgstr "Addressed"
+
+msgctxt "UsbStatus"
+msgid "Configured"
+msgstr "Configured"
+
+msgctxt "UsbStatus"
+msgid "Suspended"
+msgstr "Suspended"
+
+msgctxt "UsbStatus"
+msgid "Closed"
+msgstr "Closed"
+
+msgctxt "MacrosPanel"
+msgid "Close"
+msgstr "Close"
+
+msgctxt "MacrosPanel"
+msgid "Keyboard activity"
+msgstr "Keyboard activity"
+
+msgctxt "MacrosPanel"
+msgid "Run macro"
+msgstr "Run macro"
+
+msgctxt "MacrosPanel"
+msgid "Pause"
+msgstr "Pause"
+
+msgctxt "MacrosPanel"
+msgid "Resume"
+msgstr "Resume"
+
+msgctxt "MacrosPanel"
+msgid "Stop"
+msgstr "Stop"
+
+msgctxt "ScreenView"
+msgid "Close"
+msgstr "Close"
+
+msgctxt "ScreenView"
+msgid "Keyboard activity"
+msgstr "Keyboard activity"
+
+msgctxt "ScreenView"
+msgid "Run macro"
+msgstr "Run macro"
+
+msgctxt "ScreenView"
+msgid "Pause"
+msgstr "Pause"
+
+msgctxt "ScreenView"
+msgid "Resume"
+msgstr "Resume"
+
+msgctxt "ScreenView"
+msgid "Stop"
+msgstr "Stop"
+
+msgctxt "MacroStatus"
+msgid "Completed"
+msgstr "Completed"
+
+msgctxt "MacroStatus"
+msgid "Failed"
+msgstr "Failed"
+
+msgctxt "MacroStatus"
+msgid "Paused"
+msgstr "Paused"
+
+msgctxt "MacroStatus"
+msgid "Running"
+msgstr "Running"
+
+msgctxt "ScreenView"
+msgid "Loading macros…"
+msgstr "Loading macros…"
+
+msgctxt "ScreenView"
+msgid "Load failed"
+msgstr "Load failed"
+
+msgctxt "ScreenView"
+msgid "No saved macros"
+msgstr "No saved macros"
+
+msgctxt "TailscalePage"
+msgid "Download Source"
+msgstr "Download Source"
+
+msgctxt "TailscalePage"
+msgid "Official"
+msgstr "Official"
+
+msgctxt "TailscalePage"
+msgid "China Accelerated"
+msgstr "China Accelerated"
+
+msgctxt "TailscalePage"
+msgid "Log out of Tailscale?"
+msgstr "Log out of Tailscale?"
+
+msgctxt "TailscalePage"
+msgid "You will need to log in again to reconnect."
+msgstr "You will need to log in again to reconnect."
+
+msgctxt "TailscalePage"
+msgid "Tailscale Settings"
+msgstr "Tailscale Settings"
+
+msgctxt "TailscalePage"
+msgid "Action"
+msgstr "Action"
+
+msgctxt "TailscalePage"
+msgid "Install"
+msgstr "Install"
+
+msgctxt "TailscalePage"
+msgid "Manage"
+msgstr "Manage"
+
+msgctxt "TailscalePage"
+msgid "Settings"
+msgstr "Settings"
+
+msgctxt "TailscalePage"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "TailscalePage"
+msgid "Downloading Tailscale..."
+msgstr "Downloading Tailscale..."
+
+msgctxt "TailscalePage"
+msgid "Extracting..."
+msgstr "Extracting..."
+
+msgctxt "TailscalePage"
+msgid "Installing..."
+msgstr "Installing..."
+
+msgctxt "TailscalePage"
+msgid "Installation failed"
+msgstr "Installation failed"
+
+msgctxt "TailscalePage"
+msgid "Tailscale not installed"
+msgstr "Tailscale not installed"
+
+msgctxt "TailscalePage"
+msgid "Tap Install in the top-right corner"
+msgstr "Tap Install in the top-right corner"
+
+msgctxt "TailscalePage"
+msgid "Accept Routes"
+msgstr "Accept Routes"
+
+msgctxt "TailscalePage"
+msgid "Accept DNS"
+msgstr "Accept DNS"
+
+msgctxt "TailscalePage"
+msgid "Reinstall / Update"
+msgstr "Reinstall / Update"
+
+msgctxt "TailscalePage"
+msgid "Disconnected"
+msgstr "Disconnected"
+
+msgctxt "TailscalePage"
+msgid "Service"
+msgstr "Service"
+
+msgctxt "TailscalePage"
+msgid "Enable"
+msgstr "Enable"
+
+msgctxt "TailscalePage"
+msgid "Tap Enable in the top-right corner"
+msgstr "Tap Enable in the top-right corner"
+
+msgctxt "TailscalePage"
+msgid "Tap to log in"
+msgstr "Tap to log in"
+
+msgctxt "TailscaleLoginPopup"
+msgid "Operation failed"
+msgstr "Operation failed"
+
+msgctxt "TailscaleLoginPopup"
+msgid "Scan to log in"
+msgstr "Scan to log in"
+
+msgctxt "TailscaleLoginPopup"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "TailscaleLoginPopup"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "TailscalePage"
+msgid "Start"
+msgstr "Start"
+
+msgctxt "TailscalePage"
+msgid "Tap Start in the top-right corner"
+msgstr "Tap Start in the top-right corner"
+
+msgctxt "RemoteAccessStatus"
+msgid "Connected"
+msgstr "Connected"
+
+msgctxt "RemoteAccessStatus"
+msgid "Disconnected"
+msgstr "Disconnected"
+
+msgctxt "RemoteAccessStatus"
+msgid "Needs login"
+msgstr "Needs login"
+
+msgctxt "RemoteAccessStatus"
+msgid "Needs approval"
+msgstr "Needs approval"
+
+msgctxt "RemoteAccessStatus"
+msgid "Starting"
+msgstr "Starting"
+
+msgctxt "RemoteAccessStatus"
+msgid "Initializing"
+msgstr "Initializing"
+
+msgctxt "RemoteAccessStatus"
+msgid "Daemon inactive"
+msgstr "Daemon inactive"
+
+msgctxt "RemoteAccessStatus"
+msgid "Not installed"
+msgstr "Not installed"
+
+msgctxt "RemoteAccessStatus"
+msgid "Unknown"
+msgstr "Unknown"
+
+msgctxt "LicensesPage"
+msgid "Open-Source Licenses"
+msgstr "Open-Source Licenses"
+
+msgctxt "StartingPage"
+msgid "System is starting..."
+msgstr "System is starting..."
+
+msgctxt "SysInfoPage"
+msgid "Open-Source Licenses"
+msgstr "Open-Source Licenses"
+
+msgctxt "UsbPage"
+msgid "Ejecting…"
+msgstr "Ejecting…"
+
+msgctxt "WlanPage"
+msgid "2.4GHz / 5GHz"
+msgstr "2.4GHz / 5GHz"
+
+msgctxt "WlanPage"
+msgid "N/A"
+msgstr "N/A"

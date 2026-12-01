@@ -1,0 +1,5 @@
+src/keyboardLayouts/*.ts
+src/lib/cta861.ts
+src/api/gen/
+public/edid-decode/edid-decode.js
+docs/

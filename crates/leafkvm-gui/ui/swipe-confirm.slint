@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Palette } from "std-widgets.slint";
+
+// Confirms by dragging the knob to the far end and letting go there. For
+// answers that must not be given by accident: a dialog that pops up under
+// a finger already tapping the screen cannot be confirmed by that tap.
+// The drag has to start on the knob; letting go short of the end snaps it
+// back.
+//
+// Drawn like the widget style's buttons so it sits next to one: the track
+// as a plain Button, the knob as a primary one. The border gradients are
+// copied from the fluent style, whose palette does not export them.
+export component SwipeConfirm inherits Rectangle {
+    in property <string> text;
+    callback confirmed();
+
+    private property <length> travel: self.width - knob.width - 4px;
+    private property <length> offset: 0px;
+    private property <bool> dragging: false;
+    private property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    height: 32px;
+    border-radius: 4px;
+    background: Palette.control-background;
+
+    Rectangle {
+        border-radius: parent.border-radius;
+        border-width: 1px;
+        border-color: root.dark ? @linear-gradient(180deg, #FFFFFF17 0%, #00000012 8.33%) : @linear-gradient(180deg, #0000000F 90.58%, #00000029 100%);
+    }
+
+    Text {
+        x: knob.width + 4px;
+        width: parent.width - self.x - 8px;
+        text: root.text;
+        color: Palette.control-foreground;
+        font-size: 14px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+        opacity: 1 - root.offset / root.travel;
+    }
+
+    knob := Rectangle {
+        x: 2px + root.offset;
+        y: 2px;
+        width: 44px;
+        height: parent.height - 4px;
+        border-radius: 3px;
+        background: Palette.accent-background;
+
+        Rectangle {
+            border-radius: parent.border-radius;
+            border-width: 1px;
+            border-color: root.dark ? @linear-gradient(180deg, #FFFFFF14 90.67%, #00000024 100%) : @linear-gradient(180deg, #FFFFFF14 90.67%, #00000066 100%);
+        }
+
+        Text {
+            text: "»";
+            font-size: 18px;
+            color: Palette.accent-foreground;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.dragging = self.pressed-x <= knob.width + 8px;
+            } else if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
+                // Reset first: confirming may close the dialog we are in.
+                if event.kind == PointerEventKind.up && root.dragging && root.offset >= root.travel * 0.9 {
+                    root.dragging = false;
+                    root.offset = 0px;
+                    root.confirmed();
+                } else {
+                    root.dragging = false;
+                    root.offset = 0px;
+                }
+            }
+        }
+        moved => {
+            if root.dragging {
+                root.offset = clamp(self.mouse-x - self.pressed-x, 0px, root.travel);
+            }
+        }
+    }
+}

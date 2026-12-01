@@ -1,0 +1,21 @@
+[package]
+name = "tiny-nbd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bitflags.workspace = true
+libc.workspace = true
+log.workspace = true
+nix = { workspace = true, features = ["ioctl"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "time"] }
+tokio-util = "0.7"
+
+# For the http_mount example only — HTTP stays out of the library.
+[dev-dependencies]
+husky-rs.workspace = true
+env_logger.workspace = true
+reqwest.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "signal"] }

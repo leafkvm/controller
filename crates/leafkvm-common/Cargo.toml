@@ -1,0 +1,34 @@
+[package]
+name = "leafkvm-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sendfd = { workspace = true, features = ["tokio"], optional = true }
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, optional = true }
+drm = { workspace = true, optional = true }
+rk-kmpp = { workspace = true, optional = true }
+rk-rga = { workspace = true, optional = true }
+thiserror.workspace = true
+rand.workspace = true
+hex.workspace = true
+postcard = { workspace = true, optional = true }
+prost = { version = "0.14.6", optional = true }
+pbjson = { version = "0.9", optional = true }
+
+[build-dependencies]
+prost-build = "0.14"
+# Reads the `(leafkvm.tier)` extension options, which prost-types drops.
+prost-reflect = "0.16"
+pbjson-build = "0.9"
+
+[features]
+sendfd = ["dep:sendfd", "dep:tokio", "dep:postcard"]
+# Generated types for the protobuf control protocol (leafkvm-rs/proto/),
+# plus ProtoJSON serde impls (pbjson). Requires `protoc` on the build host.
+proto = ["dep:prost", "dep:pbjson"]
+
+[dev-dependencies]
+husky-rs.workspace = true

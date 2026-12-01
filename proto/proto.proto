@@ -1,0 +1,255 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "common.proto";
+import "system.proto";
+import "video.proto";
+import "input.proto";
+import "usb.proto";
+import "storage.proto";
+import "files.proto";
+import "network.proto";
+import "wlan.proto";
+import "ota.proto";
+import "vpn.proto";
+import "rustdesk.proto";
+import "prod.proto";
+import "options.proto";
+
+// ============================================================================
+// Wire model
+//
+// Client -> server: one ClientMessage per WebSocket binary frame or WebRTC
+// DataChannel message. Server -> client: one ServerMessage.
+//
+// On connect, the server pushes every non-lazy property the session's tier may
+// receive as a `property_update`, then broadcasts further updates whenever
+// values change (including changes caused by a client's own `set_property`,
+// whose direct `Response` is a bare ack). Lazy properties (`[(leafkvm.lazy) = true]`) are fetched on demand via
+// `request_property`.
+//
+// WebRTC "rpc" data channel messages are prefixed with a 1-byte flag (bit 0 =
+// last fragment) and fragmented into <= 15 KiB SCTP messages. Dedicated input
+// pipes (`GET /api/ws?channel=input` or WebRTC `input*` channels) carry raw
+// unfragmented `ClientMessage.input` frames.
+//
+// Privilege tiers (least to most privileged):
+//   read_only  observe only
+//   control    target-machine control (input, virtual media, WOL, calibration)
+//   full       device configuration and administration
+// Every arm of `Property.prop`, `Event.event` and `Request.req` carries a
+// `(leafkvm.tier)` option (options.proto): the minimum tier that receives a
+// property or event, or that may send a request. Full is the default; lower
+// tiers keep only what they need to watch (read_only) or operate (control) the
+// target machine.
+// ============================================================================
+
+message Property {
+    oneof prop {
+        // network
+        NetworkConfig network_config = 1 [(leafkvm.tier) = TIER_FULL];
+        NetworkState ethernet_state = 2 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        PoeStatus poe_status = 3 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        WakeOnLanDevices wake_on_lan_devices = 4 [(leafkvm.tier) = TIER_CONTROL];
+        EffectiveSharingMode effective_sharing_mode = 5 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        NetLed net_led = 6 [(leafkvm.tier) = TIER_FULL];
+
+        // wlan
+        WlanConfig wlan_config = 7 [(leafkvm.tier) = TIER_FULL];
+        WlanCountryList wlan_country_list = 8 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        NetworkState wlan_state = 9 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        WpaState wpa_state = 10 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        SavedWlanNetworks saved_wlan_networks = 11 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        WlanScanState wlan_scan_state = 12 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+
+        // system
+        DeviceInfo device_info = 13 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+        Language language = 14 [(leafkvm.tier) = TIER_READ_ONLY];
+        DisplaySettings display_settings = 15 [(leafkvm.tier) = TIER_FULL];
+        TlsConfig tls_config = 16 [(leafkvm.tier) = TIER_READ_ONLY];
+        SshKeys ssh_keys = 17 [(leafkvm.tier) = TIER_FULL];
+        TimezoneConfig timezone_config = 18 [(leafkvm.tier) = TIER_FULL];
+        SystemStaticInfo system_static_info = 19 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        SystemMetrics system_metrics = 20 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_FULL];
+        SystemTime system_time = 21 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_FULL];
+        UpdateStatus update_status = 22 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        AdditionalWebrtcEndpoint additional_webrtc_endpoint = 23 [(leafkvm.tier) = TIER_READ_ONLY];
+        AuthPasswordsState auth_passwords_state = 25 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+
+        // video
+        VideoInputState video_input_state = 26 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+        EncoderConfig encoder_config = 27 [(leafkvm.tier) = TIER_READ_ONLY];
+        StreamInfo stream_info = 28 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+        EdidConfig edid_config = 29 [(leafkvm.tier) = TIER_READ_ONLY];
+        MouseCalibration mouse_calibration = 30 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_CONTROL];
+        ActiveVideoInput active_video_input = 31 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+
+        // input
+        Jiggler jiggler = 32 [(leafkvm.tier) = TIER_CONTROL];
+        KeysDownState keys_down_state = 33 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_CONTROL];
+        KeyboardLedState keyboard_led_state = 34 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_CONTROL];
+        KeyboardLayout keyboard_layout = 35 [(leafkvm.tier) = TIER_CONTROL];
+
+        // usb
+        UsbConfig usb_config = 36 [(leafkvm.tier) = TIER_CONTROL];
+        UsbState usb_state = 37 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_CONTROL];
+
+        // storage
+        VirtualMediaState virtual_media_state = 38 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+        VirtualMediaStats virtual_media_stats = 39 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_CONTROL];
+        HttpMediaHistory http_media_history = 40 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_CONTROL];
+
+        // ota
+        OtaState ota_state = 41 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+        OtaUpdateCheckState ota_update_check_state = 42 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+
+        // vpn
+        VpnInstallState vpn_install_state = 43 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+        TailscaleStatus tailscale_status = 44 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_FULL];
+        TailscaleEnabled tailscale_enabled = 45 [(leafkvm.tier) = TIER_FULL];
+
+        // rustdesk
+        RustdeskStatus rustdesk_status = 46 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_FULL];
+
+        // files
+        FileStoreSpace file_store_space = 47 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_CONTROL];
+        UrlDownloadState url_download_state = 48 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
+
+        // auto bitrate
+        AutoBitrateStatus auto_bitrate_status = 49 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_READ_ONLY];
+    }
+}
+
+// Reads one property's current value and returns it in `Response.request_property`
+// without broadcasting.
+message RequestProperty {
+    oneof property {
+        string name = 1;   // `Property.prop` arm name, e.g. "system_metrics"
+        uint32 number = 2; // `Property.prop` field number
+    }
+}
+
+message Event {
+    oneof event {
+        WpaEvent wpa_event = 1 [(leafkvm.tier) = TIER_FULL];
+        RustdeskCmEvent rustdesk_cm_event = 2 [(leafkvm.tier) = TIER_FULL];
+        ManualAuthRequested manual_auth_requested = 3 [(leafkvm.tier) = TIER_FULL]; // local GUI session only
+        ManualAuthCancelled manual_auth_cancelled = 4 [(leafkvm.tier) = TIER_FULL]; // local GUI session only
+        MacroEvent macro_event = 5 [(leafkvm.tier) = TIER_CONTROL];
+        FilesChanged files_changed = 6 [(leafkvm.tier) = TIER_CONTROL];
+        GuiScreenshotRequested gui_screenshot_requested = 7 [(leafkvm.tier) = TIER_FULL]; // local GUI session only
+        MirrorProbeEvent mirror_probe_event = 8 [(leafkvm.tier) = TIER_CONTROL];
+        TailscaleCommandEvent tailscale_command_event = 9 [(leafkvm.tier) = TIER_FULL];
+    }
+}
+
+message Request {
+    uint32 id = 1; // per-connection counter starting at 1
+    oneof req {
+        Property set_property = 2 [(leafkvm.tier) = TIER_FULL];
+        RequestProperty request_property = 3 [(leafkvm.tier) = TIER_READ_ONLY];
+
+        RebootRequest reboot = 4 [(leafkvm.tier) = TIER_FULL];
+        WlanScanRequest scan_wlan = 5 [(leafkvm.tier) = TIER_FULL];
+        StartOtaRequest start_ota = 6 [(leafkvm.tier) = TIER_FULL];
+        CancelOtaRequest cancel_ota = 7 [(leafkvm.tier) = TIER_FULL];
+        FactoryResetRequest factory_reset = 8 [(leafkvm.tier) = TIER_FULL];
+        RequestScreenshotRequest request_screenshot = 9 [(leafkvm.tier) = TIER_READ_ONLY];
+        CalibrateResolutionRequest calibrate_resolution = 10 [(leafkvm.tier) = TIER_CONTROL];
+        ConnectWlanRequest connect_wlan = 11 [(leafkvm.tier) = TIER_FULL];
+        DisconnectWlanRequest disconnect_wlan = 12 [(leafkvm.tier) = TIER_FULL];
+        ForgetWlanRequest forget_wlan = 13 [(leafkvm.tier) = TIER_FULL];
+        CheckOtaUpdatesRequest check_ota_updates = 14 [(leafkvm.tier) = TIER_FULL];
+        RequestGuiScreenshotRequest request_gui_screenshot = 15 [(leafkvm.tier) = TIER_FULL];
+
+        ClearHttpMediaHistoryRequest clear_http_media_history = 16 [(leafkvm.tier) = TIER_CONTROL];
+        MountHttpMediaRequest mount_http_media = 17 [(leafkvm.tier) = TIER_CONTROL];
+        MountStorageMediaRequest mount_storage_media = 18 [(leafkvm.tier) = TIER_CONTROL];
+        EjectMediaRequest eject_media = 19 [(leafkvm.tier) = TIER_CONTROL];
+        CreateDiskImageRequest create_disk_image = 20 [(leafkvm.tier) = TIER_FULL];
+        InsertMediaRequest insert_media = 21 [(leafkvm.tier) = TIER_CONTROL];
+        ReconnectUsbRequest reconnect_usb = 22 [(leafkvm.tier) = TIER_CONTROL];
+        // Control: lets the device fetch URLs, as mount_http_media does.
+        ProbeMirrorsRequest probe_mirrors = 23 [(leafkvm.tier) = TIER_CONTROL];
+
+        SendWolPacketRequest send_wol_packet = 24 [(leafkvm.tier) = TIER_CONTROL];
+        RenewDhcpLeaseRequest renew_dhcp_lease = 25 [(leafkvm.tier) = TIER_FULL];
+
+        StartTailscaleInstallRequest start_tailscale_install = 26 [(leafkvm.tier) = TIER_FULL];
+        CancelVpnInstallRequest cancel_vpn_install = 27 [(leafkvm.tier) = TIER_FULL];
+        RunTailscaleCommandRequest run_tailscale_command = 28 [(leafkvm.tier) = TIER_FULL];
+        TerminateTailscaleCommandRequest terminate_tailscale_command = 29 [(leafkvm.tier) = TIER_FULL];
+
+        RustdeskCmActionRequest rustdesk_cm_action = 30 [(leafkvm.tier) = TIER_FULL];
+
+        // Full: an encryption oracle for the device key.
+        SignNonceRequest sign_nonce = 33 [(leafkvm.tier) = TIER_FULL];
+
+        SetVideoSocketRequest set_video_socket = 34 [(leafkvm.tier) = TIER_FULL];
+        GetTimezoneListRequest get_timezone_list = 35 [(leafkvm.tier) = TIER_FULL];
+        SetTlsCertificateRequest set_tls_certificate = 36 [(leafkvm.tier) = TIER_FULL];
+        // Decides token grants. Full, and additionally accepted only on the
+        // local control socket: the locality gate in the server's dispatch is
+        // on top of this tier.
+        ManualAuthDecisionRequest manual_auth_decision = 37 [(leafkvm.tier) = TIER_FULL];
+        SetAuthPasswordRequest set_auth_password = 38 [(leafkvm.tier) = TIER_FULL];
+        // Revokes only the caller's own token, so every tier may.
+        LogoutRequest logout = 39 [(leafkvm.tier) = TIER_READ_ONLY];
+
+        RunMacroRequest run_macro = 40 [(leafkvm.tier) = TIER_CONTROL];
+        CancelMacroRequest cancel_macro = 41 [(leafkvm.tier) = TIER_CONTROL];
+        PauseMacroRequest pause_macro = 42 [(leafkvm.tier) = TIER_CONTROL];
+        ResumeMacroRequest resume_macro = 43 [(leafkvm.tier) = TIER_CONTROL];
+
+        ListFilesRequest list_files = 44 [(leafkvm.tier) = TIER_CONTROL];
+        ReadFileRequest read_file = 45 [(leafkvm.tier) = TIER_CONTROL];
+        RenameFileRequest rename_file = 46 [(leafkvm.tier) = TIER_FULL];
+        DeleteFileRequest delete_file = 47 [(leafkvm.tier) = TIER_FULL];
+        BeginFileUploadRequest begin_file_upload = 48 [(leafkvm.tier) = TIER_FULL];
+        UploadFileChunkRequest upload_file_chunk = 49 [(leafkvm.tier) = TIER_FULL];
+        StartUrlDownloadRequest start_url_download = 50 [(leafkvm.tier) = TIER_FULL];
+        CancelUrlDownloadRequest cancel_url_download = 51 [(leafkvm.tier) = TIER_FULL];
+    }
+}
+
+message Response {
+    uint32 id = 1;
+    // When neither `error` nor a payload arm is set, the request succeeded
+    // with no return value.
+    oneof resp {
+        Error error = 2;
+
+        Property request_property = 3;
+        RequestScreenshotResponse request_screenshot = 4;
+        MouseCalibration calibrate_resolution = 5;
+        RequestGuiScreenshotResponse request_gui_screenshot = 6;
+        ProbeMirrorsResponse probe_mirrors = 7;
+        RunTailscaleCommandResponse run_tailscale_command = 8;
+        SignNonceResponse sign_nonce = 10;
+        TimezoneList get_timezone_list = 11;
+        RunMacroResponse run_macro = 12;
+        ListFilesResponse list_files = 13;
+        ReadFileResponse read_file = 14;
+        BeginFileUploadResponse begin_file_upload = 15;
+        UploadFileChunkResponse upload_file_chunk = 16;
+    }
+}
+
+message ClientMessage {
+    oneof msg {
+        Request request = 1;
+        InputReport input = 2;
+    }
+}
+
+message ServerMessage {
+    oneof msg {
+        Response response = 1;
+        Property property_update = 2;
+        Event event = 3;
+    }
+}

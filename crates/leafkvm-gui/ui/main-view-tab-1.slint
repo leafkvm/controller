@@ -1,0 +1,177 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Separator, StateItem } from "state-item.slint";
+import { GlobalState, ActivePage, WlanPage, UsbPage, SystemStatus, EthernetStatus, WlanStatus, NetworkSharingStatus, UsbStatus, VideoStatus } from "global-state.slint";
+
+export component MainViewTab1 inherits Rectangle {
+    VerticalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        alignment: start;
+        spacing: 2px;
+
+        StateItem {
+            has-page: true;
+            clicked() => {
+                EthernetStatus.refresh-settings();
+                GlobalState.page = ActivePage.EthernetPage;
+            }
+            icon: SystemStatus.system.poe-powered ?
+                @image-url("resources/icons/ethernet_flash_composed.png") :
+                @image-url("resources/icons/MdSettingsEthernet24.png");
+            name: @tr("Ethernet");
+            states [
+                disabled when EthernetStatus.ethernet.addr-mode == "None": {
+                    is_ok: false;
+                    value: @tr("Disabled");
+                }
+                not-connected when EthernetStatus.ethernet.status.state == "no-carrier": {
+                    is_ok: false;
+                    value: @tr("Not connected");
+                }
+                configuring when EthernetStatus.ethernet.status.state == "carrier": {
+                    is_ok: false;
+                    value: @tr("Configuring link");
+                }
+                configuring when EthernetStatus.ethernet.status.state == "degraded": {
+                    is_ok: false;
+                    value: @tr("Configuring address");
+                }
+                ok when EthernetStatus.ethernet.status.state == "routable": {
+                    is_ok: true;
+                    value: EthernetStatus.ethernet.status.ip;
+                }
+            ]
+            is_ok: true;
+        }
+
+        Separator { }
+
+        StateItem {
+            has-page: true;
+            icon: WlanStatus.wlan.mode == "AP" ? @image-url("resources/icons/MdOutlineWifiTethering24.png") : WlanStatus.wlan.status.wlan-wpa-state != "COMPLETED" ? @image-url("resources/icons/MdOutlineWifiOff24.png") : WlanStatus.wlan.current.wlan-signal-strength < -75 ? @image-url("resources/icons/MdOutlineWifi1Bar24.png") : WlanStatus.wlan.current.wlan-signal-strength < -60 ? @image-url("resources/icons/MdOutlineWifi2Bar24.png") : @image-url("resources/icons/MdOutlineWifi24.png");
+            name: WlanStatus.wlan.mode == "AP" ? @tr("Hotspot") : WlanStatus.wlan.mode == "Station" ? @tr("WLAN") : @tr("WLAN");
+            clicked() => {
+                WlanStatus.wlan.station-scan-ready = false;
+                WlanStatus.refresh-ap-settings();
+                GlobalState.page = ActivePage.WlanPage;
+                GlobalState.wlanpage = WlanPage.SelectWlan;
+            }
+            states [
+                wlan-ap-mode when WlanStatus.wlan.mode == "AP" && WlanStatus.wlan.status.wlan-operational-state != "routable" && NetworkSharingStatus.sharing.effective-mode == "EthToWifiBridge": {
+                    is_ok: true;
+                    value: @tr("Bridged");
+                    secondary-value: WlanStatus.wlan.ap-setting.ap-ssid;
+                }
+                wlan-ap-mode when WlanStatus.wlan.mode == "AP" && WlanStatus.wlan.status.wlan-operational-state != "routable" && NetworkSharingStatus.sharing.effective-mode != "EthToWifiBridge": {
+                    is_ok: false;
+                    value: @tr("Configuring");
+                    secondary-value: WlanStatus.wlan.ap-setting.ap-ssid;
+                }
+                wlan-ap-mode when WlanStatus.wlan.mode == "AP" && WlanStatus.wlan.status.wlan-operational-state == "routable": {
+                    is_ok: true;
+                    value: WlanStatus.wlan.status.wlan-ip;
+                    secondary-value: WlanStatus.wlan.ap-setting.ap-ssid;
+                }
+                wlan-disabled-mode when WlanStatus.wlan.mode == "None": {
+                    is_ok: false;
+                    value: @tr("Disabled");
+                }
+                wlan-not-connected when WlanStatus.wlan.status.wlan-wpa-state == "" || WlanStatus.wlan.status.wlan-wpa-state == "DISCONNECTED" || WlanStatus.wlan.status.wlan-wpa-state == "INACTIVE" || WlanStatus.wlan.status.wlan-wpa-state == "INTERFACE_DISABLED" || WlanStatus.wlan.status.wlan-wpa-state == "UNKNOWN" || WlanStatus.wlan.status.wlan-wpa-state == "SCANNING": {
+                    is_ok: false;
+                    value: @tr("Not connected");
+                }
+                wlan-associating when WlanStatus.wlan.status.wlan-wpa-state != "COMPLETED": {
+                    is_ok: false;
+                    value: @tr("Connecting");
+                    secondary-value: WlanStatus.wlan.current.wlan-ssid;
+                }
+                wlan-configuring when WlanStatus.wlan.status.wlan-wpa-state == "COMPLETED" && WlanStatus.wlan.status.wlan-operational-state != "routable": {
+                    is_ok: false;
+                    value: @tr("Configuring address");
+                    secondary-value: WlanStatus.wlan.current.wlan-ssid;
+                }
+                ok when WlanStatus.wlan.status.wlan-wpa-state == "COMPLETED" && WlanStatus.wlan.status.wlan-operational-state == "routable": {
+                    is_ok: true;
+                    value: WlanStatus.wlan.status.wlan-ip;
+                    secondary-value: WlanStatus.wlan.current.wlan-ssid;
+                }
+            ]
+        }
+
+        Separator { }
+
+        StateItem {
+            has-page: true;
+            icon: @image-url("resources/icons/FaUsb24.png");
+            name: @tr("USB");
+            clicked() => {
+                // Always: the function switches work without a host too.
+                GlobalState.page = ActivePage.UsbPage;
+                GlobalState.usbpage = UsbPage.Functions;
+            }
+            is_ok: true;
+            states [
+                not-connected when !UsbStatus.usb.is-connected: {
+                    is_ok: false;
+                    value: @tr("Not connected");
+                }
+                ok when UsbStatus.usb.is-connected: {
+                    value: "";
+                }
+            ]
+        }
+
+        Separator { }
+
+        StateItem {
+            has-page: true;
+            icon: VideoStatus.video.vga-mode ?
+                @image-url("resources/icons/vga.png") :
+                @image-url("resources/icons/LuHdmiPort24.png");
+            name: @tr("Video");
+            clicked() => {
+                GlobalState.page = ActivePage.ScreenViewPage;
+            }
+
+            states [
+                no-video when !VideoStatus.video.hdmi-connected: {
+                    is_ok: false;
+                    is_warning: VideoStatus.video.hdmi-error;
+                    value: VideoStatus.input-status-text();
+                }
+                ok when VideoStatus.video.hdmi-connected: {
+                    is_ok: true;
+                    value: VideoStatus.video.hdmi-status-string;
+                }
+            ]
+        }
+    }
+
+    // The enabled USB functions, right-aligned with the row values (tab
+    // padding + StateItem padding + chevron); the disk is white with an
+    // image mounted.
+    if UsbStatus.usb.is-connected: HorizontalLayout {
+        x: 0;
+        y: 96px;
+        width: root.width - 35px;
+        height: 24px;
+        alignment: end;
+
+        if UsbStatus.usb.mode-status.keyboard: Image {
+            source: @image-url("resources/icons/RiKeyboardBoxLine24.png");
+            colorize: white;
+        }
+
+        if UsbStatus.usb.mode-status.absolute-mouse || UsbStatus.usb.mode-status.relative-mouse: Image {
+            source: @image-url("resources/icons/RiMouseLine24.png");
+            colorize: white;
+        }
+
+        if UsbStatus.usb.mode-status.mass-storage: Image {
+            source: @image-url("resources/icons/RiUDiskLine24.png");
+            colorize: UsbStatus.usb.mount-file.name != "" ? white : gray;
+        }
+    }
+}

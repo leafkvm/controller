@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+export component CornerButton {
+    in property<image> icon;
+    callback clicked;
+
+    TouchArea {
+      clicked => { clicked() ; }
+
+      Rectangle {
+        border-radius: 5px;
+        background: parent.pressed ? #555555 : transparent;
+
+        HorizontalLayout {
+          alignment: LayoutAlignment.center;
+          spacing: 10px;
+
+          VerticalLayout {
+            padding-top: 2px;
+            Image {
+              vertical-alignment: center;
+              source: icon;
+              width: 24px;
+            }
+          }
+        }
+      }
+    }
+}
+
+export component CornerButtonText {
+    in property<string> desc;
+    in property<string> value;
+    callback clicked;
+
+    TouchArea {
+      clicked => { clicked() ; }
+
+      Rectangle {
+        border-radius: 5px;
+        background: parent.pressed ? #555555 : transparent;
+
+        VerticalLayout {
+          alignment: center;
+          spacing: 2px;
+
+          Text {
+            horizontal-alignment: center;
+            text: desc;
+            color: white;
+            font-size: 13px;
+          }
+
+          Rectangle {
+            border-radius: 5px;
+            background: white;
+            Text {
+              horizontal-alignment: center;
+              text: value;
+              color: black;
+              font-size: 15px;
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
+}

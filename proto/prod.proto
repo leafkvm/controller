@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// OTP-backed AES-256 device key attestation.
+
+// Encrypts a 32-byte nonce with the OTP device key (AES-256-ECB).
+message SignNonceRequest {
+    bytes nonce = 1; // 32 bytes
+}
+
+message SignNonceResponse {
+    bytes encrypted_nonce = 1; // 32 bytes
+}

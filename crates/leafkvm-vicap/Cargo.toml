@@ -1,0 +1,17 @@
+[package]
+name = "leafkvm-vicap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RV1126B VICAP capture (/dev/vicap, rk-vicap driver): progressive capture records"
+
+[dependencies]
+libc.workspace = true
+nix = { workspace = true, features = ["ioctl"] }
+
+[dev-dependencies]
+# examples/vicap_soak.rs: capture -> progressive encoder input, negotiated
+# with the bridge daemon (hd2csi `dbus` feature) over D-Bus
+rk-kmpp.workspace = true
+rk-dma-buf-mem.workspace = true
+dbus = "0.9.12"

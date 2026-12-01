@@ -1,0 +1,374 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { CornerButton, CornerButtonText } from "corner-button.slint";
+import { GlobalState, ActivePage, SystemStatus, UsbStatus, VideoStatus } from "global-state.slint";
+import { AboutSlint, Button } from "std-widgets.slint";
+import { ConfirmPopup } from "editor-popup.slint";
+
+// One fact: the name grey on the left, the value white on the right (a
+// long one wraps, right-aligned), a hairline above all but the first.
+component InfoLine {
+  in property <string> name;
+  in property <string> text;
+  in property <bool> mono;
+  in property <bool> first;
+  in property <length> text-size: 15px;
+
+  VerticalLayout {
+    if !root.first : Rectangle {
+      height: 1px;
+      background: #ffffff1a;
+    }
+    HorizontalLayout {
+      padding-top: 7px;
+      padding-bottom: 7px;
+      spacing: 10px;
+      Text {
+        text: root.name;
+        color: #ffffffa6;
+        font-size: 15px;
+        vertical-alignment: center;
+      }
+      Text {
+        horizontal-stretch: 1;
+        min-width: 0;
+        text: root.text.is-empty ? @tr("N/A") : root.text;
+        color: white;
+        font-size: root.mono ? 16px : root.text-size;
+        font-family: root.mono ? "Inconsolata" : "Inter";
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        wrap: root.mono ? char-wrap : word-wrap;
+      }
+    }
+  }
+}
+
+export component SysInfoPage inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+  
+  sys-timeinfo-timer := Timer {
+    interval: 100ms;
+    running: true;
+    triggered() => {
+      sys-timeinfo-timer.interval = 1s;
+      SystemStatus.refresh-time();
+    }
+  }
+
+  sys-metrics-timer := Timer {
+    interval: 2s;
+    running: true;
+    triggered() => { SystemStatus.refresh-metrics(); }
+  }
+
+  menu-popup := ConfirmPopup {
+    title: @tr("Enter Loader Mode?");
+    confirmed => { GlobalState.reboot-loader(); }
+  }
+
+  reboot-popup := ConfirmPopup {
+    title: @tr("Reboot?");
+    confirmed => { GlobalState.reboot(); }
+  }
+
+  VerticalLayout {
+    HorizontalLayout {
+      alignment: LayoutAlignment.stretch;
+      CornerButton {
+        width: 50px;
+        height: 40px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+          TextInputInterface.text-input-focused = false;
+          GlobalState.page = ActivePage.MainPage;
+        }
+      }
+      Text {
+        horizontal-stretch: 1;
+        font-size: 22px;
+        font-weight: 500;
+        text: @tr("System Information");
+        vertical-alignment: center;
+        horizontal-alignment: left;
+        color: white;
+      }
+    }
+
+    Flickable {
+      height: 200px;
+      flicked() => {
+        TextInputInterface.text-input-focused = false;
+      }
+
+      VerticalLayout {
+        padding-left: 15px;
+        padding-right: 15px;
+        alignment: center;
+        spacing: 10px;
+
+        Rectangle {
+          background: rgba(255, 255, 255, 10%);
+          border-radius: 12px;
+
+          VerticalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 2px;
+            padding-bottom: 2px;
+
+            InfoLine {
+              first: true;
+              name: @tr("OS");
+              text: SystemStatus.system.info.os;
+            }
+            InfoLine {
+              name: @tr("Kernel");
+              text: SystemStatus.system.info.kernel;
+            }
+            InfoLine {
+              name: @tr("Hostname");
+              text: SystemStatus.system.info.hostname;
+            }
+            InfoLine {
+              name: @tr("CPU");
+              text: @tr("{} ({} cores)", SystemStatus.system.info.cpu-model, SystemStatus.system.info.cpu-cores);
+            }
+            InfoLine {
+              name: @tr("Memory");
+              text: @tr("{} total", SystemStatus.system.info.memory-total);
+            }
+            InfoLine {
+              name: @tr("User storage");
+              text: @tr("{} used\n{} available", SystemStatus.system.info.storage-used, SystemStatus.system.info.storage-free);
+            }
+            InfoLine {
+              name: @tr("Software version");
+              text: SystemStatus.system.info.software-version;
+            }
+            InfoLine {
+              name: @tr("Hardware version");
+              text: SystemStatus.system.info.hardware-version.is-empty
+                ? @tr("Invalid")
+                : SystemStatus.system.info.hardware-version;
+            }
+            InfoLine {
+              name: @tr("Ethernet MAC");
+              text: SystemStatus.system.info.eth-mac;
+              mono: true;
+            }
+            InfoLine {
+              name: @tr("WLAN MAC");
+              text: SystemStatus.system.info.wlan-mac;
+              mono: true;
+            }
+
+            InfoLine {
+              name: @tr("Time");
+              text: SystemStatus.system.time.datetime;
+            }
+
+            InfoLine {
+              name: @tr("Uptime");
+              text: SystemStatus.system.time.uptime-days == 0
+                ? SystemStatus.system.time.uptime-clock
+                : SystemStatus.system.time.uptime-days == 1
+                  ? @tr("1 day, {}", SystemStatus.system.time.uptime-clock)
+                  : @tr("{} days, {}", SystemStatus.system.time.uptime-days, SystemStatus.system.time.uptime-clock);
+            }
+          }
+        }
+
+        Text {
+          text: @tr("Measurements");
+          font-size: 15px;
+          font-weight: 600;
+          color: white;
+        }
+
+        // Live readings, refreshed by sys-metrics-timer.
+        Rectangle {
+          background: rgba(255, 255, 255, 10%);
+          border-radius: 12px;
+
+          VerticalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 2px;
+            padding-bottom: 2px;
+
+            InfoLine {
+              first: true;
+              name: @tr("Video input");
+              text: VideoStatus.video.hdmi-connected
+                ? VideoStatus.video.hdmi-details
+                : VideoStatus.input-status-text();
+              // Small enough to keep the mode and color format on a line each.
+              text-size: VideoStatus.video.hdmi-connected ? 11px : 15px;
+            }
+            if VideoStatus.video.hdmi-connected : InfoLine {
+              name: @tr("Video timing");
+              text: VideoStatus.video.hdmi-timing;
+              text-size: 11px;
+            }
+            InfoLine {
+              name: @tr("Audio input");
+              text: VideoStatus.video.audio-rate.is-empty
+                ? @tr("Not present")
+                : VideoStatus.video.audio-rate;
+            }
+            InfoLine {
+              name: @tr("USB state");
+              text: UsbStatus.state-text();
+            }
+            InfoLine {
+              name: @tr("CPU usage");
+              text: SystemStatus.system.metrics.cpu-usage-text;
+            }
+            InfoLine {
+              name: @tr("Load (1/5/15 min)");
+              text: SystemStatus.system.metrics.cpu-load;
+            }
+            InfoLine {
+              name: @tr("CPU temperature");
+              text: SystemStatus.system.metrics.cpu-temp-text;
+            }
+            InfoLine {
+              name: @tr("CPU frequency");
+              text: SystemStatus.system.metrics.cpu-freq-text;
+            }
+            InfoLine {
+              name: @tr("DDR bandwidth");
+              text: SystemStatus.system.metrics.ddr-bandwidth;
+            }
+            InfoLine {
+              name: @tr("DDR clock / bus");
+              text: SystemStatus.system.metrics.ddr-clock;
+            }
+            InfoLine {
+              name: @tr("Memory used");
+              text: SystemStatus.system.metrics.memory-used;
+            }
+            InfoLine {
+              name: @tr("Supply voltage");
+              text: SystemStatus.system.metrics.supply-voltage;
+            }
+            InfoLine {
+              name: @tr("HD Video 5V");
+              text: SystemStatus.system.metrics.hdmi-5v;
+            }
+            InfoLine {
+              name: @tr("USB 1 input current");
+              text: SystemStatus.system.metrics.usb1-current;
+            }
+            InfoLine {
+              name: @tr("USB 2 input current");
+              text: SystemStatus.system.metrics.usb2-current;
+            }
+          }
+        }
+
+        // The device ID to scan, in a card of its own.
+        Rectangle {
+          background: rgba(255, 255, 255, 10%);
+          border-radius: 12px;
+
+          VerticalLayout {
+            padding-top: 12px;
+            padding-bottom: 10px;
+            spacing: 6px;
+
+            Rectangle {
+              height: device-qr.height;
+              device-qr := Image {
+                source: SystemStatus.system.device-id-qrcode;
+                // The generator uses whole pixels per QR module. Preserve
+                // that size and align to a whole pixel instead of rescaling.
+                width: self.source.width * 1px;
+                height: self.source.height * 1px;
+                x: floor((parent.width - self.width) / 2px) * 1px;
+              }
+            }
+
+            Text {
+              text: @tr("Device ID");
+              font-size: 15px;
+              font-weight: 600;
+              color: white;
+              horizontal-alignment: center;
+            }
+
+            Text {
+              text: SystemStatus.system.device-id;
+              font-family: "Inconsolata";
+              font-size: 15px;
+              color: #ffffffa6;
+              horizontal-alignment: center;
+              wrap: char-wrap;
+            }
+          }
+        }
+
+        // Both confirm in a popup; Loader Mode is the bootloader's USB
+        // download mode ("reboot loader"), whose notice offers its menu.
+        Button {
+          height: 40px;
+          text: @tr("Loader Mode");
+          clicked => { menu-popup.show(); }
+        }
+
+        Button {
+          height: 40px;
+          text: @tr("Reboot");
+          clicked => { reboot-popup.show(); }
+        }
+
+        Rectangle {
+          height: 44px;
+          background: lic-ta.pressed ? rgba(255, 255, 255, 22%) : rgba(255, 255, 255, 10%);
+          border-radius: 12px;
+
+          lic-ta := TouchArea {
+            clicked => {
+              SystemStatus.load-licenses();
+              GlobalState.page = ActivePage.LicensesPage;
+            }
+          }
+
+          HorizontalLayout {
+            width: 100%;
+            height: 100%;
+            padding-left: 12px;
+            padding-right: 10px;
+            spacing: 8px;
+
+            Text {
+              horizontal-stretch: 1;
+              text: @tr("Open-Source Licenses");
+              font-size: 15px;
+              color: white;
+              vertical-alignment: center;
+            }
+
+            VerticalLayout {
+              alignment: center;
+              Image {
+                source: @image-url("resources/icons/MdKeyboardArrowRight17.png");
+                width: 17px;
+                height: 17px;
+                colorize: #ffffffa6;
+              }
+            }
+          }
+        }
+
+        AboutSlint {}
+
+        Rectangle { height: 8px; background: transparent; }
+      }
+    }
+  }
+}

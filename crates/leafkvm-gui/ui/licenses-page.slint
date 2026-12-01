@@ -1,0 +1,58 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { CornerButton } from "corner-button.slint";
+import { ActivePage, GlobalState, SystemStatus } from "global-state.slint";
+
+export component LicensesPage inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  property <length> line-height: 16px;
+  property <int> first-line: max(0, floor(-flick.viewport-y / line-height));
+
+  VerticalLayout {
+    HorizontalLayout {
+      alignment: LayoutAlignment.stretch;
+      CornerButton {
+        width: 50px;
+        height: 40px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+          SystemStatus.clear-licenses();
+          GlobalState.page = ActivePage.SysInfoPage;
+        }
+      }
+      Text {
+        horizontal-stretch: 1;
+        font-size: 20px;
+        font-weight: 500;
+        text: @tr("Open-Source Licenses");
+        vertical-alignment: center;
+        horizontal-alignment: left;
+        color: white;
+      }
+    }
+
+    flick := Flickable {
+      height: 200px;
+      viewport-width: 500px;
+      viewport-height: max(200px, SystemStatus.license-lines.length * root.line-height + 8px);
+
+      for i in 15 : Text {
+        x: 8px;
+        y: (root.first-line + i) * root.line-height;
+        width: 484px;
+        height: root.line-height;
+        text: (root.first-line + i) < SystemStatus.license-lines.length
+          ? SystemStatus.license-lines[root.first-line + i]
+          : "";
+        font-family: "Pixel Operator";
+        font-size: 16px;
+        color: #d4d4d4;
+        vertical-alignment: center;
+      }
+    }
+  }
+}

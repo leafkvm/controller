@@ -1,0 +1,589 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Button, Palette } from "std-widgets.slint";
+import { CornerButton, CornerButtonText } from "corner-button.slint";
+import { ChoicePopup, ConfirmPopup } from "editor-popup.slint";
+import {
+  GlobalState,
+  ActivePage,
+  RemoteAccessStatus,
+  TailscaleStatus,
+  TailscaleInstallState,
+  TailscaleCommandState,
+} from "global-state.slint";
+import { LoadingSpinner } from "loading-spinner.slint";
+import { Separator, StateItem } from "state-item.slint";
+import { ToggleSwitch } from "toggle-switch.slint";
+
+component ToggleRow {
+  in property <image> icon;
+  in property <string> name;
+  in property <string> value: "";
+  in property <color> value-color: white;
+  in property <bool> checked;
+  in property <bool> busy: false;
+  callback toggled(bool);
+
+  height: 40px;
+  ta := TouchArea {
+    enabled: !root.busy;
+    clicked => { root.toggled(!root.checked); }
+  }
+  Rectangle {
+    border-radius: 5px;
+    background: ta.pressed ? #555555 : transparent;
+  }
+  HorizontalLayout {
+    padding-left: 9px;
+    padding-right: 9px;
+    spacing: 10px;
+    VerticalLayout {
+      alignment: center;
+      Image {
+        width: 24px;
+        height: 24px;
+        source: root.icon;
+        image-fit: preserve;
+      }
+    }
+    Text {
+      horizontal-stretch: root.value == "" ? 1 : 0;
+      text: root.name;
+      font-size: 20px;
+      vertical-alignment: center;
+      overflow: elide;
+      color: white;
+    }
+    if root.value != "" : Text {
+      horizontal-stretch: 1;
+      min-width: 0;
+      text: root.value;
+      font-size: 17px;
+      vertical-alignment: center;
+      horizontal-alignment: right;
+      overflow: elide;
+      color: root.value-color;
+    }
+    VerticalLayout {
+      alignment: center;
+      if root.busy : Rectangle {
+        width: 44px;
+        height: 24px;
+        LoadingSpinner {
+          width: 18px;
+          height: 18px;
+          x: 13px;
+          y: 3px;
+        }
+      }
+      if !root.busy : ToggleSwitch { checked: root.checked; }
+    }
+  }
+}
+
+// Styled like ImagePopup (Wi-Fi AP QR): shows a spinner while waiting for
+// the login URL, then the pixel-exact QR code, or an error summary on failure.
+component TailscaleLoginPopup inherits PopupWindow {
+  close-policy: no-auto-close;
+  in property <bool> has-qr;
+  in property <image> image-source;
+  in property <string> error-text;
+  callback dismissed();
+
+  width: 200px;
+  height: root.has-qr ? (root.image-source.height * 1px + 93px) : 180px;
+  x: 60px;
+  y: floor((240px - self.height) / 2px) * 1px;
+
+  Rectangle {
+    border-radius: 5px;
+    background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+    drop-shadow-blur: 5px;
+    drop-shadow-color: black;
+
+    VerticalLayout {
+      padding: 10px;
+      spacing: 6px;
+
+      Text {
+        height: 22px;
+        text: root.error-text != "" ? @tr("Operation failed") : @tr("Scan to log in");
+        font-size: 17px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: root.error-text != "" ? #ff6b6b :
+          (Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000);
+      }
+
+      Rectangle {
+        height: 1px;
+        background: Palette.color-scheme == ColorScheme.dark ? #444444 : #aaaaaa;
+      }
+
+      if root.has-qr : Rectangle {
+        height: root.image-source.height * 1px;
+        Image {
+          source: root.image-source;
+          width: self.source.width * 1px;
+          height: self.source.height * 1px;
+          x: floor((parent.width - self.width) / 2px) * 1px;
+          y: 0;
+        }
+      }
+
+      if !root.has-qr && root.error-text == "" : Rectangle {
+        vertical-stretch: 1;
+        LoadingSpinner {
+          width: 36px;
+          height: 36px;
+          x: floor((parent.width - self.width) / 2px) * 1px;
+          y: floor((parent.height - self.height) / 2px) * 1px;
+        }
+      }
+
+      if !root.has-qr && root.error-text != "" : Text {
+        vertical-stretch: 1;
+        text: root.error-text;
+        font-size: 15px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        wrap: word-wrap;
+        color: Palette.color-scheme == ColorScheme.dark ? #cccccc : #333333;
+      }
+
+      HorizontalLayout {
+        alignment: center;
+        Button {
+          height: 32px;
+          text: root.error-text != "" ? @tr("OK") : @tr("Cancel");
+          clicked => {
+            root.close();
+            root.dismissed();
+          }
+        }
+      }
+    }
+  }
+}
+
+export component TailscalePage inherits Rectangle {
+  // Fixed size so ChoicePopup / ConfirmPopup / TailscaleLoginPopup center on 320x240.
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  property <TailscaleStatus> ts: RemoteAccessStatus.remote.tailscale;
+  property <TailscaleInstallState> install: RemoteAccessStatus.remote.tailscale-install;
+  property <TailscaleCommandState> cmd: RemoteAccessStatus.remote.tailscale-command;
+
+  property <bool> disabled: RemoteAccessStatus.remote.tailscale-disabled;
+  property <bool> installed: root.ts.installed;
+  property <bool> inactive: root.ts.status == "TailscaleDaemonNotActive" || root.ts.status == "";
+  property <bool> good: root.ts.status-good;
+  property <bool> logged-in: root.ts.status == "Running" || root.ts.status == "Stopped";
+  property <bool> installing: root.install.phase == "downloading"
+    || root.install.phase == "extracting"
+    || root.install.phase == "installing";
+
+  property <bool> show-settings: false;
+  property <bool> show-login-popup: root.cmd.active && (
+    root.cmd.action == "login"
+    || root.cmd.login-url != ""
+    || root.cmd.error != ""
+  );
+
+  changed show-login-popup => {
+    if root.show-login-popup {
+      login-popup.show();
+    } else {
+      login-popup.close();
+    }
+  }
+
+  init => {
+    if root.show-login-popup {
+      login-popup.show();
+    }
+  }
+
+  login-popup := TailscaleLoginPopup {
+    has-qr: root.cmd.login-url != "";
+    image-source: root.cmd.login-qrcode;
+    error-text: root.cmd.error;
+    dismissed => {
+      if root.cmd.running {
+        RemoteAccessStatus.tailscale-cancel-command();
+      } else {
+        RemoteAccessStatus.tailscale-dismiss-command();
+      }
+    }
+  }
+
+  install-source-popup := ChoicePopup {
+    x: 40px;
+    y: 30px;
+    width: 240px;
+    title: @tr("Download Source");
+    choices: [
+      { value: "official", text: @tr("Official") },
+      { value: "cdn", text: @tr("China Accelerated") },
+    ];
+    value: RemoteAccessStatus.remote.tailscale-default-cdn ? "cdn" : "official";
+    accepted(choice) => {
+      root.show-settings = false;
+      RemoteAccessStatus.tailscale-start-install(choice);
+    }
+  }
+
+  logout-confirm := ConfirmPopup {
+    title: @tr("Log out of Tailscale?");
+    message: @tr("You will need to log in again to reconnect.");
+    confirmed() => {
+      RemoteAccessStatus.tailscale-logout();
+    }
+  }
+
+  VerticalLayout {
+    // Top bar
+    HorizontalLayout {
+      height: 40px;
+      alignment: LayoutAlignment.stretch;
+      CornerButton {
+        width: 50px;
+        height: 40px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+          if root.show-settings {
+            root.show-settings = false;
+          } else {
+            GlobalState.page = ActivePage.MainPage;
+          }
+        }
+      }
+      Text {
+        horizontal-stretch: 1;
+        font-size: 22px;
+        font-weight: 500;
+        text: root.show-settings ? @tr("Tailscale Settings") : @tr("Tailscale");
+        vertical-alignment: center;
+        horizontal-alignment: left;
+        overflow: elide;
+        color: white;
+      }
+
+      if !root.installing && root.disabled : CornerButtonText {
+        height: 40px;
+        width: 72px;
+        desc: @tr("Service");
+        value: @tr("Enable");
+        clicked => {
+          RemoteAccessStatus.tailscale-enable-service();
+        }
+      }
+
+      if !root.installing && !root.disabled && root.inactive && !root.installed : CornerButtonText {
+        height: 40px;
+        width: 72px;
+        desc: @tr("Action");
+        value: @tr("Install");
+        clicked => {
+          install-source-popup.show();
+        }
+      }
+
+      if !root.installing && !root.disabled && root.inactive && root.installed : CornerButtonText {
+        height: 40px;
+        width: 72px;
+        desc: @tr("Service");
+        value: @tr("Start");
+        clicked => {
+          RemoteAccessStatus.tailscale-enable-service();
+        }
+      }
+
+      if !root.installing && !root.disabled && !root.inactive && !root.show-settings : CornerButtonText {
+        height: 40px;
+        width: 72px;
+        desc: @tr("Manage");
+        value: @tr("Settings");
+        clicked => {
+          root.show-settings = true;
+        }
+      }
+    }
+
+    // 1. Active installation progress view
+    if root.installing : VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 24px;
+      padding-right: 24px;
+      padding-bottom: 16px;
+      spacing: 10px;
+      alignment: center;
+
+      Text {
+        text: root.install.phase == "downloading" ? @tr("Downloading Tailscale...") :
+              root.install.phase == "extracting" ? @tr("Extracting...") :
+              @tr("Installing...");
+        font-size: 18px;
+        font-weight: 500;
+        color: white;
+        horizontal-alignment: center;
+      }
+
+      if root.install.version != "" : Text {
+        text: @tr("Version {}", root.install.version);
+        font-size: 13px;
+        color: #aaaaaa;
+        horizontal-alignment: center;
+      }
+
+      if root.install.phase == "downloading" && root.install.progress >= 0 : VerticalLayout {
+        spacing: 6px;
+        Rectangle {
+          height: 10px;
+          border-radius: 5px;
+          background: #333333;
+          clip: true;
+
+          Rectangle {
+            x: 0;
+            y: 0;
+            height: parent.height;
+            width: parent.width * max(0.0, min(1.0, root.install.progress));
+            border-radius: 5px;
+            background: #0285F6;
+          }
+        }
+
+        if root.install.detail != "" : Text {
+          text: root.install.detail;
+          font-size: 13px;
+          color: #cccccc;
+          horizontal-alignment: center;
+        }
+      }
+
+      if root.install.phase != "downloading" || root.install.progress < 0 : VerticalLayout {
+        spacing: 6px;
+        HorizontalLayout {
+          alignment: center;
+          LoadingSpinner {
+            width: 32px;
+            height: 32px;
+          }
+        }
+        if root.install.detail != "" : Text {
+          text: root.install.detail;
+          font-size: 13px;
+          color: #cccccc;
+          horizontal-alignment: center;
+        }
+      }
+
+      HorizontalLayout {
+        alignment: center;
+        Button {
+          text: @tr("Cancel");
+          clicked => {
+            RemoteAccessStatus.tailscale-cancel-install();
+          }
+        }
+      }
+    }
+
+    // 2. Service disabled view
+    if !root.installing && root.disabled : VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 40px;
+
+      Text {
+        vertical-stretch: 1;
+        font-size: 22px;
+        font-weight: 500;
+        text: @tr("Service disabled");
+        vertical-alignment: bottom;
+        horizontal-alignment: center;
+        color: white;
+      }
+      Text {
+        vertical-stretch: 1;
+        font-size: 14px;
+        font-weight: 500;
+        text: @tr("Tap Enable in the top-right corner");
+        vertical-alignment: top;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+        color: gray;
+      }
+    }
+
+    // 3. Not installed vs Daemon inactive (installed but stopped)
+    if !root.installing && !root.disabled && root.inactive : VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 40px;
+      spacing: 6px;
+
+      Text {
+        vertical-stretch: 1;
+        font-size: 22px;
+        font-weight: 500;
+        text: !root.installed && root.install.phase == "failed" ? @tr("Installation failed") :
+              !root.installed ? @tr("Tailscale not installed") :
+              @tr("Daemon inactive");
+        vertical-alignment: bottom;
+        horizontal-alignment: center;
+        color: !root.installed && root.install.phase == "failed" ? #ff6b6b : white;
+      }
+
+      if !root.installed && root.install.phase == "failed" && root.install.error != "" : Text {
+        font-size: 15px;
+        text: root.install.error;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+        color: #cccccc;
+      }
+
+      Text {
+        vertical-stretch: 1;
+        font-size: 14px;
+        font-weight: 500;
+        text: !root.installed ? @tr("Tap Install in the top-right corner") : @tr("Tap Start in the top-right corner");
+        vertical-alignment: top;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+        color: gray;
+      }
+    }
+
+    // 4. Settings subview
+    if !root.installing && !root.disabled && !root.inactive && root.show-settings : VerticalLayout {
+      vertical-stretch: 1;
+      alignment: LayoutAlignment.center;
+      padding-left: 20px;
+      padding-right: 20px;
+      spacing: 2px;
+
+      if root.ts.has-prefs : ToggleRow {
+        icon: @image-url("resources/icons/GrGateway24.png");
+        name: @tr("Accept Routes");
+        checked: root.ts.accept-routes;
+        toggled(v) => {
+          RemoteAccessStatus.tailscale-set-accept-routes(v);
+        }
+      }
+
+      if root.ts.has-prefs : Separator {}
+
+      if root.ts.has-prefs : ToggleRow {
+        icon: @image-url("resources/icons/MdDns24.png");
+        name: @tr("Accept DNS");
+        checked: root.ts.accept-dns;
+        toggled(v) => {
+          RemoteAccessStatus.tailscale-set-accept-dns(v);
+        }
+      }
+
+      if root.ts.has-prefs : Separator {}
+
+      StateItem {
+        has-page: true;
+        icon: @image-url("resources/icons/MdMiscellaneousServices24.png");
+        name: @tr("Reinstall / Update");
+        is_ok: true;
+        clicked => {
+          install-source-popup.show();
+        }
+      }
+    }
+
+    // 5. Main status view — same clean 4-row StateItem layout as EthernetPage
+    if !root.installing && !root.disabled && !root.inactive && !root.show-settings : VerticalLayout {
+      vertical-stretch: 1;
+      alignment: LayoutAlignment.center;
+      spacing: 2px;
+      padding-left: 20px;
+      padding-right: 20px;
+
+      padding-bottom: 1px; // Align all item to grid to avoid display glitch
+
+      if root.logged-in : ToggleRow {
+        icon: root.good ? @image-url("resources/icons/tailscale-on.png") : @image-url("resources/icons/tailscale-off.png");
+        name: @tr("Status");
+        value: root.good ? @tr("Connected") : @tr("Disconnected");
+        value-color: root.good ? white : #C9A000;
+        checked: root.good;
+        busy: root.cmd.running && (root.cmd.action == "up" || root.cmd.action == "down");
+        toggled(enable) => {
+          if enable {
+            RemoteAccessStatus.tailscale-up();
+          } else {
+            RemoteAccessStatus.tailscale-down();
+          }
+        }
+      }
+
+      if !root.logged-in : StateItem {
+        icon: @image-url("resources/icons/tailscale-off.png");
+        name: @tr("Status");
+        is_ok: false;
+        is_warning: root.ts.status == "NeedsLogin" || root.ts.status == "NeedsMachineAuth";
+        value: RemoteAccessStatus.tailscale-state-text();
+      }
+
+      Separator {}
+
+      StateItem {
+        icon: @image-url("resources/icons/PiNetwork24.png");
+        name: @tr("IP");
+        is_ok: root.good;
+        placeholder: @tr("N/A");
+        value: root.ts.ips.is-empty ? "" : root.ts.ip;
+        // The IPv6 address, under the IPv4 one.
+        secondary-value: root.ts.other-ips;
+      }
+
+      Separator {}
+
+      StateItem {
+        icon: @image-url("resources/icons/LuServer24.png");
+        name: @tr("Hostname");
+        is_ok: true;
+        placeholder: @tr("N/A");
+        value: root.ts.hostname;
+      }
+
+      Separator {}
+
+      StateItem {
+        has-page: root.logged-in || root.ts.status == "NeedsLogin";
+        icon: @image-url("resources/icons/FaCircleUser24.png");
+        name: @tr("User");
+        is_ok: true;
+        placeholder: root.ts.status == "NeedsLogin" ? @tr("Tap to log in") : @tr("N/A");
+        value: root.ts.username;
+        clicked => {
+          if root.ts.status == "NeedsLogin" {
+            RemoteAccessStatus.tailscale-login();
+          } else if root.logged-in {
+            logout-confirm.show();
+          }
+        }
+      }
+    }
+
+    if !root.installing && !root.disabled && !root.inactive && root.ts.version != "" : Text {
+      height: 22px;
+      font-size: 13px;
+      text: @tr("Version {}", root.ts.version);
+      horizontal-alignment: center;
+      vertical-alignment: top;
+      color: gray;
+    }
+  }
+}

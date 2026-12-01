@@ -1,0 +1,153 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, VerticalBox } from "std-widgets.slint";
+import { ScreenView } from "screen-view.slint";
+import { MetricsBars } from "metrics-bars.slint";
+import { GlobalState, ActivePage, SystemStatus } from "global-state.slint";
+import { MainViewTab1 } from "main-view-tab-1.slint";
+import { MainViewTab2 } from "main-view-tab-2.slint";
+
+export component MainPage inherits Rectangle {
+    background: black;
+    Image {
+        source: @image-url("resources/leafkvm_long_logo_blue.png");
+        horizontal-alignment: center;
+        height: 44px;
+        x: 20px;
+        y: 13px;
+    }
+
+    Text {
+        text: @tr("LeafKVM");
+        x: 60px;
+        y: 8px;
+        font-size: 21px;
+        font-weight: 600;
+        color: white;
+    }
+
+    Text {
+        text: "https://kvm.rs";
+        x: 60px;
+        y: 34px;
+        font-size: 17px;
+        font-weight: 400;
+        color: lightskyblue;
+    }
+
+    Text {
+        text: @tr("V") + SystemStatus.system.version;
+        horizontal-alignment: left;
+        x: 160px;
+        y: 11px;
+        width: 100px;
+        font-size: 12px;
+        font-weight: 400;
+        color: white;
+    }
+
+    sys-metrics-timer := Timer {
+        interval: 2s;
+        running: true;
+        triggered() => {
+            SystemStatus.refresh-metrics();
+        }
+    }
+
+    MetricsBars {
+        x: 210px;
+        y: 8px;
+        clicked => {
+            SystemStatus.refresh-static();
+            GlobalState.page = ActivePage.SysInfoPage;
+        }
+    }
+
+    property <int> number-of-tabs: 2;
+    VerticalLayout {
+        padding-top: 58px;
+        spacing: 3px;
+        sgr := SwipeGestureHandler {
+            handle-swipe-right: GlobalState.main-page-current-tab > 0;
+            handle-swipe-left: GlobalState.main-page-current-tab < number-of-tabs - 1;
+            swiped => {
+                if self.current-position.x > self.pressed-position.x + self.width / 4 {
+                    GlobalState.main-page-current-tab -= 1;
+                } else if self.current-position.x < self.pressed-position.x - self.width / 4 {
+                    GlobalState.main-page-current-tab += 1;
+                }
+            }
+            HorizontalLayout {
+                property <length> position: - GlobalState.main-page-current-tab * root.width;
+                animate position {
+                    duration: 200ms;
+                    easing: ease-in-out;
+                }
+                property <length> swipe-offset;
+                x: position + swipe-offset;
+                states [
+                    swiping when sgr.swiping: {
+                        swipe-offset: sgr.current-position.x - sgr.pressed-position.x;
+                        out {
+                            animate swipe-offset {
+                                duration: 200ms;
+                                easing: ease-in-out;
+                            }
+                        }
+                    }
+                ]
+
+                MainViewTab1 {
+                    width: root.width;
+                }
+
+                MainViewTab2 {
+                    width: root.width;
+                }
+            }
+        }
+        HorizontalLayout {
+            height: 12px;
+            alignment: center;
+            spacing: 5px;
+
+            Rectangle {
+                width: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 10px;
+                        height: 10px;
+                        source: @image-url("resources/icons/MdKeyboardArrowLeft17.png");
+                        opacity: GlobalState.main-page-current-tab > 0 ? 0.45 : 0.18;
+                    }
+                }
+            }
+
+            for index in number-of-tabs: VerticalLayout{
+                height: parent.height;
+                alignment: center;
+                Rectangle {
+                    width: index == GlobalState.main-page-current-tab ? 10px : 5px;
+                    height: 5px;
+                    border-radius: self.width / 2;
+                    background: index == GlobalState.main-page-current-tab ? #ffffff : #5f5f5f;
+                }
+            }
+
+            Rectangle {
+                width: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 10px;
+                        height: 10px;
+                        source: @image-url("resources/icons/MdKeyboardArrowRight17.png");
+                        opacity: GlobalState.main-page-current-tab < number-of-tabs - 1 ? 0.45 : 0.18;
+                    }
+                }
+            }
+        }
+    }
+}

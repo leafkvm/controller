@@ -1,0 +1,1 @@
+declare const ONBOARD_STORAGE_EMULATION_ENABLED: boolean;

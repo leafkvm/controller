@@ -1,0 +1,9 @@
+# Sourced by the web KVM terminal's interactive sh on startup.
+# Edit this file in Settings > Access to customize terminal startup.
+cd /userdata || return
+
+if [ -z "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
+    exec tmux new-session -A -s leafkvm-terminal /bin/sh
+fi
+
+printf '%s\n' 'Welcome to LeafKVM'

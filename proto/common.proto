@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Client-actionable failure codes; everything else is UNSPECIFIED.
+enum ErrorCode {
+    ERROR_CODE_UNSPECIFIED = 0;
+    // Target holds the medium lock; confirm with the user and retry
+    // EjectMedia with `force` (storage.proto).
+    ERROR_CODE_MEDIA_BUSY = 1;
+    // Malformed value or unknown identifier; retrying unchanged will fail.
+    ERROR_CODE_INVALID_ARGUMENT = 2;
+    // Insufficient privilege tier or disallowed transport.
+    ERROR_CODE_PERMISSION_DENIED = 3;
+    // Operation in progress or subsystem not ready; may succeed later.
+    ERROR_CODE_BUSY = 4;
+    ERROR_CODE_NOT_IMPLEMENTED = 5;
+    // Client-side code for a request that received no reply (disconnected
+    // or timed out); never sent by the server.
+    ERROR_CODE_UNAVAILABLE = 6;
+}
+
+message TransferProgress {
+    uint64 received = 1;
+    optional uint64 total = 2;
+    uint64 bytes_per_second = 3;
+    optional string retrying = 4; // disconnect reason while waiting to resume
+}
+
+// Returned in Response.error and as the JSON body of failed HTTP API calls.
+message Error {
+    string message = 1; // short summary; never empty
+    string detail = 2;  // full error chain; may be empty
+    ErrorCode code = 3;
+}

@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, VerticalBox, LineEdit, ComboBox, ScrollView, SpinBox } from "std-widgets.slint";
+
+component IPSelectorPart {
+  in-out property <int> ip_part;
+  width: 40px;
+  VerticalLayout {
+    spacing: 5px;
+    Button {
+      text: "+";
+      height: 25px;
+      clicked => {
+        root.ip_part = Math.mod(root.ip_part + 256 + 1, 256);
+      }
+    }
+    Text {
+      text: root.ip_part;
+      color: white;
+      horizontal-alignment: center;
+      font-size: 16px;
+    }
+    Button {
+      text: "-";
+      height: 25px;
+      clicked => {
+        root.ip_part = Math.mod(root.ip_part + 256 - 1, 256);
+      }
+    }
+  }
+}
+
+export component IPSelector {
+  in-out property <string> title: @tr("IP Selector");
+  in-out property <int> ip1: 192;
+  changed ip1 => {
+    root.ip-changed(root.ip());
+  }
+  in-out property <int> ip2: 168;
+  changed ip2 => {
+    root.ip-changed(root.ip());
+  }
+  in-out property <int> ip3: 1;
+  changed ip3 => {
+    root.ip-changed(root.ip());
+  }
+  in-out property <int> ip4: 1;
+  changed ip4 => {
+    root.ip-changed(root.ip());
+  }
+
+  pure public function ip() -> string {
+    return ip1 + "." + ip2 + "." + ip3 + "." + ip4;
+  }
+
+  callback ip-changed(string);
+
+  TouchArea { // Outside mask
+    width: 1000px;
+    height: 1000px;
+    //// Uncomment this if you want to close the IP selector when clicking outside of it
+    // clicked => {
+    //   root.visible = false;
+    // }
+  }
+
+  Rectangle {
+    background: #2c2c2c;
+    border-radius: 18px;
+    VerticalLayout {
+      padding: 15px;
+      HorizontalLayout {
+        Text {
+          horizontal-alignment: center;
+          text: title;
+          color: white;
+          font-size: 18px;
+        }
+        Button {
+          padding-top: 5px;
+          padding-bottom: 5px;
+          height: 25px;
+          text: @tr("X");
+          width: 30px;
+          clicked => {root.visible = false;}
+        }
+      }
+      Rectangle {
+        height: 10px;
+      }
+      HorizontalLayout {
+        spacing: 1px;
+
+        IPSelectorPart{
+          ip_part <=> root.ip1;
+        }
+        Text {
+          text: ".";
+          color: white;
+          font-size: 16px;
+          font-weight: 500;
+          vertical-alignment: center;
+          width: 10px;
+        }
+        IPSelectorPart{
+          ip_part <=> root.ip2;
+        }
+        Text {
+          text: ".";
+          color: white;
+          font-size: 16px;
+          font-weight: 500;
+          vertical-alignment: center;
+          width: 10px;
+        }
+        IPSelectorPart{
+          ip_part <=> root.ip3;
+        }
+        Text {
+          text: ".";
+          color: white;
+          font-size: 16px;
+          font-weight: 500;
+          vertical-alignment: center;
+          width: 10px;
+        }
+        IPSelectorPart{
+          ip_part <=> root.ip4;
+        }
+      }
+    }
+  }
+}

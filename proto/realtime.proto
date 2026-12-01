@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "video.proto";
+
+// ============================================================================
+// Realtime media WebSocket plane (GET /api/rt).
+//
+// Carries one encoded RtClientMessage / RtServerMessage per binary WebSocket
+// frame. Starts idle until `subscribe`.
+//
+// Flow control: every media frame carries a connection-local contiguous `seq`
+// acknowledged cumulatively by `RtAck`. The server bounds its in-flight window
+// and estimates link bandwidth from `ack` arrival times; when congested, video
+// frames are withheld (incrementing `dropped`, followed by a keyframe) and
+// audio packets are dropped.
+// ============================================================================
+
+message RtClientMessage {
+    oneof msg {
+        RtSubscribe subscribe = 1;
+        RtAck ack = 2;
+        RtRequestKeyframe request_keyframe = 3;
+    }
+}
+
+message RtSubscribe {
+    bool video = 1;
+    bool audio = 2;
+    repeated VideoCodec video_codecs = 3; // empty = any
+    bool supports_intra_refresh = 4;      // decoder handles recovery-point SEI (GDR)
+    bool supports_chroma444 = 5;          // decoder reconstructs double-width Haar carrier
+}
+
+// Cumulative acknowledgement for all frames with seq <= `seq`. Send immediately
+// on video frame arrival (before decoding) and at >= 10 Hz during audio-only.
+message RtAck {
+    uint64 seq = 1;
+}
+
+message RtRequestKeyframe {}
+
+message RtServerMessage {
+    oneof msg {
+        RtVideoFrame video = 1;
+        RtAudioFrame audio = 2;
+        RtStreamInfo stream_info = 3;
+    }
+}
+
+// One encoded Annex B access unit.
+message RtVideoFrame {
+    uint64 seq = 1;         // contiguous across video and audio on this connection
+    uint64 capture_seq = 2; // capture-source sequence; gaps indicate upstream skips/drops
+    int64 ts_us = 3;        // V4L2 capture timestamp (CLOCK_MONOTONIC microseconds)
+    VideoCodec codec = 4;
+    bool keyframe = 5;
+    uint64 dropped = 6;     // cumulative frames withheld from this connection by congestion
+    bytes data = 7;
+}
+
+// One 48 kHz stereo Opus packet.
+message RtAudioFrame {
+    uint64 seq = 1;
+    uint64 sample_index = 2; // first sample position on the 48 kHz clock
+    bytes data = 3;
+}
+
+// Sent before the first video frame and whenever stream parameters change.
+message RtStreamInfo {
+    VideoCodec codec = 1;
+    uint32 fps_num = 2;
+    uint32 fps_den = 3;
+    bool chroma444 = 4;
+}

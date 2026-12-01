@@ -1,0 +1,498 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, Slider, Palette } from "std-widgets.slint";
+import { GlobalState, ActivePage, VideoStatus, VideoPreview, MacroStatus } from "global-state.slint";
+import { CornerButton, CornerButtonText } from "corner-button.slint";
+import { ChoicePopup, Choice } from "editor-popup.slint";
+import { MacrosPanel } from "macros-panel.slint";
+
+// Popup-specific choices stay with the preview, like the keyboard globals
+// stay with virtual-keyboard.slint.
+export global MacroPicker {
+    in property <[Choice]> choices;
+}
+
+export component ScreenView inherits Rectangle {
+
+    function calculate-scale-ratio(src-width: float, src-height: float, dst-width: float, dst-height: float, scale-val: float) -> float {
+        if src-width < 0.1 || src-height < 0.1 || dst-width < 0.1 || dst-height < 0.1 {
+            return 1.0;
+        }
+
+        let width-ratio = dst-width / src-width;
+        let height-ratio = dst-height / src-height;
+        return Math.min(width-ratio, height-ratio) * (1.0 - scale-val) + scale-val;
+    }
+
+    property<bool> show-controls: true;
+    // Without a signal there is no picture to uncover: the controls stay up.
+    property<bool> controls-visible: show-controls || !VideoStatus.video.hdmi-connected;
+    background: transparent;
+
+    if !VideoStatus.video.hdmi-connected : Text {
+        text: VideoStatus.input-status-text();
+        color: VideoStatus.video.hdmi-error ? #C9A000 : lightskyblue;
+        font-size: 30px;
+        z: 1;
+    }
+
+    init => {
+        VideoPreview.config.show = true;
+        VideoPreview.config.offset-x = 0;
+        VideoPreview.config.offset-y = 0;
+        VideoPreview.config.scale = 0;
+        VideoPreview.video-preview-config-changed();
+    }
+
+    property <color> control-bg-color: Palette.color-scheme == ColorScheme.dark ? #292626c7 : #FBFBFBC8;
+
+    // Layout anchors place the existing mode and macro popups consistently.
+    // The anchor sits 8px from the top: the macro list needs the room, and
+    // the mode popup keeps its original 30px offset.
+    VerticalLayout {
+        padding-top: 8px;
+        alignment: start;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 200px;
+                height: 0px;
+                vga-mode-popup := ChoicePopup {
+                  y: 22px;
+                  width: 200px;
+                  title: @tr("Video Input Mode");
+                  choices: [
+                    { value: "AUTO", text: @tr("Auto") },
+                    { value: "HDMI", text: @tr("HD Video") },
+                    { value: "VGA", text: @tr("VGA") }
+                  ];
+                  value: VideoStatus.video.input-mode;
+                  accepted(choice) => {
+                    VideoStatus.set-input-mode(choice);
+                  }
+                }
+
+                macro-picker := ChoicePopup {
+                    width: 200px;
+                    // Three rows and a half: the cut row shows the list scrolls.
+                    max-list-height: 112px;
+                    title: @tr("Run macro");
+                    choices: MacroStatus.state.loading ? [{ value: "", text: @tr("Loading macros…") }] :
+                        MacroStatus.state.failed ? [{ value: "", text: @tr("Load failed") }] :
+                        MacroPicker.choices.length == 0 ? [{ value: "", text: @tr("No saved macros") }] :
+                        MacroPicker.choices;
+                    accepted(path) => {
+                        if path != "" && !MacroStatus.state.loading && !MacroStatus.state.running {
+                            root.result-dismissed = false;
+                            MacroStatus.run(path);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    VerticalLayout {
+        if controls-visible : Rectangle {
+            background: control-bg-color; 
+            HorizontalLayout {
+                CornerButton {
+                    width: 50px;
+                    height: 40px;
+                    icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+                    clicked => {
+                        VideoPreview.config.show = false;
+                        VideoPreview.video-preview-config-changed();
+                        GlobalState.page = ActivePage.MainPage;
+                    }
+                }
+                Text {
+                    horizontal-alignment: left;
+                    vertical-alignment: center;
+                    font-size: 22px;
+                    color: Palette.color-scheme == ColorScheme.dark ? white : black;
+                    property <string> mode-label: VideoStatus.video.vga-mode ? "VGA" : "HD Video";
+                    states [
+                        active when VideoStatus.video.hdmi-connected: {
+                            text: VideoStatus.video.hdmi-status-string;
+                        }
+                        inactive when !VideoStatus.video.hdmi-connected: {
+                            text: @tr("Input Preview");
+                        }
+                    ]
+                }
+                CornerButtonText {
+                  height: 40px;
+                  width: 80px;
+                  desc: @tr("Mode");
+                  value: VideoStatus.video.vga-mode ? "VGA" : "HD Video";
+                  clicked => {
+                    vga-mode-popup.show();
+                  }
+                }
+            }
+        }
+
+        touch-canvas := TouchArea {
+            Rectangle {
+                states [
+                    // Transparent: the DRM backend alpha-composites the
+                    // window over the video, so anti-aliased edges of the
+                    // overlays blend with the video instead of a key color.
+                    active when VideoStatus.video.hdmi-connected: {
+                        background: transparent;
+                    }
+                    inactive when !VideoStatus.video.hdmi-connected: {
+                        background: #000000;
+                    }
+                ]
+                vertical-stretch: 1;
+
+            }
+
+            property <int> x-when-down;
+            property <int> y-when-down;
+            property <bool> is-pressed: false;
+            property <bool> move-started: false;
+            property <float> pinch-start-ratio: 1.0;
+            property <int> pinch-start-scale;
+            property <int> pinch-start-offset-x;
+            property <int> pinch-start-offset-y;
+            property <length> pinch-center-root-x;
+            property <length> pinch-center-root-y;
+            property <bool> ignore-next-up: false;
+            property <bool> pinch-gesture-active: false;
+
+            pinch-gesture := ScaleRotateGestureHandler {
+                started => {
+                    show-controls = false;
+                    touch-canvas.pinch-start-scale = VideoPreview.config.scale;
+                    touch-canvas.pinch-start-offset-x = VideoPreview.config.offset-x;
+                    touch-canvas.pinch-start-offset-y = VideoPreview.config.offset-y;
+                    touch-canvas.pinch-start-ratio = calculate-scale-ratio(
+                        VideoStatus.video.hdmi-width,
+                        VideoStatus.video.hdmi-height,
+                        root.width / 1px,
+                        root.height / 1px,
+                        touch-canvas.pinch-start-scale / 255.0,
+                    );
+                    touch-canvas.pinch-center-root-x = self.center.x + touch-canvas.absolute-position.x - root.absolute-position.x;
+                    touch-canvas.pinch-center-root-y = self.center.y + touch-canvas.absolute-position.y - root.absolute-position.y;
+                    touch-canvas.is-pressed = false;
+                    touch-canvas.move-started = false;
+                    touch-canvas.ignore-next-up = true;
+                    touch-canvas.pinch-gesture-active = true;
+                }
+
+                updated => {
+                    touch-canvas.pinch-center-root-x = self.center.x + touch-canvas.absolute-position.x - root.absolute-position.x;
+                    touch-canvas.pinch-center-root-y = self.center.y + touch-canvas.absolute-position.y - root.absolute-position.y;
+                    let fit-ratio = calculate-scale-ratio(
+                        VideoStatus.video.hdmi-width,
+                        VideoStatus.video.hdmi-height,
+                        root.width / 1px,
+                        root.height / 1px,
+                        0.0,
+                    );
+                    let scaled-ratio = Math.clamp(touch-canvas.pinch-start-ratio * self.scale, fit-ratio, 1.0);
+                    let ratio-range = 1.0 - fit-ratio;
+                    let target-scale = ratio-range.abs() < 0.000001 ? touch-canvas.pinch-start-scale :
+                        Math.clamp(round(((scaled-ratio - fit-ratio) / ratio-range) * 255.0), 0, 255);
+                    let next-ratio = calculate-scale-ratio(
+                        VideoStatus.video.hdmi-width,
+                        VideoStatus.video.hdmi-height,
+                        root.width / 1px,
+                        root.height / 1px,
+                        target-scale / 255.0,
+                    );
+                    let dx = (touch-canvas.pinch-center-root-x - root.width / 2) / 1px;
+                    let dy = (touch-canvas.pinch-center-root-y - root.height / 2) / 1px;
+
+                    VideoPreview.config.scale = target-scale;
+                    VideoPreview.config.offset-x = touch-canvas.pinch-start-offset-x + dx * (1.0 / touch-canvas.pinch-start-ratio - 1.0 / next-ratio);
+                    VideoPreview.config.offset-y = touch-canvas.pinch-start-offset-y + dy * (1.0 / touch-canvas.pinch-start-ratio - 1.0 / next-ratio);
+                    VideoPreview.video-preview-config-changed();
+                }
+
+                ended => {
+                    touch-canvas.pinch-gesture-active = false;
+                }
+
+                cancelled => {
+                    touch-canvas.pinch-gesture-active = false;
+                }
+            }
+
+            pointer-event(event) => {
+                debug("pointer event: ", event);
+                if pinch-gesture.active {
+                    self.is-pressed = false;
+                    self.move-started = false;
+                    return;
+                }
+
+                let deadzone = 5px;
+                let distance-x = self.pressed-x - self.mouse-x;
+                let distance-y = self.pressed-y - self.mouse-y;
+                if event.kind == PointerEventKind.down {
+                    self.is-pressed = true;
+                    self.x-when-down = VideoPreview.config.offset-x;
+                    self.y-when-down = VideoPreview.config.offset-y;
+                    self.move-started = false;
+                } else if event.kind == PointerEventKind.move {
+                    if self.is-pressed {
+
+                        if !self.move-started {
+                            if distance-x.abs() >= deadzone || distance-y.abs() >= deadzone {
+                                self.move-started = true;
+                            } else {
+                                return;
+                            }
+                        }
+
+                        let scale = calculate-scale-ratio(
+                            VideoStatus.video.hdmi-width,
+                            VideoStatus.video.hdmi-height,
+                            root.width / 1px,
+                            root.height / 1px,
+                            VideoPreview.config.scale / 255.0,
+                        );
+                        VideoPreview.config.offset-x = self.x-when-down + (distance-x / scale) / 1px;
+                        VideoPreview.config.offset-y = self.y-when-down + (distance-y / scale) / 1px;
+                        VideoPreview.video-preview-config-changed();
+                    }
+                } else if event.kind == PointerEventKind.up {
+                    if self.ignore-next-up {
+                        self.ignore-next-up = false;
+                        self.is-pressed = false;
+                        self.move-started = false;
+                        return;
+                    }
+                    self.is-pressed = false;
+                    // if x and y offset is less than 5px, treat as a click to show/hide controls, and don't let the viewport to move
+                    if !self.move-started {
+                        show-controls = !show-controls;
+                    }
+                }
+            }
+        }
+
+        if controls-visible && !root.macro-bar-visible : Rectangle {
+            background: root.control-bg-color;
+            touch-zoom := TouchArea {
+                property <bool> zoom-pressed: false;
+                property <int> zoom-start-value;
+
+                pointer-event(event) => {
+                    if touch-canvas.pinch-gesture-active {
+                        self.zoom-pressed = false;
+                        return;
+                    }
+                    if event.kind == PointerEventKind.down {
+                        self.zoom-pressed = true;
+                        self.zoom-start-value = VideoPreview.config.scale;
+                    } else if event.kind == PointerEventKind.move {
+                        if self.zoom-pressed {
+                            // Horizontal swipe: moving right zooms in, moving left zooms out
+                            let delta = (self.mouse-x - self.pressed-x) / 0.5px;
+                            let new-scale = self.zoom-start-value + delta;
+                            VideoPreview.config.scale = Math.clamp(new-scale, 0, 255);
+                            VideoPreview.video-preview-config-changed();
+                        }
+                    } else if event.kind == PointerEventKind.up {
+                        self.zoom-pressed = false;
+                    }
+                }
+                HorizontalLayout {
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    spacing: 8px;
+                    alignment: stretch;
+                    HorizontalLayout {
+                        spacing: 3px;
+                        alignment: end;
+                        Image {
+                            vertical-alignment: center;
+                            source: @image-url("resources/icons/IoMoveSharp20.png");
+                            width: 20px;
+                        }
+
+                        Text {
+                            font-size: 13px;
+                            font-weight: 400;
+                            text: @tr("Drag to pan");
+                            vertical-alignment: center;
+                            color: (touch-canvas.move-started && touch-canvas.is-pressed) ?
+                                (Palette.color-scheme == ColorScheme.dark ? #FFF176 : #F57F17) :
+                                (Palette.color-scheme == ColorScheme.dark ? white : black);
+                        }
+                    }
+
+                    Rectangle {
+                        width: 1px;
+                        height: 20px;
+                        background: #888888;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 3px;
+                        alignment: start;
+                        Image {
+                            vertical-alignment: center;
+                            source: @image-url("resources/icons/CgZoomIn20.png");
+                            width: 20px;
+                        }
+
+                        Text {
+                            font-size: 13px;
+                            font-weight: 400;
+                            text: @tr("Swipe or pinch to zoom");
+                            vertical-alignment: center;
+                            color: touch-canvas.pinch-gesture-active || touch-zoom.zoom-pressed ?
+                                (Palette.color-scheme == ColorScheme.dark ? #FFF176 : #F57F17) :
+                                (Palette.color-scheme == ColorScheme.dark ? white : black);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    property <bool> macros-open: false;
+    property <bool> result-dismissed: false;
+    property <bool> macro-bar-visible: controls-visible && !macros-open &&
+        (MacroStatus.state.running || (MacroStatus.state.current != "" && !result-dismissed));
+    Timer {
+        interval: 2s;
+        running: !MacroStatus.state.running && !MacroStatus.state.failed &&
+            MacroStatus.state.current != "" && !root.result-dismissed;
+        triggered => { root.result-dismissed = true; }
+    }
+    property <bool> playback-active: MacroStatus.state.running;
+    changed playback-active => {
+        if playback-active { result-dismissed = false; }
+    }
+
+    if controls-visible: VerticalLayout {
+        z: 2;
+        alignment: center;
+        HorizontalLayout {
+            alignment: end;
+            padding-right: 8px;
+            // Use the whole corner-button box as the hit area, including around the
+            // logo. The pressed background has the same bounds as the resting one.
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 5px;
+                background: macro-touch.pressed ? #555555 : root.control-bg-color;
+                accessible-role: button;
+                accessible-label: @tr("Run macro");
+                CornerButton {
+                    width: parent.width;
+                    height: parent.height;
+                    icon: @image-url("resources/icons/LuCommand24.svg");
+                }
+                // Keep hit testing independent of the icon's preferred dimensions.
+                macro-touch := TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => {
+                        if MacroStatus.state.running {
+                            root.macros-open = true;
+                        } else {
+                            MacroStatus.refresh();
+                            macro-picker.show();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if macro-bar-visible: VerticalLayout {
+        z: 2;
+        alignment: end;
+        padding: 4px;
+        // Playback controls follow the video controls' visibility too.
+        // Completion remains visible until the two-second timeout or dismissal.
+        Rectangle {
+            height: 48px;
+            border-radius: 5px;
+            background: root.control-bg-color;
+            TouchArea { }
+            HorizontalLayout {
+                padding: 4px;
+                spacing: 4px;
+                TouchArea {
+                    min-width: 0;
+                    horizontal-stretch: 1;
+                    clicked => { root.macros-open = true; }
+                    VerticalLayout {
+                        spacing: 0;
+                        HorizontalLayout {
+                            spacing: 3px;
+                            Image {
+                                width: 18px;
+                                source: MacroStatus.status-image();
+                                image-fit: contain;
+                                colorize: MacroStatus.state.failed ? orangered : (Palette.color-scheme == ColorScheme.dark ? white : black);
+                            }
+                            Text {
+                                min-width: 0;
+                                horizontal-stretch: 1;
+                                text: MacroStatus.state.current != "" ? MacroStatus.state.current : @tr("Keyboard activity");
+                                overflow: elide;
+                                font-size: 15px;
+                                color: Palette.color-scheme == ColorScheme.dark ? white : black;
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            if MacroStatus.state.progress != "": Text {
+                                text: MacroStatus.state.progress;
+                                font-size: 13px;
+                                color: MacroStatus.state.failed ? orangered : (Palette.color-scheme == ColorScheme.dark ? #aaaaaa : #585858);
+                            }
+                            Text {
+                                min-width: 0;
+                                horizontal-stretch: 1;
+                                text: MacroStatus.state.failed ? MacroStatus.state.failed-msg :
+                                    MacroStatus.state.message != "" ? MacroStatus.state.message : MacroStatus.status-text();
+                                overflow: elide;
+                                font-size: 13px;
+                                color: MacroStatus.state.failed ? orangered : (Palette.color-scheme == ColorScheme.dark ? #aaaaaa : #585858);
+                            }
+                        }
+                    }
+                }
+                if MacroStatus.state.running: Button {
+                    text: MacroStatus.state.paused ? @tr("Resume") : @tr("Pause");
+                    clicked => {
+                        if MacroStatus.state.paused { MacroStatus.resume(); }
+                        else { MacroStatus.pause(); }
+                    }
+                }
+                if MacroStatus.state.running: Button {
+                    text: @tr("Stop");
+                    clicked => { MacroStatus.stop(); }
+                }
+                if !MacroStatus.state.running: Button {
+                    text: @tr("Close");
+                    clicked => { root.result-dismissed = true; }
+                }
+            }
+        }
+    }
+
+    if macros-open: VerticalLayout {
+        z: 3;
+        padding: 8px;
+        MacrosPanel {
+            vertical-stretch: 1;
+            dismissed => { root.macros-open = false; }
+        }
+    }
+
+}

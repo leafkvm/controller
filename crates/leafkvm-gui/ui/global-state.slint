@@ -1,0 +1,492 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+export struct wlanInformation {
+    wlan-ssid: string,
+    wlan-signal-strength: int,
+    wlan-saved: bool,
+    wlan-auth: string,  // Open, PSK, EAP
+    wlan-a-band: bool,
+    wlan-g-band: bool,
+}
+
+
+export struct wlanStatus {
+    wlan-wpa-state: string, // "DISCONNECTED", "INACTIVE", "INTERFACE_DISABLED", "UNKNOWN", "SCANNING"
+    wlan-operational-state: string, // "routable"
+    wlan-ip: string,
+}
+
+export struct wlanApSetting {
+    ap-ssid: string,
+    ap-psk: string,
+    ap-band: string, // "2.4GHz", "5GHz"
+}
+
+export struct EthernetStaticSettings {
+    ip: string,
+    gateway: string,
+    dns: string,
+    dhcp-server: bool,
+}
+
+export struct UsbMediaFile {
+    name: string,
+    size: string,
+    create_time: string,
+}
+
+export struct UsbMediaStatus {
+    disk-usage: float, // 0-1
+    disk-used: string,
+    disk-total: string,
+}
+
+export struct UsbModeStatus {
+    absolute-mouse: bool,
+    relative-mouse: bool,
+    keyboard: bool,
+    mass-storage: bool,
+}
+
+export struct InterfaceStatus {
+    state: string,
+    ip: string,
+    prefix-len: int,
+    gateway: string,
+    dns: string,
+    dhcp-server: string,
+    // A DHCP lease is held; its length and what is left of it, in
+    // seconds (0: unknown). The remainder is refreshed on request.
+    lease-active: bool,
+    lease-secs: int,
+    lease-remaining-secs: int,
+}
+
+export struct SysMetrics {
+    cpu-temp: int, // deg
+    cpu-usage: float, // 0-1
+    cpu-freq: float, // MHz
+    ram-usage: float, // 0-1
+    pwr-voltage: float, // V
+    ddr-bandwidth: string, // payload GB/s, peak and percentage; empty if unavailable
+    // The rest of the system information page's readings, formatted.
+    cpu-usage-text: string,
+    cpu-load: string, // 1, 5 and 15 minute averages
+    cpu-temp-text: string,
+    cpu-freq-text: string,
+    ddr-clock: string, // clock and bus width; empty if unavailable
+    memory-used: string,
+    supply-voltage: string,
+    hdmi-5v: string,
+    usb1-current: string,
+    usb2-current: string,
+}
+
+export struct SysTime {
+    datetime: string,
+    uptime-days: int,
+    uptime-clock: string, // HH:MM within the day
+}
+
+// The system information page's values, unworded; the page translates.
+export struct SysInfo {
+    os: string,
+    kernel: string,
+    hostname: string,
+    cpu-model: string,
+    cpu-cores: int,
+    memory-total: string,
+    storage-used: string,
+    storage-free: string,
+    software-version: string,
+    hardware-version: string, // empty if invalid
+    eth-mac: string,
+    wlan-mac: string,
+}
+
+export struct TailscaleStatus {
+    status: string,
+    status-good: bool,
+    version: string,
+    username: string,
+    // The IPv4 address if there is one; other-ips are the rest.
+    ip: string,
+    ips: string,
+    other-ips: string,
+    hostname: string,
+    installed: bool,
+    has-prefs: bool,
+    accept-routes: bool,
+    accept-dns: bool,
+}
+
+export struct TailscaleInstallState {
+    // "idle", "downloading", "extracting", "installing", "completed", "failed"
+    phase: string,
+    version: string,
+    // 0.0..1.0 while downloading with a known total; negative when unknown.
+    progress: float,
+    detail: string,
+    error: string,
+}
+
+export struct TailscaleCommandState {
+    active: bool,
+    running: bool,
+    // Short action key: "up", "down", "logout", "set".
+    action: string,
+    login-url: string,
+    login-qrcode: image,
+    error: string,
+}
+
+export struct VideoState {
+    // Video is streaming; hdmi-status-string holds its mode.
+    hdmi-connected: bool,
+    // Not streaming because of a problem with the signal, not its absence;
+    // shown in dark yellow.
+    hdmi-error: bool,
+    hdmi-status-string: string,
+    // The exact mode and the source's color format, while streaming.
+    hdmi-details: string,
+    // The source's timing, while streaming.
+    hdmi-timing: string,
+    // The source's audio sample rate; empty when it sends no audio.
+    audio-rate: string,
+    // Why there is no video, while not streaming: "no-source", "no-edid",
+    // "no-signal", "detecting", "unstable" or "unsupported".
+    input-status: string,
+    hdmi-width: int,
+    hdmi-height: int,
+    // The input the receiver is on right now (active_video_input).
+    vga-mode: bool,
+    // The configured edid_config.mode: "AUTO" / "HDMI" / "VGA".
+    input-mode: string,
+}
+
+export struct UsbState {
+    is-connected: bool,
+    // The gadget's state as the kernel names it, e.g. "configured".
+    state: string,
+    jiggler-enabled: bool,
+    storage-emulation-enabled: bool,
+    mode-status: UsbModeStatus,
+    media-files: [UsbMediaFile],
+    mount-file: UsbMediaFile,
+    // An eject is under way: the drive still holds mount-file.
+    ejecting: bool,
+    media-status: UsbMediaStatus,
+}
+
+export struct SystemState {
+    metrics: SysMetrics,
+    time: SysTime,
+    info: SysInfo,
+    device-id-qrcode: image,
+    // Shown under its QR code.
+    device-id: string,
+    version: string,
+    poe-powered: bool,
+}
+
+export struct EthernetState {
+    status: InterfaceStatus,
+    addr-mode: string,
+    static-settings: EthernetStaticSettings,
+}
+
+export struct NetworkSharingState {
+    mode: string,
+    configured-mode: string,
+    effective-mode: string,
+    matches: bool,
+}
+
+export struct WlanState {
+    mode: string,
+    available: [wlanInformation],
+    saved: [wlanInformation],
+    current: wlanInformation,
+    status: wlanStatus,
+    station-scan-ready: bool,
+    ap-setting: wlanApSetting,
+    ap-qrcode: image,
+}
+
+export struct RemoteAccessState {
+    tailscale: TailscaleStatus,
+    // Sits beside `tailscale` rather than inside it because the two come
+    // from different properties: a tailscale_status push replaces that
+    // struct wholesale and would otherwise clobber this. Phrased
+    // negatively so the struct default (false) reads as the ordinary
+    // case, not as "off", before the property burst lands.
+    // Only surfaced when disabled so "Enable service" is never confused
+    // with `tailscale up`/`down`.
+    tailscale-disabled: bool,
+    tailscale-install: TailscaleInstallState,
+    tailscale-command: TailscaleCommandState,
+    tailscale-default-cdn: bool,
+    rustdesk-self-id: string,
+    rustdesk-status: int,
+    rustdesk-connection-id: int,
+    rustdesk-peer-id: string,
+    rustdesk-peer-name: string,
+}
+
+export struct WlanDraft {
+    mode: string,
+    ap-setting: wlanApSetting,
+    to-connect: wlanInformation,
+    username: string,
+    psk: string,
+    is-connecting: bool,
+    failed: bool,
+    failed-msg: string,
+}
+
+export struct UsbMediaDraft {
+    selected-file: UsbMediaFile,
+}
+
+export struct EthernetDraft {
+    addr-mode: string,
+    static-settings: EthernetStaticSettings,
+}
+
+export struct VideoPreviewConfig {
+    offset-x: int,
+    offset-y: int,
+    // scale: 0 to 100
+    scale: int,
+    show: bool,
+}
+
+export enum ActivePage { MainPage, ScreenViewPage, WlanPage, EthernetPage, UsbPage, SysInfoPage, LicensesPage, TailscalePage, RustDeskPage, NetworkSharingPage }
+
+export enum WlanPage { SelectWlan, ConfirmWlan }
+
+export enum UsbPage { Functions, Mouse, SelectMedia, ConfirmMedia }
+
+export enum NetworkSharingModePage { EthToWifiRouter, WifiToEth, EthToWifiBridge }
+
+export global VideoStatus {
+    in property <VideoState> video;
+
+    // Short text for video.input-status.
+    public pure function input-status-text() -> string {
+        if video.input-status == "no-edid" {
+            return @tr("No EDID");
+        } else if video.input-status == "no-signal" {
+            return @tr("No signal");
+        } else if video.input-status == "detecting" {
+            return @tr("Detecting");
+        } else if video.input-status == "unstable" {
+            return @tr("Unstable signal");
+        } else if video.input-status == "unsupported" {
+            return @tr("Unsupported mode");
+        }
+        return @tr("Not connected");
+    }
+
+    callback set-input-mode(string);
+}
+
+export global UsbStatus {
+    in property <UsbState> usb;
+
+    // Translate display labels while preserving raw UDC state values.
+    public pure function state-text() -> string {
+        if usb.state == "not attached" { return @tr("Not attached"); }
+        if usb.state == "attached" { return @tr("Attached"); }
+        if usb.state == "powered" { return @tr("Powered"); }
+        if usb.state == "reconnecting" { return @tr("Reconnecting"); }
+        if usb.state == "unauthenticated" { return @tr("Unauthenticated"); }
+        if usb.state == "default" { return @tr("Default"); }
+        if usb.state == "addressed" { return @tr("Addressed"); }
+        if usb.state == "configured" { return @tr("Configured"); }
+        if usb.state == "suspended" { return @tr("Suspended"); }
+        if usb.state == "closed" { return @tr("Closed"); }
+        return usb.state;
+    }
+
+    callback refresh-media();
+    // function: "keyboard", "absolute-mouse", "relative-mouse",
+    // "mass-storage"; the gadget re-enumerates on every change.
+    callback set-function(string, bool);
+    callback set-jiggler(bool);
+}
+
+export global SystemStatus {
+    in property <SystemState> system;
+    in property <[string]> license-lines;
+
+    callback refresh-static();
+    callback refresh-metrics();
+    callback refresh-time();
+    callback load-licenses();
+    callback clear-licenses();
+}
+
+export global EthernetStatus {
+    in property <EthernetState> ethernet;
+
+    callback refresh-settings();
+    // Recomputes lease-remaining-secs from the cached lease.
+    callback refresh-lease();
+    callback renew-lease();
+}
+
+export global WlanStatus {
+    in-out property <WlanState> wlan;
+
+    callback scan();
+    callback forget(string);
+    callback refresh-ap-settings();
+    callback generate-ap-qrcode();
+}
+
+export global NetworkSharingStatus {
+    in property <NetworkSharingState> sharing;
+
+    callback open-page();
+    callback set-enabled(bool);
+}
+
+export global RemoteAccessStatus {
+    in property <RemoteAccessState> remote;
+
+    // Translate Tailscale BackendState values for both MainViewTab2 and TailscalePage.
+    public pure function tailscale-state-text() -> string {
+        if remote.tailscale.status == "Running" { return @tr("Connected"); }
+        if remote.tailscale.status == "Stopped" { return @tr("Disconnected"); }
+        if remote.tailscale.status == "NeedsLogin" { return @tr("Needs login"); }
+        if remote.tailscale.status == "NeedsMachineAuth" { return @tr("Needs approval"); }
+        if remote.tailscale.status == "Starting" { return @tr("Starting"); }
+        if remote.tailscale.status == "NoState" { return @tr("Initializing"); }
+        if remote.tailscale.status == "TailscaleDaemonNotActive" || remote.tailscale.status == "" {
+            return remote.tailscale.installed ? @tr("Daemon inactive") : @tr("Not installed");
+        }
+        if remote.tailscale.status == "Unknown" { return @tr("Unknown"); }
+        return remote.tailscale.status;
+    }
+
+    callback tailscale-enable-service();
+    callback tailscale-login();
+    callback tailscale-up();
+    callback tailscale-down();
+    callback tailscale-logout();
+    callback tailscale-set-accept-routes(bool);
+    callback tailscale-set-accept-dns(bool);
+    // "official" or "cdn"
+    callback tailscale-start-install(string);
+    callback tailscale-cancel-install();
+    callback tailscale-cancel-command();
+    callback tailscale-dismiss-command();
+}
+
+// A web client waiting on POST /api/auth/manual for a token that only the
+// person at this screen can grant.
+export struct ManualAuthState {
+    request-id: int,
+    client-ip: string,
+    name: string,
+}
+
+export global ManualAuthStatus {
+    in property <ManualAuthState> pending;
+    in-out property <string> selected-tier: "full";
+}
+
+export global WlanForm {
+    in-out property <WlanDraft> draft;
+
+    callback connect(string, bool, string, string);  // ssid, need_password, username("" for none), psk
+    callback apply-ap-settings();
+}
+
+export global UsbMediaForm {
+    in-out property <UsbMediaDraft> draft;
+
+    callback mount-media(string);
+    callback unmount-media();
+    callback delete-media(string);
+}
+
+export global EthernetForm {
+    in-out property <EthernetDraft> draft;
+
+    callback apply-settings();
+}
+
+export global VideoPreview {
+    in-out property <VideoPreviewConfig> config;
+    
+    callback video-preview-config-changed();
+}
+
+export global GlobalState {
+    callback reboot();
+    callback reboot-loader();
+    callback factory-reset();
+    callback clear-config();
+
+    // parameter: ip address, is-cidr
+    // return value: true if valid, false if not valid
+    pure callback validate-ip(string, bool) -> bool;
+    // parameter: comma-separated list of ip addresses
+    pure callback validate-ip-list(string) -> bool;
+
+    // Starts on the disconnected page: the server connection doesn't
+    // exist yet at startup. main_ui.rs moves this to MainPage when the
+    // connection comes up and back here whenever it drops.
+    in-out property <ActivePage> page: MainPage;
+    in-out property <WlanPage> wlanpage: SelectWlan;
+    in-out property <UsbPage> usbpage: Functions;
+    in-out property <NetworkSharingModePage> network-sharing-page: EthToWifiRouter;
+
+    in-out property <int> main-page-current-tab: 0;
+}
+
+// Playback follows the same current/operation/error fields as the WLAN UI.
+export struct MacroState {
+    current: string,
+    message: string,
+    progress: string,
+    loading: bool,
+    running: bool,
+    paused: bool,
+    failed: bool,
+    failed-msg: string,
+}
+
+export global MacroStatus {
+    in property <MacroState> state;
+    callback refresh();
+    callback run(string);
+    callback pause();
+    callback resume();
+    callback stop();
+
+    public pure function status-icon() -> string {
+        if state.failed { return "✕"; }
+        if state.paused { return "Ⅱ"; }
+        if state.running { return "▶"; }
+        return "✓";
+    }
+
+    // Lucide icons, the same set the web macro bar uses; colorized by the caller.
+    public pure function status-image() -> image {
+        if state.failed { return @image-url("resources/icons/LuX24.svg"); }
+        if state.paused { return @image-url("resources/icons/LuPause24.svg"); }
+        if state.running { return @image-url("resources/icons/LuPlay24.svg"); }
+        return @image-url("resources/icons/LuCheck24.svg");
+    }
+
+    public pure function status-text() -> string {
+        if state.failed { return @tr("Failed"); }
+        if state.paused { return @tr("Paused"); }
+        if state.running { return @tr("Running"); }
+        return @tr("Completed");
+    }
+}

@@ -1,0 +1,1636 @@
+{
+    "No HD Video signal detected.": "未检测到 HD Video 信号。",
+    "Loading video stream...": "正在加载视频流...",
+    "Connection Issue Detected": "检测到连接问题",
+    "Verify that the device is powered on and properly connected": "请确认设备已通电并正确连接",
+    "Check all cable connections for any loose or damaged wires": "检查所有线缆连接是否松动或损坏",
+    "Ensure your network connection is stable and active": "确保您的网络连接稳定且已连接",
+    "Try restarting both the device and your computer": "尝试重启设备和电脑",
+    "Troubleshooting Guide": "故障排除指南",
+    "Try again": "重试",
+    "Retrying connection...": "正在重试连接...",
+    "ConnectionState": {
+        "Connecting": "正在连接设备..."
+    },
+    "Ensure the HD Video cable securely connected at both ends": "确保 HD Video 线缆两端均已牢固连接",
+    "Ensure source device is powered on and outputting a signal": "确保信号源设备已开机并输出信号",
+    "If using an adapter, ensure it's compatible and functioning correctly": "如果使用适配器，确保其兼容且工作正常",
+    "HD Video signal error detected.": "检测到 HD Video 信号错误。",
+    "A loose or faulty HD Video connection": "松动或损坏的 HD Video 连接",
+    "Incompatible resolution or refresh rate settings": "不兼容的分辨率或刷新率设置",
+    "Issues with the source device's HD Video output": "信号源设备的 HD Video 输出存在问题",
+    "Learn more": "了解更多",
+    "Autoplay permissions required": "需要自动播放权限",
+    "Manually start stream": "手动启动流",
+    "Please adjust browser settings to enable autoplay": "请在浏览器设置中启用自动播放",
+    "Click on the video to enable mouse control": "点击视频以启用鼠标控制",
+    "Web Terminal": "网页终端",
+    "Key Tapper": "按键连发",
+    "KeyTapper": {
+        "Description": "按固定间隔重复发送某个按键组合"
+    },
+    "Keys": "按键",
+    "No matching keys": "没有匹配的按键",
+    "Record": "录制",
+    "Press keys…": "请按下按键…",
+    "Interval (ms)": "间隔（ms）",
+    "Auto-stop after (s)": "自动停止（秒）",
+    "Start": "开始",
+    "Stop": "停止",
+    "Tapping {{combo}} every {{ms}} ms": "每 {{ms}} ms 发送 {{combo}}",
+    "Paste text": "粘贴文本",
+    "Virtual Media": "虚拟存储设备",
+    "Wake on LAN": "局域网唤醒",
+    "Virtual Keyboard": "虚拟键盘",
+    "Connection Stats": "连接统计",
+    "Settings": "设置",
+    "MoreActions": "更多操作",
+    "Sign Out": "退出登录",
+    "Native Scale": "1:1",
+    "Fullscreen": "全屏",
+    "Screenshot": "截图",
+    "ScreenshotCopy": "复制",
+    "ScreenshotDownload": "下载",
+    "ScreenshotCopied": "截图已复制",
+    "ScreenshotCopyFailed": "无法复制截图：{{error}}",
+    "Back to KVM": "返回 KVM",
+    "ControlMode": {
+        "OffInFullscreen": "控制模式已关闭。按 Esc 后点击“控制”即可发送键盘和鼠标操作。",
+        "Label": "控制",
+        "On": "控制模式已开启：键盘和鼠标操作将发送到目标设备",
+        "Off": "控制模式已关闭：点击后将键盘和鼠标操作发送到目标设备"
+    },
+    "Audio": "音频",
+    "AudioCard": {
+        "Muted": "已静音",
+        "ClickToPlay": "点击播放",
+        "Playing": "播放中"
+    },
+    "SettingsGeneral": {
+        "Title": "通用",
+        "SystemVersion": "系统版本",
+        "System": "系统",
+        "Hardware": "硬件",
+        "HardwareInvalid": "无效",
+        "Loading": "加载中...",
+        "Reboot": "重启",
+        "RebootConfirm": "重启设备？",
+        "Role": {
+            "Title": "角色",
+            "Description": "当前会话的访问权限"
+        },
+        "Language": {
+            "Title": "语言 (Language)",
+            "Description": "选择设备界面的语言",
+            "Automatic": "自动（根据浏览器设置）"
+        },
+        "Timezone": {
+            "Title": "时区",
+            "DeviceTime": "设备时间",
+            "NotSet": "未设置（UTC）",
+            "Search": "搜索时区…",
+            "NoMatch": "未找到时区。",
+            "ThisBrowser": "此浏览器",
+            "All": "所有时区"
+        },
+        "UpdateShortcut": {
+            "Button": "检查更新"
+        }
+    },
+    "Mouse": "鼠标",
+    "Keyboard": "键盘",
+    "VideoInput": "视频输入",
+    "Encoding": "视频编码",
+    "Hardware": "硬件",
+    "Access": "访问",
+    "Network": "有线网络",
+    "Network Sharing": "网络共享",
+    "WLAN": "无线网络",
+    "VPN": "VPN",
+    "SystemUpdate": "系统更新",
+    "Advanced": "高级",
+    "Configure device settings and update preferences": "通用设置",
+    "Reboot the device": "重启设备",
+    "Terminal": {
+        "CloseNotice": "关闭终端会结束其中运行的程序。如需保持运行，请使用 tmux。"
+    },
+    "Common": {
+        "Cancel": "取消",
+        "NotAvailable": "不可用",
+        "WaitingForData": "等待数据...",
+        "MetricNotSupported": "不支持该指标",
+        "Hide": "隐藏",
+        "Close": "关闭",
+        "On": "开",
+        "Off": "关"
+    },
+    "LoginLocal": {
+        "RateLimited": "登录尝试过于频繁，请在 {{count}} 秒后重试。",
+        "Title": "欢迎回来",
+        "Description": "输入您的密码以访问 LeafKVM。",
+        "PasswordLabel": "密码",
+        "PasswordPlaceholder": "输入您的密码",
+        "LogIn": "登录",
+        "NoPasswordDescription": "此设备尚未设置密码，需要在设备屏幕上手动确认登录。\n登录后，您可以在“设置”的“访问”页面中设置密码。",
+        "WaitingForDeviceApproval": "正在等待确认",
+        "Cancel": "取消",
+        "ApproveOnDeviceInstead": "改为手动确认登录",
+        "ApproveOnDevice": "手动确认登录"
+    },
+    "VirtualKeyboardPanel": {
+        "Title": "虚拟键盘",
+        "Attach": "吸附",
+        "Detach": "分离"
+    },
+    "WakeOnLan": {
+        "Title": "局域网唤醒",
+        "Description": "发送魔术包以唤醒远程设备",
+        "Common": {
+            "AddNewDevice": "添加新设备"
+        },
+        "Notifications": {
+            "MagicPacketSent": "魔术包发送成功"
+        },
+        "Errors": {
+            "InvalidMacAddress": "MAC 地址无效"
+        },
+        "Empty": {
+            "Title": "还没有设备",
+            "Description": "添加设备后即可开始使用局域网唤醒"
+        },
+        "AddDevice": {
+            "DeviceNameLabel": "设备名称",
+            "DeviceNamePlaceholder": "Plex 媒体服务器",
+            "MacAddressLabel": "MAC 地址",
+            "Back": "返回",
+            "SaveDevice": "保存设备"
+        },
+        "DeviceList": {
+            "Wake": "唤醒",
+            "DeleteDevice": "删除设备"
+        }
+    },
+    "UsbDeviceSetting": {
+        "Updated": "USB 设备已更新",
+        "MountedWarning": "已挂载镜像：修改 USB 功能会使其与目标电脑短暂断开",
+        "Keyboard": {
+            "Title": "启用键盘"
+        },
+        "AbsoluteMouse": {
+            "Title": "启用绝对鼠标（指针）"
+        },
+        "RelativeMouse": {
+            "Title": "启用相对鼠标"
+        },
+        "MassStorage": {
+            "Title": "启用 USB 大容量存储",
+            "Description": "有时可能需要禁用它，以避免某些设备上的兼容性问题"
+        },
+        "Reconnect": {
+            "Title": "重新连接 USB",
+            "Description": "断开并重新连接 KVM 的 USB 设备，用于目标电脑不再响应键盘、鼠标或虚拟驱动器的情况",
+            "Button": "重新连接 USB",
+            "ConfirmTitle": "重新连接 USB？",
+            "ConfirmDescription": "目标电脑将看到 KVM 的键盘、鼠标和虚拟驱动器被拔出并重新插入。目标电脑尚未写完到读写磁盘的数据可能会丢失。"
+        },
+        "MassStorageOff": {
+            "ConfirmTitle": "关闭大容量存储？",
+            "ConfirmDescription": "将先弹出已挂载的镜像。",
+            "Button": "弹出并关闭"
+        }
+    },
+    "UsbInfoSetting": {
+        "Updated": "USB 配置已设置为 {{manufacturer}} {{product}}",
+        "Identifiers": {
+            "Title": "标识符",
+            "Description": "显示给目标电脑的 USB 设备标识符"
+        },
+        "Presets": {
+            "Default": "默认",
+            "Logitech": "罗技通用适配器",
+            "Microsoft": "微软无线多媒体键盘",
+            "Dell": "戴尔多媒体专业键盘",
+            "Custom": "自定义"
+        },
+        "Form": {
+            "VendorIdLabel": "厂商 ID (Vendor ID)",
+            "VendorIdPlaceholder": "输入 Vendor ID",
+            "ProductIdLabel": "产品 ID (Product ID)",
+            "ProductIdPlaceholder": "输入 Product ID",
+            "SerialNumberLabel": "序列号",
+            "SerialNumberPlaceholder": "输入序列号",
+            "ManufacturerLabel": "厂商",
+            "ManufacturerPlaceholder": "输入厂商",
+            "ProductNameLabel": "产品名",
+            "ProductNamePlaceholder": "输入产品名",
+            "UpdateButton": "更新 USB 标识符",
+            "RestoreButton": "恢复默认"
+        }
+    },
+    "SettingsAccess": {
+        "TerminalStartup": {
+            "Title": "终端启动脚本",
+            "Description": "自定义 .kvmrc，每次启动网页 KVM 终端时都会加载。",
+            "Edit": "编辑",
+            "EditorTitle": "编辑 .kvmrc",
+            "Save": "保存",
+            "EditorDescription": "Shell（sh）脚本。更改将在下次打开终端时生效。",
+            "Loading": "正在加载 .kvmrc…",
+            "Saved": "终端启动脚本已保存"
+        },
+        "ConnectionTransport": {
+            "SettingsDescription": "根据网络环境选择连接方式",
+            "WebSocketRequiresHttps": "WebSocket（需要 HTTPS）",
+            "SwitchTo": "切换至 {{transport}}",
+            "Title": "连接传输方式",
+            "WebRtcHelp": "低延迟串流",
+            "WebSocketHelp": "适用于 UDP 被阻止时",
+            "RequiresHttps": "WebSocket 视频需要 HTTPS。请通过 HTTPS 打开此设备以启用该模式。",
+            "UnsupportedBrowser": "此浏览器不支持 WebSocket 模式所需的视频和音频解码功能。请使用支持 WebCodecs 的浏览器。"
+        },
+        "Title": "访问",
+        "Description": "管理设备的访问权限与安全设置",
+        "TlsUpdated": "TLS 设置已更新",
+        "UdpEndpointUpdated": "UDP 端点已更新",
+        "Local": {
+            "Title": "本地",
+            "Description": "管理设备的本地访问设置"
+        },
+        "HttpsMode": {
+            "Title": "HTTPS 模式",
+            "Description": "为设备配置更安全的 HTTPS 访问",
+            "Disabled": "禁用",
+            "SelfSigned": "自签名",
+            "Custom": "自定义"
+        },
+        "TlsCertificate": {
+            "Title": "TLS 证书",
+            "Description": "在下方粘贴您的 TLS 证书。如果使用证书链，请包含完整链路（叶子证书、中间证书和根证书）",
+            "StoredNotice": "本设备已存储证书。证书无法回读——粘贴新的证书和私钥即可替换。",
+            "CertificateLabel": "证书",
+            "PrivateKeyLabel": "私钥",
+            "PrivateKeyDescription": "出于安全原因，保存后将不会再显示",
+            "UpdateButton": "更新 TLS 设置"
+        },
+        "AdditionalUdpEndpoint": {
+            "Title": "附加 UDP 端点",
+            "Description": "指定一个额外用于 WebRTC 的 UDP 端点"
+        },
+        "Passwords": {
+            "Title": "密码",
+            "Description": "每个访问级别一个密码。使用某级别的密码登录，即获得且仅获得该级别的权限；未设置密码的级别无法通过密码登录",
+            "Set": "设置密码",
+            "Change": "修改",
+            "Remove": "移除",
+            "read_only": {
+                "Title": "仅查看",
+                "Description": "只能观看被控机画面"
+            },
+            "control": {
+                "Title": "查看 & 操控",
+                "Description": "可以操作被控机，但不能修改 LeafKVM 设置"
+            },
+            "full": {
+                "Title": "完全访问",
+                "Description": "完全访问权限，包括操控被控机和 LeafKVM 设置"
+            }
+        }
+    },
+    "SettingsAccessLocalAuth": {
+        "Errors": {
+            "EnterPassword": "请输入密码",
+            "PasswordsDoNotMatch": "两次输入的密码不一致"
+        },
+        "Form": {
+            "NewPasswordLabel": "新密码",
+            "NewPasswordPlaceholder": "输入一个强密码",
+            "ConfirmPasswordLabel": "确认新密码",
+            "ConfirmPasswordPlaceholder": "再次输入您的密码",
+            "Cancel": "取消"
+        },
+        "Create": {
+            "Title": "设置{{tier}}密码",
+            "Description": "设置一个用于以{{tier}}权限登录本设备的密码",
+            "Submit": "设置密码",
+            "Success": "已设置{{tier}}密码"
+        },
+        "Update": {
+            "Title": "修改{{tier}}密码",
+            "Description": "为{{tier}}权限选择一个新密码",
+            "Submit": "更新密码",
+            "Success": "已更新{{tier}}密码"
+        },
+        "Delete": {
+            "Title": "移除{{tier}}密码",
+            "Description": "{{tier}}权限的密码登录将被禁用。",
+            "Submit": "移除密码",
+            "Success": "已移除{{tier}}密码"
+        }
+    },
+    "SettingsAdvanced": {
+        "Title": "高级",
+        "Description": "高级设置与故障排除",
+        "SshAccess": {
+            "Title": "SSH 访问",
+            "Description": "可通过 SSH 登录设备的公钥（用户名 root）",
+            "Empty": "尚未添加 SSH 密钥",
+            "New": "新建 SSH 密钥",
+            "Name": "名称",
+            "NamePlaceholder": "可选，例如 laptop",
+            "Key": "公钥",
+            "KeyPlaceholder": "以 ssh-ed25519、ssh-rsa、ecdsa-sha2-nistp256、sk-ssh-ed25519@openssh.com 等开头",
+            "Add": "添加 SSH 密钥",
+            "Added": "已添加 SSH 密钥",
+            "Invalid": "不是有效的 SSH 公钥（每次请只粘贴一个公钥）",
+            "Remove": "移除",
+            "RemoveConfirm": "移除 SSH 密钥“{{name}}”？",
+            "Removed": "已移除 SSH 密钥"
+        },
+        "BootMenu": {
+            "Title": "Loader 模式",
+            "Description": "重启进入 Bootloader 的 USB 下载（Loader）模式，用于通过 USB 刷机。设备屏幕上的菜单可进入其他选项",
+            "Button": "Loader 模式",
+            "Confirm": "重启进入 Bootloader 的 Loader 模式？设备会停留在其中，直到在其屏幕上选择一项。"
+        },
+        "FactoryReset": {
+            "Title": "恢复出厂设置",
+            "Description": "清除设备上的所有数据，完成后会自动重启",
+            "Button": "重置",
+            "Confirm": "确定要恢复出厂设置吗？这将清除设备上的所有数据并重启。请输入 \"yes\" 以确认。"
+        },
+        "Screenshot": {
+            "Title": "设备屏幕截图",
+            "Description": "下载设备触摸屏界面的 PNG 截图",
+            "Button": "截图"
+        },
+        "WlanCountry": {
+            "Title": "无线网络国家/地区代码",
+            "Description": "设置无线网络的监管国家/地区。这会影响可用频道和发射功率"
+        }
+    },
+    "WlanCountry": {
+        "Auto": "自动",
+        "AutoWithCurrent": "自动（当前：{{country}}）",
+        "World": "全球",
+        "SearchCountry": "搜索国家/地区...",
+        "NoCountryFound": "未找到国家/地区。",
+        "CountrySet": "无线网络国家/地区更新成功"
+    },
+    "SettingsHardware": {
+        "DisplaySettingsUpdated": "显示设置已更新",
+        "Title": "硬件",
+        "Description": "调整硬件选项",
+        "DisplayOrientation": {
+            "Title": "屏幕方向",
+            "Description": "调整内置屏幕的方向",
+            "Options": {
+                "Normal": "正常",
+                "Inverted": "翻转",
+                "LeftExperimental": "向左旋转（实验性）",
+                "RightExperimental": "向右旋转（实验性）"
+            }
+        },
+        "DisplayBrightness": {
+            "Title": "屏幕亮度",
+            "Description": "调整内置屏幕的亮度",
+            "Options": {
+                "Low": "低",
+                "Medium": "中",
+                "High": "高"
+            }
+        },
+        "NetworkLed": {
+            "Title": "网口指示灯",
+            "Description": "开启或关闭网口上的指示灯"
+        },
+        "DimAfter": {
+            "Title": "屏幕自动变暗时间",
+            "Description": "设置变暗前的等待时间"
+        },
+        "TurnOffAfter": {
+            "Title": "屏幕自动关闭时间",
+            "Description": "设置无操作多久后自动关闭屏幕"
+        },
+        "TimeOptions": {
+            "Never": "从不",
+            "1Minute": "1 分钟",
+            "2Minutes": "2 分钟",
+            "5Minutes": "5 分钟",
+            "10Minutes": "10 分钟",
+            "30Minutes": "30 分钟",
+            "1Hour": "1 小时"
+        },
+        "WakeOnActivity": {
+            "Title": "活动时唤醒屏幕",
+            "Description": "视频或连接状态变化以及收到登录请求时唤醒屏幕。"
+        },
+        "WakeNote": "轻触屏幕或按下实体按钮来唤醒。"
+    },
+    "SettingsUsb": {
+        "Title": "USB",
+        "Description": "KVM 向目标电脑提供的 USB 设备"
+    },
+    "SettingsSystemInfo": {
+        "Title": "系统信息",
+        "Description": "此 LeafKVM 的硬件和软件信息",
+        "OS": "操作系统",
+        "Kernel": "内核",
+        "Hostname": "主机名",
+        "CPU": "CPU",
+        "CpuCores": "{{model}}（{{n}} 核）",
+        "Memory": "内存",
+        "Total": "共 {{size}}",
+        "UserStorage": "用户存储",
+        "Available": "可用 {{size}}",
+        "DeviceId": "设备 ID",
+        "Version": "软件版本",
+        "Hardware": "硬件版本",
+        "Invalid": "无效",
+        "EthMac": "以太网 MAC",
+        "WlanMac": "WLAN MAC",
+        "Uptime": "运行时间",
+        "Days_other": "{{count}} 天",
+        "Used": "已用 {{size}}",
+        "Time": "时间",
+        "Measurements": "测量值",
+        "VideoInput": "视频输入",
+        "NoInput": "无信号",
+        "VideoTiming": "视频时序",
+        "AudioInput": "音频输入",
+        "AudioNotPresent": "无音频",
+        "UsbState": "USB 状态",
+        "DdrBandwidth": "DDR 带宽（峰值占比）",
+        "DdrClock": "DDR 时钟 / 总线宽度",
+        "CpuUsage": "CPU 使用率",
+        "CpuLoad": "CPU 负载（1 / 5 / 15 分钟）",
+        "CpuTemperature": "CPU 温度",
+        "CpuFrequency": "CPU 频率",
+        "MemoryUsed": "已用内存",
+        "UsedOf": "{{used}} / {{total}}",
+        "SupplyVoltage": "供电电压",
+        "Hdmi5v": "HD Video 5V",
+        "Usb1Current": "USB 1 输入电流",
+        "Usb2Current": "USB 2 输入电流"
+    },
+    "SettingsAppearance": {
+        "Theme": {
+            "Title": "主题",
+            "Description": "选择网页界面的外观主题",
+            "Options": {
+                "System": "跟随系统",
+                "Light": "浅色",
+                "Dark": "深色"
+            }
+        },
+        "UiScale": {
+            "Title": "文字和控件大小",
+            "Description": "按比例放大网页界面的文字、图标和按钮"
+        }
+    },
+    "SettingsMacros": {
+        "Visual": {
+            "Action": "操作",
+            "AddKey": "添加按键",
+            "NoMatchingKeys": "没有匹配的按键",
+            "ReorderStep": "调整第 {{step}} 步的顺序",
+            "DragHint": "拖动调整顺序，或聚焦后使用方向键。",
+            "DeleteStep": "删除第 {{step}} 步",
+            "Buttons": "按钮",
+            "MouseLeft": "左键",
+            "MouseRight": "右键",
+            "MouseMiddle": "中键",
+            "MouseX": "X",
+            "MouseY": "Y",
+            "ScrollX": "水平滚动",
+            "ScrollY": "垂直滚动",
+            "AbsoluteCoordinates": "屏幕坐标在每个轴上的范围均为 0 至 32767。",
+            "InvalidValues": "请检查步骤参数：使用指定范围内的整数，并至少选择一个鼠标按钮。",
+            "EditorMode": "宏编辑模式",
+            "VisualMode": "可视化",
+            "ScriptMode": "Rhai 脚本",
+            "CodeOnly": "此脚本使用了 Rhai 高级功能，请在脚本模式下编辑。",
+            "ActionForStep": "第 {{step}} 步的操作",
+            "RemoveKey": "移除 {{key}}",
+            "SearchKeys": "搜索按键或修饰键…",
+            "Delete": "删除",
+            "Duration": "时长",
+            "TimeUnit": "时间单位",
+            "Milliseconds": "ms",
+            "Seconds": "秒",
+            "DownTime": "按下延迟（ms）",
+            "UpTime": "松开延迟（ms）",
+            "Message": "消息",
+            "RepeatCount": "重复次数",
+            "AddNestedStep": "添加嵌套步骤",
+            "AddStep": "添加步骤",
+            "Actions": {
+                "mouse_move_to": "移动鼠标到指定位置",
+                "mouse_move_by": "相对移动鼠标",
+                "mouse_click": "点击鼠标按钮",
+                "mouse_press": "按住鼠标按钮",
+                "mouse_release": "松开鼠标按钮",
+                "mouse_release_all": "松开所有鼠标按钮",
+                "mouse_scroll": "滚动鼠标",
+                "mouse_speed": "设置鼠标点击速度",
+                "tap": "点击按键",
+                "press": "按住按键",
+                "release": "松开按键",
+                "release_all": "松开所有按键",
+                "wait": "等待",
+                "speed": "设置按键速度",
+                "print": "显示消息",
+                "repeat": "重复"
+            }
+        },
+        "Title": "宏",
+        "Description": "使用宏自动执行键盘和鼠标操作。",
+        "Common": {
+            "Delete": "删除"
+        },
+        "Notifications": {
+            "Created": "宏“{{name}}”创建成功",
+            "Updated": "宏“{{name}}”更新成功",
+            "Deleted": "宏“{{name}}”删除成功",
+            "Duplicated": "宏“{{name}}”复制成功"
+        },
+        "List": {
+            "AddNew": "添加新宏",
+            "Loading": "正在加载宏...",
+            "DeleteAria": "删除宏 {{name}}",
+            "DuplicateAria": "复制宏 {{name}}",
+            "EditAria": "编辑宏 {{name}}",
+            "CopyName": "{{name}}（副本）"
+        },
+        "Empty": {
+            "Title": "暂无宏",
+            "Description": "添加宏后，即可在 KVM 画面上方使用。"
+        },
+        "DeleteDialog": {
+            "Title": "删除宏",
+            "Description": "确定要删除“{{name}}”吗？此操作无法撤销。"
+        },
+        "Add": {
+            "Title": "添加新宏",
+            "Description": "创建一个新的宏"
+        },
+        "Edit": {
+            "Description": "修改您的宏",
+            "SaveChanges": "保存更改",
+            "NamedTitle": "编辑 {{name}}"
+        },
+        "Form": {
+            "NameLabel": "宏名称",
+            "NamePlaceholder": "宏名称",
+            "ScriptLabel": "操作",
+            "Save": "保存宏",
+            "Saving": "正在保存...",
+            "Cancel": "取消",
+            "Errors": {
+                "NameRequired": "名称不能为空",
+                "NameTooLong": "宏名称过长。",
+                "NameInvalid": "宏名称包含无效字符。",
+                "NameExists": "已存在同名宏。",
+                "ValidationFailed": "无法验证此宏。"
+            }
+        },
+        "Errors": {
+            "DeviceNotConnected": "设备未连接。",
+            "ReadFailed": "无法读取 {{path}}。",
+            "SourceTooLarge": "宏脚本超过 16 KiB 的大小限制。",
+            "UploadIncomplete": "{{path}} 上传未完成。"
+        },
+        "Editor": {
+            "SourceLabel": "宏脚本源码",
+            "DocsLink": "宏脚本教程",
+            "Phrases": {
+                "Find": "查找",
+                "Replace": "替换",
+                "next": "下一个",
+                "previous": "上一个",
+                "all": "全部",
+                "match case": "区分大小写",
+                "regexp": "正则表达式",
+                "by word": "全字匹配",
+                "replace": "替换",
+                "replace all": "全部替换",
+                "close": "关闭",
+                "Go to line": "跳转到行",
+                "go": "跳转",
+                "current match": "当前匹配",
+                "on line": "所在行",
+                "replaced match on line $": "已替换第 $ 行的匹配项",
+                "replaced $ matches": "已替换 $ 个匹配项",
+                "Diagnostics": "诊断信息",
+                "No diagnostics": "无诊断信息",
+                "Control character": "控制字符",
+                "Completions": "补全建议"
+            }
+        }
+    },
+    "SettingsKeyboard": {
+        "KeyRemap": {
+            "Title": "按键映射",
+            "Description": "选择每个修饰键发送到目标设备的按键。仅保存在当前浏览器中。",
+            "RemapKey": "将 {{key}} 映射为",
+            "TargetPlatform": "目标系统预设",
+            "PresetDescription": "根据目标系统自动映射按键。",
+            "Presets": {
+                "WindowsLinux": "Windows / Linux",
+                "MacOS": "macOS",
+                "Custom": "自定义"
+            },
+            "Keys": {
+                "Control": "Control",
+                "MacControl": "Control ⌃",
+                "Alt": "Alt",
+                "Option": "Option ⌥",
+                "Command": "Command ⌘",
+                "Windows": "Win",
+                "Super": "Super",
+                "Meta": "Meta"
+            },
+            "Targets": {
+                "control": "Ctrl / Control ⌃",
+                "alt": "Alt / Option ⌥",
+                "meta": "Win / Command ⌘"
+            }
+        },
+        "UsbHint": "键盘功能在 USB 设置中开启或关闭。",
+        "UsbLink": "打开 USB 设置",
+        "Title": "键盘",
+        "Description": "配置设备的键盘设置",
+        "PasteText": {
+            "Title": "粘贴文本",
+            "Description": "目标操作系统的键盘布局",
+            "Help": "粘贴文本会向目标设备发送单个按键。键盘布局决定发送的键码。请确保设备上的键盘布局与操作系统中的设置一致。"
+        },
+        "LayoutSetSuccess": "键盘布局设置成功",
+        "ShowPressedKeys": {
+            "Title": "显示按下的键",
+            "Description": "在状态栏中显示当前按下的键"
+        }
+    },
+    "SettingsMouse": {
+        "ScrollSensitivity": {
+            "Title": "滚动灵敏度",
+            "Description": "所选滚动模式的滚动速度倍率（{{min}}×–{{max}}×）"
+        },
+        "ScrollMode": {
+            "RelativeDescription": "相对光标模式使用传统垂直滚动",
+            "Title": "滚动模式",
+            "Description": "选择滚动转发方式",
+            "Traditional": "传统",
+            "HighPrecision": "高精度",
+            "TraditionalDescription": "滚轮步进",
+            "HighPrecisionDescription": "平滑滚动"
+        },
+        "Title": "鼠标",
+        "Description": "配置鼠标指针行为和设备交互设置",
+        "HideCursor": {
+            "Title": "隐藏光标",
+            "Description": "在发送鼠标移动时隐藏光标"
+        },
+        "RelativeSensitivity": {
+            "Title": "相对鼠标灵敏度",
+            "Description": "相对光标移动速度倍率（{{min}}×–{{max}}×）"
+        },
+        "Jiggler": {
+            "Title": "抖动器",
+            "Description": "模拟鼠标移动，防止被控设备进入睡眠或屏保",
+            "NeedsRelativeMouse": "不可用：相对鼠标已在 USB 设置中关闭",
+            "Options": {
+                "Disabled": "禁用",
+                "Frequent": "频繁 - 30秒",
+                "Standard": "标准 - 1分钟",
+                "Light": "轻量 - 5分钟",
+                "Custom": "自定义"
+            },
+            "Examples": {
+                "Title": "示例",
+                "BusinessHours9to17": "早九点至晚五点",
+                "BusinessHours8to17": "早八点至晚五点"
+            },
+            "MoreExamples": "更多示例",
+            "CronSchedule": {
+                "Label": "Cron 表达式",
+                "Description": "用于触发抖动的 Cron 表达式"
+            },
+            "InactivityLimit": {
+                "Label": "超时时间（秒）",
+                "Description": "在此时间内未有键鼠活动时，才触发抖动"
+            },
+            "RandomDelay": {
+                "Label": "随机延迟",
+                "Description": "避免产生可识别的规律"
+            },
+            "SaveButton": "保存抖动器配置",
+            "SaveSuccess": "抖动器配置已成功更新",
+            "ErrorSettingConfig": "设置抖动器配置时出错"
+        },
+        "Modes": {
+            "Title": "光标模式",
+            "Description": "选择鼠标输入模式",
+            "Absolute": {
+                "Title": "绝对模式",
+                "Description": "便于操作",
+                "Alt": "手指触摸屏幕"
+            },
+            "Relative": {
+                "Title": "相对模式",
+                "Description": "兼容性好",
+                "Alt": "鼠标图标"
+            },
+            "OffInUsb": "已在 USB 设置中关闭",
+            "UsbHint": "鼠标功能在 USB 设置中开启或关闭。",
+            "UsbLink": "打开 USB 设置"
+        }
+    },
+    "SettingsNetwork": {
+        "Title": "网络",
+        "Description": "配置网络设置",
+        "Saved": "网络设置已保存",
+        "RenewedLease": "DHCP 租约已续订",
+        "MacAddress": {
+            "Title": "MAC 地址",
+            "Description": "网络接口的硬件标识符"
+        },
+        "Hostname": {
+            "Title": "主机名",
+            "Description": "网络中的设备标识。留空以使用系统默认值",
+            "Placeholder": "leafkvm"
+        },
+        "Domain": {
+            "Title": "域",
+            "Description": "设备的网络域后缀",
+            "Options": {
+                "DhcpProvided": "DHCP 分配",
+                "Local": ".local",
+                "Custom": "自定义"
+            },
+            "Custom": {
+                "Label": "自定义域",
+                "Placeholder": "home"
+            }
+        },
+        "Mdns": {
+            "Title": "mDNS",
+            "Description": "在本地网络上响应 <主机名>.local 查询（多播 DNS）"
+        },
+        "TimeSync": {
+            "Title": "NTP 服务器",
+            "Description": "用于同步设备时间的服务器",
+            "Automatic": "自动",
+            "Placeholder": "主机名或 IP 地址",
+            "Server": "NTP 服务器 {{number}}",
+            "Add": "添加 NTP 服务器",
+            "Remove": "移除 NTP 服务器 {{number}}"
+        },
+        "IPv4Mode": {
+            "Title": "IPv4 模式",
+            "Description": "配置 IPv4 模式",
+            "Options": {
+                "DHCP": "自动 (DHCP)",
+                "Static": "手动",
+                "Disabled": "禁用"
+            }
+        },
+        "Dhcp": {
+            "Headline": "DHCP 租约信息",
+            "Empty": {
+                "Headline": "DHCP 信息",
+                "Description": "没有可用的 DHCP 租约信息"
+            },
+            "Fields": {
+                "Broadcast": "广播地址",
+                "Server": "DHCP 服务器",
+                "LeaseAcquired": "租约获取时间",
+                "LeaseExpires": "租约有效期"
+            }
+        },
+        "IPv6": {
+            "Headline": "IPv6 信息",
+            "Empty": {
+                "Headline": "IPv6 信息",
+                "Description": "未配置 IPv6 地址"
+            }
+        },
+        "IPv6Card": {
+            "Title": "IPv6 信息",
+            "LinkLocal": "链路本地地址",
+            "UniqueLocal": "唯一本地地址 (ULA)",
+            "Global": "全局单播地址",
+            "AddressesTitle": "IPv6 地址",
+            "Address": "地址",
+            "ValidLifetime": "有效期",
+            "PreferredLifetime": "首选有效期"
+        },
+        "IPv6Mode": {
+            "Title": "IPv6 模式",
+            "Description": "配置 IPv6 模式",
+            "Options": {
+                "Slaac": "SLAAC",
+                "Disabled": "禁用"
+            }
+        },
+        "SaveButton": "保存设置",
+        "RenewLease": {
+            "Title": "续订 DHCP 租约",
+            "Description": "这将向 DHCP 服务器请求一个新的 IP 地址。此过程可能会暂时导致设备失去网络连接",
+            "ConfirmText": "续订租约",
+            "Button": "续订 DHCP 租约"
+        },
+        "IPv4": {
+            "Address": "IP 地址",
+            "Netmask": "子网掩码",
+            "Gateway": "网关",
+            "Placeholder": {
+                "Address": "示例: 192.168.1.100",
+                "Netmask": "示例: 255.255.255.0",
+                "Gateway": "示例: 192.168.1.1",
+                "DnsServer": "DNS 服务器 {{index}}"
+            },
+            "DnsServers": "DNS 服务器",
+            "AddDNS": "添加 DNS",
+            "Remove": "移除",
+            "Aria": {
+                "DnsServer": "DNS 服务器 {{index}}",
+                "RemoveDns": "移除 DNS 服务器 {{index}}"
+            },
+            "EnableDhcpServer": "启用 DHCP 服务器"
+        }
+    },
+    "SettingsNetworkSharing": {
+        "Title": "网络共享",
+        "Description": "选择共享模式，检查该模式所需条件，满足后即可启用",
+        "RequirementsTitle": "要启用此模式，必须",
+        "Recommended": "推荐",
+        "Required": "必需",
+        "Active": "已启用",
+        "Pending": "等待生效",
+        "RequirementReady": "已满足",
+        "RequirementPending": "需要配置",
+        "IneffectiveDescription": "网络共享当前处于等待生效状态，在满足以下条件后将自动生效",
+        "RouterReconnectNotice": "您可能需要重新连接热点以访问网络",
+        "Diagram": {
+            "Wan": "WAN",
+            "Lan": "LAN"
+        },
+        "Requirements": {
+            "WlanAp": "将 WLAN 设为 AP（热点）模式",
+            "WlanStation": "将 WLAN 设为 Station 模式",
+            "EthernetEnabled": "启用以太网",
+            "EthernetStatic": "以太网配置为固定IP",
+            "DhcpRecommended": "启用 DHCP 服务器"
+        },
+        "Actions": {
+            "ConfigureWlan": "前往无线网络设置",
+            "ConfigureEthernet": "前往有线网络设置",
+            "ToggleMode": "切换该模式"
+        },
+        "Modes": {
+            "Router": {
+                "Title": "无线路由器模式",
+                "Description": "可将以太网的 Internet 连接分享至 WLAN 热点"
+            },
+            "Receiver": {
+                "Title": "无线接收器模式",
+                "Description": "可将连接到的 WLAN 网络分享至以太网上的其他主机"
+            },
+            "Bridge": {
+                "Title": "桥接模式",
+                "Description": "可将以太网与 WLAN 热点组成同一个网络"
+            }
+        }
+    },
+    "SettingsUpdate": {
+        "Title": "固件更新",
+        "Description": "获取最新功能和问题修复",
+        "ErrorPrefix": "错误：",
+        "UpdateSuccessful": {
+            "Title": "更新成功，需要重启 LeafKVM",
+            "Description": "固件已成功更新。请重新启动设备"
+        },
+        "Reboot": "重新启动",
+        "InProgress": {
+            "Title": "更新进行中",
+            "Description": "正在进行更新。请等待完成"
+        },
+        "CancelUpdate": "取消更新",
+        "Failed": {
+            "Title": "更新失败",
+            "Description": "错误：{{error}}"
+        },
+        "Retry": "重试",
+        "Checking": {
+            "Title": "正在检查更新...",
+            "Description": "请稍候，我们正在检查是否有可用更新"
+        },
+        "UpdateToCustom": {
+            "Title": "更新到自定义版本",
+            "NoAdditional": "没有可用的附加版本"
+        },
+        "StartUpdate": "开始更新",
+        "UpdateAvailable": {
+            "Title": "发现可用更新",
+            "Description": "新版本 {{version}} 可用。当前版本：{{current}}"
+        },
+        "UpdateNow": "立即更新",
+        "UpToDate": {
+            "Title": "已是最新",
+            "Description": "设备已是最新。当前版本：{{current}}"
+        },
+        "CheckAgain": "再次检查",
+        "CustomPath": {
+            "Placeholder": "设备文件存储中的镜像路径（例如 media/update.img）"
+        },
+        "Table": {
+            "Headers": {
+                "Version": "版本",
+                "Type": "类型",
+                "Published": "发布时间"
+            },
+            "NoAlternativeVersions": "没有可用的其他版本。"
+        },
+        "Status": {
+            "NotInProgress": "当前未进行更新。",
+            "Downloading": "正在下载...",
+            "Writing": "正在写入..."
+        },
+        "Log": "日志",
+        "Advanced": {
+            "Title": "高级",
+            "NoSwitch": {
+                "Title": "不切换 A/B 分区",
+                "Description": "更新后不要切换活动分区。用于测试目的"
+            },
+            "CustomImage": {
+                "Title": "自定义镜像",
+                "Description": "从设备文件存储中的固件镜像文件更新"
+            },
+            "MoreVersions": {
+                "Title": "更多版本",
+                "Description": "更新测试版本或替代类型的固件"
+            },
+            "CancelSuccessful": {
+                "Title": "取消成功的更新",
+                "Button": "取消"
+            }
+        },
+        "UpdateStarted": "更新已开始",
+        "Canceled": "更新已取消",
+        "NoFirmwareSelected": "未选择固件更新。",
+        "KeepPowered": "请勿关闭设备电源...",
+        "ViewDetails": "查看详情"
+    },
+    "SettingsVideo": {
+        "Title": "视频输入",
+        "Description": "选择采集输入，以及每个输入向计算机提供的 EDID",
+        "EdidLibrary": {
+            "Title": "EDID 库",
+            "Description": "为 HD Video 和 VGA 分别选择 EDID",
+            "CreateButton": "创建 EDID",
+            "NewEdidName": "新建 EDID",
+            "UploadButton": "上传 EDID",
+            "BuiltinBadge": "内置",
+            "HdmiGroupTitle": "HD Video",
+            "VgaGroupTitle": "VGA",
+            "LiveBadge": "使用中",
+            "AppliedHdmiSuccess": "已应用到 HD Video 接口：{{label}}",
+            "AppliedVgaSuccess": "已应用到 VGA 接口：{{label}}",
+            "AudioCapability": "音频",
+            "NoAudioCapability": "无音频",
+            "EditAria": "编辑",
+            "DeleteAria": "删除",
+            "DeletedSuccess": "已删除 EDID：{{label}}",
+            "DeleteConfirmTitle": "删除 EDID？",
+            "DeleteConfirmDescription": "确定要删除“{{label}}”吗？此操作无法撤销。",
+            "DeleteConfirmButton": "删除",
+            "ByteCount": "{{count}} 字节",
+            "InvalidBadge": "无效",
+            "ApplyError": "EDID 未应用：{{error}}"
+        },
+        "EdidForm": {
+            "CreateTitle": "创建 EDID",
+            "UploadTitle": "上传 EDID",
+            "EditTitle": "编辑 EDID",
+            "CreateDescription": "配置所连接电脑识别到的显示器标识、分辨率、刷新率和功能",
+            "UploadDescription": "选择 EDID 文件或粘贴 Hex，然后保存",
+            "EditDescription": "修改下方设置，然后保存更改",
+            "Name": "名称",
+            "NameDescription": "在 EDID 库中显示的名称",
+            "Input": "信号源",
+            "InputDescription": "此 EDID 使用的信号源",
+            "DisplayTitle": "显示器",
+            "DisplayDescription": "所连接电脑识别到的分辨率、刷新率和物理尺寸",
+            "Mode": "模式",
+            "ModeDescription": "发送到所连接电脑的 VGA 时序",
+            "SearchMode": "搜索模式……",
+            "NoMatchingMode": "没有匹配的模式。",
+            "Resolution": "分辨率",
+            "ResolutionDescription": "宽度和高度（像素）",
+            "PhysicalSize": "物理尺寸（厘米）",
+            "PhysicalSizeDescription": "显示器可视区域的大小",
+            "Fps": "刷新率（Hz）",
+            "FpsDescription": "发送到所连接电脑的刷新率",
+            "Manufacturer": "制造商（3 个字母）",
+            "ManufacturerDescription": "所连接电脑读取到的 PNP 制造商代码",
+            "Model": "型号",
+            "ModelDescription": "所连接电脑看到的型号名称",
+            "CapabilitiesTitle": "功能",
+            "CapabilitiesDescription": "所连接电脑识别到的色彩和音频格式",
+            "Yuv444": "YUV 4:4:4",
+            "Yuv444Description": "通过 HD Video 声明支持 YUV 4:4:4 色彩",
+            "Yuv420": "YUV 4:2:0",
+            "Yuv420Description": "通过 HD Video 声明支持 YUV 4:2:0 色彩",
+            "Audio": "音频",
+            "AudioDescription": "通过 HD Video 声明支持立体声音频",
+            "DataTitle": "EDID 数据",
+            "DataDescription": "选择 EDID 文件，或粘贴十六进制字节",
+            "SelectFile": "点击选择 EDID 文件",
+            "SupportedFiles": "支持格式：HEX（文本）、BIN、EDID",
+            "Hex": "EDID Hex",
+            "HexDescription": "可包含空格和空行",
+            "CheckOutput": "EDID 解析输出",
+            "DecodeResult": "EDID 解析结果：",
+            "DecodeOk": "正常",
+            "DecodeWarning": "警告",
+            "DecodeFail": "失败",
+            "DecodeDetails": "查看完整解析输出",
+            "DecodeMore": "另有 {{count}} 条",
+            "ColorWarning": "此 EDID 色彩特性不是标准 sRGB 色域，可能导致偏色。",
+            "ColorDepthWarning": "此 EDID 声明支持超过 8 位的色深，可能导致偏色或无画面",
+            "CheckExitStatus": "EDID 解析器已退出，状态码 {{code}}。",
+            "Save": "保存",
+            "SaveAsCopy": "另存为副本",
+            "CopySuffix": "（副本）",
+            "Cancel": "取消",
+            "NameTooLong": "名称过长",
+            "NameInvalidCharacters": "名称包含非法字符：{{characters}}",
+            "NameExists": "已存在同名 EDID。",
+            "NameRequired": "请输入名称。",
+            "HexRequired": "请输入 EDID Hex。",
+            "HexInvalid": "EDID Hex 无效。",
+            "WidthInvalid": "宽度至少为 640，且为 8 的倍数。",
+            "HeightInvalid": "高度至少为 480。",
+            "FpsInvalid": "刷新率至少为 24 Hz。",
+            "PhysicalSizeInvalid": "物理尺寸必须为 1–255 厘米。",
+            "ModeTooLarge": "分辨率不能超过 4K（例如 3840×2160 @ 30 Hz、1920×1080 @ 60 Hz）。",
+            "MaxRefresh": "超出设备能力，最高 {{max}} Hz（例如 {{resolution}} @ {{max}} Hz、1920×1080 @ 60 Hz）。",
+            "NotFound": "您要编辑的 EDID 已不存在。",
+            "SavedSuccess": "已保存 EDID：{{name}}",
+            "SavedCopySuccess": "已保存副本：{{name}}"
+        },
+        "VideoInput": {
+            "Title": "视频输入",
+            "Description": "决定使用哪种 EDID。若使用 LeafKVM VGA 适配器，请选择“VGA”或“自动”",
+            "Current": "（当前为 {{input}}）",
+            "Auto": "自动",
+            "Hdmi": "HD Video",
+            "Vga": "VGA"
+        }
+    },
+    "SettingsEncoding": {
+        "Title": "视频编码",
+        "Description": "调整视频流的图像质量和占用的网络带宽",
+        "CheckingCapability": "正在检查浏览器支持情况…",
+        "Mode": {
+            "Title": "模式",
+            "Best": "自适应",
+            "Minimal": "低流量",
+            "BestDescription": "根据网络状况自动调整码率，保证流畅度的同时尽可能提高画质",
+            "MinimalDescription": "设置固定的目标码率，并在画面静止时几乎不发送数据",
+            "Description": "选择所需的码率控制模式"
+        },
+        "Codecs": {
+            "Title": "视频编码器",
+            "Auto": "自动",
+            "Description": "调整使用的视频编码种类。若选择“自动”则优先使用 H.265，除非客户端不兼容。若固定编码器，则不兼容的浏览器无法正常显示视频",
+            "Unsupported": "此浏览器无法解码 H.265。"
+        },
+        "Bitrate": {
+            "MaxTitle": "最大码率",
+            "TargetTitle": "目标码率",
+            "MaxDescription": "自适应码率的上限。在网络状况良好时，码率会接近此设定值",
+            "FixedDescription": "编码器的目标码率。在画面静止或变化较少时，码率会低于此设定值",
+            "Enter": "输入 Mbit/s 或选择预设",
+            "Range": "请输入 0.1 至 60 Mbit/s。"
+        },
+        "Chroma444": {
+            "Title": "4:4:4 色度",
+            "Description": "可改善彩色文字和细线显示效果，但会略微增加延迟和计算资源消耗。需要 Chrome 浏览器，且只会在 1080p 60fps 以下自动开启",
+            "Unsupported": "此浏览器无法显示 4:4:4。",
+            "Minimal": "低流量模式不支持 4:4:4。",
+            "Inactive": "已启用但未运行：所有已连接的客户端都需支持 4:4:4，且视频输入需在 1080p 60fps 以下。",
+            "Lagging": "4:4:4 可能导致此浏览器出现延迟。如果画面卡顿或滞后，可在此处将其关闭。"
+        },
+        "InUse": {
+            "Title": "当前编码参数",
+            "Description": "当前正在使用的编码器和码率参数",
+            "Loading": "正在等待数据…",
+            "Idle": "没有客户端连接。",
+            "Codec": "编码器",
+            "NoCommonCodec": "没有共同支持的编码格式。请调整共享编码设置，或更换浏览器。",
+            "Bitrate": "目标码率",
+            "Chroma444": "4:4:4",
+            "Viewers": "已连接的客户端",
+            "NoSignal": "没有视频信号输入。"
+        }
+    },
+    "SettingsWlan": {
+        "Title": "无线网络",
+        "Description": "配置设备的无线网络连接",
+        "Options": {
+            "Station": "客户端 (Station)",
+            "Ap": "热点 (AP)",
+            "Disabled": "禁用"
+        },
+        "Mode": {
+            "Title": "模式",
+            "Description": "调整无线网络的工作模式"
+        }
+    },
+    "SettingsWlanAp": {
+        "SSID": "SSID",
+        "SSIDDescription": "无线网络名称",
+        "Placeholder": {
+            "EnterSSID": "输入网络名称",
+            "EnterPSK": "输入密钥"
+        },
+        "Band": "频段",
+        "BandDescription": "无线网络频段",
+        "PSK": "密钥",
+        "PSKDescription": "无线网络密钥",
+        "Save": "保存"
+    },
+    "SettingsWlanStation": {
+        "ConnectFailed": "无法连接到 {{ssid}}",
+        "WrongCredentials": "密码不正确。",
+        "ConnectTimedOut": "连接超时。",
+        "CheckCredentials": "连接失败，请检查密码后重试。",
+        "Scanning": "正在扫描…",
+        "Band": {
+            "Both": "5GHz / 2.4GHz",
+            "5Ghz": "5GHz",
+            "2_4Ghz": "2.4GHz",
+            "Unknown": "未知频段"
+        },
+        "Placeholder": {
+            "Username": "用户名",
+            "Password": "密码",
+            "Key": "密钥"
+        },
+        "Titles": {
+            "Connected": "已连接的网络",
+            "Saved": "已保存的网络",
+            "Available": "可用网络"
+        }
+    },
+    "VirtualMedia": {
+        "Common": {
+            "cancel": "取消",
+            "back": "返回",
+            "select": "选择"
+        },
+        "UrlView": {
+            "title": "从 URL 挂载",
+            "description": "直接从网络链接挂载镜像，无需下载到本地存储",
+            "imageUrlLabel": "镜像 URL",
+            "recentUrls": "最近挂载",
+            "clearRecentUrls": "清除历史",
+            "mountButton": "挂载 URL",
+            "popularImages": "推荐镜像",
+            "catalogLoading": "正在加载镜像列表…",
+            "catalogUnavailable": "无法加载镜像列表（{{error}}）。仍可在上方输入 URL",
+            "catalogStale": "无法更新镜像列表，正在显示已保存的列表",
+            "officialSource": "官方",
+            "useSource": "使用",
+            "probePing": "延迟 {{ping}} ms",
+            "probeNotChecked": "未进一步测试：不在最快的五个之内",
+            "probeNoAnswer": "无响应",
+            "probeFailed": "无法连接",
+            "probeNoRanges": "不支持分段",
+            "probeUnavailable": "无法测试站点：{{error}}",
+            "downloadToStorage": "下载镜像到存储"
+        },
+        "DeviceFileView": {
+            "title": "从设备内部存储中挂载",
+            "description": "从设备存储中选择要挂载的镜像",
+            "noImagesAvailable": "没有可用的镜像",
+            "uploadPrompt": "请上传镜像以使用虚拟存储设备功能",
+            "uploadNewImage": "上传新镜像",
+            "delete": "删除",
+            "continueUpload": "继续上传",
+            "deleteConfirmation": "确定要删除 {{filename}} 吗？",
+            "uploadInterrupted": "上传中断",
+            "uploadInterruptedTooltip": "点击“继续上传”并选择同一文件即可断点续传",
+            "mountFile": "挂载文件",
+            "createBlankDisk": "创建空白磁盘镜像",
+            "inDrive": "已挂载",
+            "inDriveEjected": "已弹出",
+            "download": "下载",
+            "downloadBlocked": "请先卸载磁盘",
+            "deleteBlocked": "卸载磁盘后可删除",
+            "storageUsage": "可用 {{free}}，共 {{total}}",
+            "dropHint": "将镜像拖到此处即可上传",
+            "dropOrClickPrompt": "将镜像拖到此处，或点击选择文件",
+            "dropToUpload": "松开即可上传到内部存储",
+            "downloadFromUrl": "从 URL 下载镜像",
+            "downloadRunning": "已有下载正在进行",
+            "uploadWaitsForDownload": "下载完成后才能上传",
+            "downloading": "下载中",
+            "downloadInterrupted": "下载中断",
+            "downloadInterruptedTooltip": "点击“继续下载”，从 {{url}} 继续下载",
+            "resumeDownload": "继续下载"
+        },
+        "UploadFileView": {
+            "title": "上传新镜像",
+            "description": "选择要上传到设备内部存储的镜像文件",
+            "continueUploadDescription": "继续上传 \"{{filename}}\"",
+            "selectFile": "点击选择文件，或将文件拖到此处",
+            "selectFileForContinue": "点击选择 \"{{filename}}\"",
+            "wrongResumeFile": "请选择文件 \"{{filename}}\" 以继续上传",
+            "supportedFormats": "支持的格式：ISO、IMG",
+            "uploading": "正在上传 {{filename}}",
+            "calculatingSpeed": "计算中...",
+            "uploadSuccessful": "上传成功",
+            "uploadedSuccessfullyMessage": "已上传",
+            "errorPrefix": "错误：",
+            "cancelUpload": "取消上传",
+            "backToOverview": "返回概览",
+            "notEnoughSpace": "剩余空间不足（需要 {{size}}，剩余 {{free}}）"
+        },
+        "DownloadPanel": {
+            "downloading": "正在下载 {{filename}}",
+            "failed": "下载 {{filename}} 失败",
+            "cancel": "取消下载",
+            "cancelConfirmation": "停止下载 {{filename}}？已下载的部分将被删除。",
+            "dismiss": "关闭；之后可在列表中继续下载",
+            "retry": "重试",
+            "discard": "丢弃"
+        },
+        "DownloadView": {
+            "title": "下载镜像",
+            "description": "由设备将镜像下载到内部存储",
+            "downloadButton": "下载"
+        },
+        "ErrorView": {
+            "title": "挂载错误",
+            "description": "尝试挂载存储设备时发生错误。请重试",
+            "tryAgain": "重试"
+        },
+        "DisabledView": {
+            "title": "虚拟存储设备已禁用",
+            "description": "虚拟存储设备挂载当前已禁用",
+            "enablePrompt": "要启用虚拟存储设备，请点击下面的按钮",
+            "enableButton": "启用虚拟存储设备"
+        },
+        "UsbModeSelector": {
+            "label": "挂载选项",
+            "cdDvd": "光驱",
+            "diskReadOnly": "磁盘（只读）",
+            "diskReadWrite": "磁盘（读写）",
+            "allowWrites": "允许写入"
+        },
+        "MountPopover": {
+            "description": "挂载镜像以启动或安装操作系统",
+            "noMountedMedia": "没有挂载的媒体",
+            "addFileToStart": "添加文件后方可挂载",
+            "deviceStorage": "设备存储",
+            "mountFrom": "挂载来源",
+            "network": "网络",
+            "storage": "存储",
+            "inserted": "已插入",
+            "ejectedByTarget": "已被目标电脑弹出",
+            "inUse": "目标电脑正在使用",
+            "ejectedByTargetHint": "目标电脑弹出了该介质。点击“重新插入”恢复，或点击“移除”清空驱动器",
+            "eject": "弹出",
+            "dismiss": "移除",
+            "insertAgain": "重新插入"
+        },
+        "MediaStats": {
+            "summaryRead": "{{rate}} MB/s 至目标，已读 {{total}} MiB",
+            "summaryWrite": "{{rate}} MB/s 来自目标，已写 {{total}} MiB",
+            "errorCount": "{{count}} 个错误",
+            "toggleDetails": "传输详情",
+            "read": "目标读取",
+            "written": "目标写入",
+            "pendingWrites": "目标写入状态",
+            "notFlushed": "尚未刷新",
+            "flushed": "已刷新",
+            "errors": "目标错误",
+            "errorsValue": "读取 {{reads}}，写入 {{writes}}",
+            "since": "插入时间",
+            "fromServer": "来自服务器",
+            "requests": "HTTP 请求",
+            "requestsValue": "{{count}}，进行中 {{inFlight}}，失败 {{errors}}",
+            "cache": "缓存",
+            "cacheValue": "{{used}} / {{budget}} MiB，{{runs}} 段",
+            "evictions": "缓存替换",
+            "roundTrip": "延迟",
+            "linkRate": "链路速率",
+            "runCap": "单段缓存上限",
+            "lastError": "最近错误（{{time}}）：{{error}}"
+        },
+        "BusyConfirm": {
+            "title": "磁盘正在使用",
+            "description": "目标电脑正在使用此磁盘，尚未写完的数据可能会丢失。请先尝试在目标电脑上安全弹出。",
+            "actionEject": "仍然弹出"
+        },
+        "CreateDiskView": {
+            "title": "创建空白磁盘",
+            "description": "在设备存储中创建一个空白的磁盘镜像",
+            "nameLabel": "文件名",
+            "sizeLabel": "大小",
+            "formatHint": "需在目标电脑上格式化后才能使用",
+            "createButton": "创建",
+            "invalidName": "请输入不含“/”的文件名",
+            "nameExists": "已存在同名文件",
+            "tooSmall": "大小至少为 2 MiB",
+            "tooLarge": "可用空间不足（剩余 {{free}}）"
+        },
+        "Filesystem": {
+            "unformatted": "未格式化",
+            "unknown": "未知文件系统"
+        }
+    },
+    "SettingsVpn": {
+        "Title": "VPN 设置",
+        "Description": "使用 VPN 服务安全地远程连接到设备",
+        "Tailscale": "Tailscale",
+        "AcceptRoutes": {
+            "Title": "接受路由",
+            "Description": "使用 tailnet 中其他设备通告的子网路由（--accept-routes）"
+        },
+        "AcceptDns": {
+            "Title": "接受 DNS",
+            "Description": "使用 tailnet 的 DNS 设置，包括 MagicDNS 名称（--accept-dns）"
+        },
+        "InstallTailscale": "安装 Tailscale",
+        "InstallDescription": "下载并安装 Tailscale VPN",
+        "GoBack": "返回",
+        "InstallOrUpdate": "安装或更新",
+        "Cancel": "取消",
+        "DownloadSource": "下载来源",
+        "DownloadSourceDescription": "下载最新版，或指定安装包链接",
+        "DownloadSourceOfficial": "Tailscale 官方",
+        "DownloadSourceAccelerated": "LeafKVM CDN 加速下载",
+        "CustomUrlPlaceholder": "https://.../tailscale_1.x.y_arm64.tgz",
+        "CustomUrlHint": "也可在上方粘贴自定义安装包链接",
+        "UseCustomUrl": "使用自定义链接",
+        "Status": "状态",
+        "Downloading": "正在下载",
+        "Unknown": "未知",
+        "InstallStarted": "已开始安装 Tailscale",
+        "InstallCancelled": "安装已取消",
+        "Up": "启用",
+        "Down": "停止",
+        "Logout": "登出",
+        "LogoutConfirm": "确定要退出 Tailscale 账户吗？",
+        "ReinstallOrUpdate": "升级或重新安装",
+        "LoadingStatus": "正在加载 Tailscale 状态...",
+        "DaemonNotAnswering": "Tailscale 守护进程正在运行，但没有响应，可能仍在启动中。",
+        "Version": "版本号",
+        "Hostname": "主机名",
+        "User": "用户",
+        "KeyExpiry": "密钥过期时间",
+        "TailscaleIPs": "Tailscale IP 地址",
+        "HealthWarnings": "警告",
+        "ErrorFetchingStatus": "获取状态时出错",
+        "ServiceDisabledTitle": "Tailscale 服务已关闭",
+        "ServiceDisabledDescription": "Tailscale 守护进程未运行，重启后仍保持关闭。安装和登录状态都会保留——重新开启服务即可使用你的 tailnet。执行安装或更新也会重新开启",
+        "DaemonInactiveTitle": "Tailscale 守护进程未运行",
+        "DaemonInactiveDescription": "Tailscale 已安装，但后台服务当前已停止。",
+        "StartService": "启动 Tailscale 服务",
+        "EnableService": "开启服务",
+        "Command": {
+            "Title": "Tailscale 命令",
+            "Running": "正在运行...",
+            "Success": "成功",
+            "ExitCode": "退出代码：{{code}}",
+            "Stop": "停止"
+        }
+    },
+    "InfoBar": {
+        "LatencyStats": "往返延迟。单击查看连接统计。",
+        "Chroma444Lag": {
+            "Admin": "4:4:4 可能导致此浏览器出现延迟。可在编码设置中将其关闭。",
+            "Viewer": "4:4:4 可能导致此浏览器出现延迟。管理员可在编码设置中将其关闭。"
+        },
+        "VideoSize": "视频尺寸",
+        "Pointer": "鼠标指针",
+        "LastMove": "最后移动",
+        "UsbState": "USB 状态",
+        "HdmiState": "HD Video 状态",
+        "CapsLock": "大写锁定",
+        "NumLock": "数字锁定",
+        "ScrollLock": "滚动锁定",
+        "Compose": "组合",
+        "Kana": "假名",
+        "PasteMode": "粘贴模式：",
+        "PasteEnabled": "已启用",
+        "HdmiStates": {
+            "ready": "就绪",
+            "connecting": "正在连接",
+            "no_signal": "无信号",
+            "no_lock": "未锁定",
+            "out_of_range": "超出范围"
+        }
+    },
+    "StreamInfo": {
+        "AutoBitrate": "{{bitrate}}（自动）",
+        "NoCommonCodec": "已停止：没有共同的编码"
+    },
+    "PasteModal": {
+        "Stop": "停止",
+        "Resume": "继续",
+        "Pause": "暂停",
+        "Description": "从网页粘贴文本到远程主机",
+        "PasteFromHost": "要粘贴的内容",
+        "DelayBetweenKeys": "按键之间的延迟",
+        "DelayMustBeBetween": "延迟必须在 50 到 65534 之间",
+        "InvalidCharactersWarning": "以下字符将不会被粘贴：{{chars}}",
+        "SendingTextUsing": "使用键盘布局发送文本：{{layout}}",
+        "ConfirmPaste": "确认粘贴"
+    },
+    "MacroBar": {
+        "Title": "宏",
+        "Pin": "固定宏栏",
+        "Unpin": "取消固定宏栏",
+        "Empty": "还没有宏。",
+        "Manage": "管理宏",
+        "Add": "添加宏"
+    },
+    "StatusPopover": {
+        "Video": "视频",
+        "Hdmi5v": "HD Video +5V",
+        "Resolution": "分辨率",
+        "RefreshRate": "刷新率",
+        "ColorFormat": "色彩格式",
+        "BitDepth": "位深",
+        "ColorSpace": "色彩空间",
+        "Range": "色彩范围",
+        "RangeLimited": "有限",
+        "RangeFull": "完整",
+        "PixelClock": "像素时钟",
+        "Edid": "EDID",
+        "Address": "IP 地址",
+        "Ssid": "SSID",
+        "Rssi": "RSSI",
+        "Gateway": "网关",
+        "Ethernet": "以太网",
+        "OpenSettings": "打开设置",
+        "Connected": "已连接",
+        "NotConnected": "未连接",
+        "Connecting": "连接中",
+        "Configuring": "配置中",
+        "Disabled": "已禁用",
+        "Hotspot": "热点"
+    },
+    "USBStateStatus": {
+        "USB": "USB",
+        "Connected": "已连接",
+        "Connecting": "正在连接",
+        "Disconnected": "已断开连接",
+        "LowPowerMode": "低功耗模式",
+        "NotAttached": "未连接",
+        "Attached": "已连接",
+        "Powered": "已供电",
+        "Reconnecting": "正在重新连接",
+        "Unauthenticated": "未认证",
+        "Default": "默认",
+        "Addressed": "已分配地址",
+        "Configured": "已配置",
+        "Suspended": "已挂起",
+        "Closed": "已关闭"
+    },
+    "ConnectionStats": {
+        "Connection": {
+            "Title": "连接",
+            "Description": "客户端与 LeafKVM 之间的连接"
+        },
+        "RoundTripTime": {
+            "Title": "往返时间",
+            "Description": "对等端之间活动 ICE 候选对的往返时间",
+            "WebSocketDescription": "通过 WebSocket 连接到 LeafKVM 的往返时间"
+        },
+        "Video": {
+            "Title": "视频",
+            "Description": "从 LeafKVM 到客户端的视频流"
+        },
+        "NetworkStability": {
+            "Title": "网络稳定性",
+            "Badge": "抖动",
+            "Description": "网络中入站视频包流的稳定程度",
+            "WebSocketDescription": "WebSocket 视频帧到达时间间隔的变化程度"
+        },
+        "PlaybackDelay": {
+            "Title": "播放延迟",
+            "Badge": "抖动缓冲平均延迟",
+            "DecodeBadge": "解码延迟",
+            "Description": "抖动缓冲器为平滑播放而添加的延迟，用于应对帧到达不均匀的情况",
+            "WebSocketDescription": "视频帧从接收到解码渲染完成的耗时"
+        },
+        "PacketsLost": {
+            "Title": "丢包率",
+            "Description": "丢失的入站视频 RTP 包占比"
+        },
+        "FramesDropped": {
+            "Title": "丢帧率",
+            "Description": "因网络拥塞或解码错误而丢弃的视频帧占比"
+        },
+        "FramesPerSecond": {
+            "Title": "每秒帧数",
+            "Description": "每秒显示的入站视频帧数"
+        },
+        "Unit": {
+            "Milliseconds": " ms",
+            "Percent": "%",
+            "Fps": " fps",
+            "Kbps": " kbps"
+        },
+        "AutoBitrate": {
+            "Title": "自动码率",
+            "Description": "正在估算链路可用带宽，当前编码目标码率 {{target}}",
+            "DescriptionWithEstimate": "估算链路可用带宽 {{estimate}}，当前编码目标码率 {{target}}",
+            "State": {
+                "Probing": "探测中",
+                "AtCeiling": "已达上限",
+                "Adapting": "自适应中",
+                "Congested": "拥塞"
+            }
+        },
+        "GradualRefresh": "逐步刷新"
+    },
+    "ConnectionStatus": {
+        "Connecting": "正在连接",
+        "Disconnected": "已断开连接"
+    },
+    "Rebooted": {
+        "ResetInProgress": "正在恢复出厂设置...",
+        "RebootInProgress": "设备正在重启...",
+        "PageRefreshNotice": "设备重新上线后，页面将自动刷新。",
+        "ManualStatusCheck": "请自行检查设备状态。",
+        "BootMenuInProgress": "正在重启进入 Loader 模式...",
+        "BootMenuNotice": "请在设备屏幕上选择一项。设备重新上线后，页面将自动刷新。"
+    },
+    "TransferProgress": {
+        "progress": "{{received}} / {{total}}",
+        "secondsLeft": "剩余 {{count}} 秒",
+        "minutesLeft": "剩余 {{count}} 分钟",
+        "hoursLeft": "剩余 {{hours}} 小时 {{minutes}} 分钟",
+        "reconnecting": "连接中断，正在重试（{{error}}）"
+    },
+    "Errors": {
+        "OperationFailed": "操作失败"
+    },
+    "VideoDiagnostics": {
+        "FailureRepeated": "{{reason}}（{{count}} 次）",
+        "Stage": {
+            "NoEdid": "未提供 EDID",
+            "NoSource": "无信号源",
+            "Connecting": "正在连接",
+            "WaitClock": "正在等待信号",
+            "LinkSetup": "正在建立链路",
+            "WaitInfoframe": "正在等待格式信息",
+            "WaitSync": "正在等待时序",
+            "Locked": "正在接收视频"
+        },
+        "Failure": {
+            "ClockLost": "时钟丢失",
+            "LinkSetup": "无法建立链路",
+            "Infoframe": "格式信息不断变化",
+            "NoSync": "时序不稳定",
+            "SyncLost": "时序丢失",
+            "BadTiming": "不支持该时序",
+            "Format": "不支持该像素格式"
+        }
+    },
+    "VideoOverlay": {
+        "NoCommonCodec": {
+            "Title": "没有所有观看者共同支持的编码格式。",
+            "Description": "请在编码设置中调整共享编码格式，或断开不兼容的观看者。",
+            "Settings": "编码设置"
+        },
+        "UnsupportedCodec": {
+            "Title": "此浏览器无法显示配置的 {{codec}} 视频流。",
+            "Description": "请将共享编码格式更改为自动或 H.264 以观看视频。此更改会影响所有观看者。"
+        }
+    },
+    "MacroActivity": {
+        "NamedMacro": "宏「{{name}}」",
+        "Macro": "宏",
+        "Running": "运行中",
+        "Paused": "已暂停",
+        "Starting": "正在启动",
+        "Busy": "当前活动：{{activity}}（{{state}}）。请先停止，再启动其他活动",
+        "AnotherUser": "其他用户正在使用键盘",
+        "AnotherUserBusy": "其他用户正在使用键盘，请等待对方完成"
+    },
+    "SettingsLicenses": {
+        "Title": "开源许可",
+        "Description": "LeafKVM 自身协议与第三方开源组件许可。",
+        "ViewButton": "查看",
+        "SourceCodeTitle": "源代码仓库",
+        "Loading": "正在加载…"
+    }
+}

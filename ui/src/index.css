@@ -1,0 +1,826 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@config "../tailwind.config.js";
+
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms" {
+  strategy: "base";
+}
+@plugin "@headlessui/tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+/* Dark mode uses CSS selector instead of prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+  --font-serif: ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --grid-layout: auto 1fr auto;
+  --grid-headerBody: auto 1fr;
+  --grid-bodyFooter: 1fr auto;
+  --grid-sidebar: 1fr minmax(360px, 25%);
+
+  --breakpoint-xs: 480px;
+  --breakpoint-2xl: 1440px;
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2560px;
+
+  /* Migrated animations */
+  --animate-enter: enter 0.2s ease-out;
+  --animate-leave: leave 0.15s ease-in forwards;
+  --animate-fadeInScale: fadeInScale 1s ease-out forwards;
+  --animate-fadeInScaleFloat: fadeInScaleFloat 1s ease-out forwards, float 3s ease-in-out infinite;
+  --animate-fadeIn: fadeIn 1s ease-out forwards;
+  --animate-controlFlash: controlFlash 1s ease-in-out;
+  --animate-slideUpFade: slideUpFade 1s ease-out forwards;
+
+  --container-8xl: 88rem;
+  --container-9xl: 96rem;
+  --container-10xl: 104rem;
+  --container-11xl: 112rem;
+  --container-12xl: 120rem;
+
+  /* Migrated keyframes */
+  @keyframes enter {
+    0% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes leave {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes fadeInScale {
+    0% {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fadeInScaleFloat {
+    0% {
+      opacity: 0;
+      transform: scale(0.98) translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes controlFlash {
+    0%,
+    33%,
+    66%,
+    100% {
+      opacity: 1;
+    }
+    16%,
+    50%,
+    83% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    70% {
+      opacity: 0.8;
+      transform: translateY(1px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideUpFade {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  --animate-collapsible-down: collapsible-down 0.2s ease-out;
+  --animate-collapsible-up: collapsible-up 0.2s ease-out;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes collapsible-up {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+/* If we don't ignore this, Prettier will add a space between the value and the `ms`. Rendering the utility invalid. */
+/* prettier-ignore */
+@utility max-width-* {
+  max-width: --modifier(--container-*, [length], [*]);
+}
+
+/* If we don't ignore this, Prettier will add a space between the value and the `ms`. Rendering the utility invalid. */
+/* prettier-ignore */
+@utility animation-delay-* {
+  animation-delay: --value(integer)ms;
+}
+
+/* If we don't ignore this, Prettier will add a space between the value and the `ms`. Rendering the utility invalid. */
+/* prettier-ignore */
+@utility animation-duration-* {
+  animation-duration: --value(integer)ms;
+}
+
+html {
+  @apply scroll-smooth;
+}
+
+/* UI scale (settings > general). Tailwind sizes in rem, so the root font
+   size grows text, icons and controls together. Kept in CSS so the steps
+   are easy to find; lib/ui-scale.ts sets the attribute. */
+html[data-ui-scale="75"] {
+  font-size: 75%;
+}
+html[data-ui-scale="125"] {
+  font-size: 125%;
+}
+html[data-ui-scale="150"] {
+  font-size: 150%;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+}
+
+@property --grid-color-start {
+  syntax: "<color>";
+  /* Registered defaults must be independent of CSS variables. */
+  initial-value: oklch(97% 0.014 254.604 / 10%);
+  inherits: false;
+}
+
+@property --grid-color-end {
+  syntax: "<color>";
+  initial-value: oklch(97% 0.014 254.604);
+  inherits: false;
+}
+
+.grid-card {
+  background-image: linear-gradient(to top right, var(--grid-color-start), var(--grid-color-end));
+  transition:
+    --grid-color-start 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    --grid-color-end 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group:hover .grid-card {
+  --grid-color-start: color-mix(in oklab, var(--color-blue-100) 50%, transparent);
+  --grid-color-end: color-mix(in oklab, var(--color-blue-50) 50%, transparent);
+}
+
+video::-webkit-media-controls {
+  display: none !important;
+}
+
+.hg-theme-default {
+  @apply font-display! font-normal;
+}
+
+.hg-theme-default .hg-button {
+  @apply border border-b! border-slate-800/25 border-b-slate-800/25! shadow-xs!;
+}
+
+.hg-theme-default .hg-button span {
+  @apply truncate;
+}
+
+/* The library sizes keys in px; follow the UI scale like everything else. */
+.hg-theme-default .hg-button {
+  @apply h-10!;
+}
+.hg-theme-default .hg-button.hg-standardBtn {
+  @apply w-5!;
+}
+
+.keyboardContainer {
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.1);
+  justify-content: center;
+  width: 1024px;
+  margin: 0 auto;
+  border-radius: 5px;
+}
+
+.simple-keyboard.hg-theme-default {
+  display: inline-block;
+}
+
+.simple-keyboard-main.simple-keyboard {
+  @apply w-full md:w-[80%];
+  background: none;
+}
+
+.simple-keyboard-main.simple-keyboard .hg-row:first-child {
+  @apply mb-[10px];
+}
+
+.simple-keyboard-arrows.simple-keyboard {
+  @apply self-end;
+  background: none;
+}
+
+.simple-keyboard .hg-button.selectedButton {
+  background: rgba(5, 25, 70, 0.53);
+  @apply text-white;
+}
+
+.simple-keyboard .hg-button.emptySpace {
+  @apply pointer-events-none;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.simple-keyboard-arrows .hg-row {
+  justify-content: center;
+}
+
+.simple-keyboard-arrows .hg-button {
+  @apply flex w-[50px] items-center justify-center;
+}
+
+.simple-keyboard-arrows-mobile.simple-keyboard-arrows .hg-row {
+  @apply gap-1;
+}
+
+.controlArrows {
+  @apply flex w-full items-center justify-between md:w-1/5;
+  flex-flow: column;
+}
+
+.simple-keyboard-control.simple-keyboard {
+  background: none;
+}
+
+.simple-keyboard-control.simple-keyboard .hg-row:first-child {
+  margin-bottom: 10px;
+}
+
+.controlArrows .simple-keyboard-control.simple-keyboard .hg-row:first-child {
+  @apply mb-[4px] md:mb-[10px];
+}
+
+.hg-button {
+  @apply dark:bg-slate-800! dark:text-white;
+}
+
+.simple-keyboard-control .hg-button {
+  @apply flex w-[50px] items-center justify-center;
+}
+
+.numPad {
+  @apply flex items-end;
+}
+
+.simple-keyboard-numpad.simple-keyboard {
+  background: none;
+}
+
+.simple-keyboard-numpad.simple-keyboard {
+  @apply w-[160px];
+}
+
+.simple-keyboard-numpad.simple-keyboard .hg-button {
+  @apply flex w-[50px] items-center justify-center;
+}
+
+.simple-keyboard-numpadEnd.simple-keyboard {
+  @apply w-[50px];
+  background: none;
+  margin: 0;
+  padding: 5px 5px 5px 0;
+}
+
+.simple-keyboard-numpadEnd.simple-keyboard .hg-button {
+  @apply flex items-center justify-center;
+}
+
+.simple-keyboard-numpadEnd .hg-button.hg-standardBtn.hg-button-plus {
+  @apply h-[85px];
+}
+
+.simple-keyboard-numpadEnd.simple-keyboard .hg-button.hg-button-enter {
+  @apply h-[85px];
+}
+
+.simple-keyboard.hg-theme-default .hg-button.hg-selectedButton {
+  background: rgba(5, 25, 70, 0.53);
+  @apply text-white;
+}
+
+.hg-button.hg-standardBtn[data-skbtn="Space"] {
+  @apply md:w-[350px]!;
+}
+
+.hg-theme-default .hg-row .combination-key {
+  @apply inline-flex h-auto! w-auto! grow-0 py-1 text-xs;
+}
+
+.hg-theme-default .hg-row .down-key {
+  background: rgb(28, 28, 28);
+  @apply text-white! font-bold!;
+}
+
+.hg-theme-default .hg-row .hg-button-container,
+.hg-theme-default .hg-row .hg-button:not(:last-child) {
+  @apply mr-[2px]! md:mr-[5px]!;
+}
+
+@media (max-width: 767px) {
+  /* ---- Container ---- */
+  .mobile-virtual-keyboard .simple-keyboard.hg-theme-default {
+    @apply p-0;
+  }
+
+  .mobile-virtual-keyboard .simple-keyboard .hg-row {
+    @apply mb-1;
+  }
+
+  .mobile-virtual-keyboard .simple-keyboard-main.simple-keyboard .hg-row:first-child {
+    @apply mb-1;
+  }
+
+  .mobile-virtual-keyboard .simple-keyboard.hg-theme-default .hg-row .hg-button-container,
+  .mobile-virtual-keyboard .simple-keyboard.hg-theme-default .hg-row .hg-button:not(:last-child) {
+    @apply mr-[2px]!;
+  }
+
+  /* ---- Default key sizing ---- */
+  .mobile-virtual-keyboard .simple-keyboard .hg-button {
+    @apply h-[48px] min-w-[32px] px-1 text-[13.5px];
+  }
+
+  .mobile-virtual-keyboard .hg-button.emptySpace {
+    @apply bg-transparent!;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="MobileEmptyWide"] {
+    @apply w-[48px];
+  }
+
+  /* ---- Special keys (main keyboard) ---- */
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Backspace"],
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Tab"],
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="ShiftLeft"] {
+    @apply w-[48px] px-1 text-[18px] font-semibold;
+  }
+
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Enter"] {
+    @apply w-[62px] px-1.5 text-[18px] font-semibold;
+  }
+
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Backspace"] span,
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Tab"] span,
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Enter"] span,
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="ShiftLeft"] span {
+    @apply inline-flex h-full w-full items-center justify-center;
+  }
+
+  .mobile-virtual-keyboard .hg-button.hg-standardBtn[data-skbtn="Space"] {
+    @apply w-[92px]!;
+  }
+
+  /* ---- Page-switch keys (main keyboard bottom row) ---- */
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-input.simple-keyboard
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToControls"],
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-input.simple-keyboard
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToSymbols"],
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-symbols.simple-keyboard
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToControls"],
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-symbols.simple-keyboard
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToInput"] {
+    @apply w-[46px] px-1 text-[15px] font-semibold;
+  }
+
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-symbols.simple-keyboard
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToInput"]
+    > span,
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-controls.simple-keyboard
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToInput"]
+    > span {
+    @apply inline-flex h-full w-full items-center justify-center gap-1;
+  }
+
+  .mobile-virtual-keyboard .mobile-keycap-label-back {
+    @apply inline-flex items-center gap-1 whitespace-nowrap;
+  }
+
+  /* ---- Keycap icons ---- */
+  .mobile-virtual-keyboard .mobile-keycap-icon {
+    @apply h-[1.15em] w-[0.92em] shrink-0;
+  }
+
+  .mobile-virtual-keyboard .mobile-keycap-icon-backspace,
+  .mobile-virtual-keyboard .mobile-keycap-icon-enter {
+    @apply h-[1.2em] w-[0.96em];
+  }
+
+  .mobile-virtual-keyboard .mobile-keycap-icon-tab,
+  .mobile-virtual-keyboard .mobile-keycap-icon-hide {
+    @apply h-[1.1em] w-[0.88em];
+  }
+
+  .mobile-virtual-keyboard .mobile-keycap-icon-back {
+    @apply h-[1.05em] w-[0.84em];
+  }
+
+  /* ---- Page header (shared by input / symbols / controls pages) ---- */
+  .mobile-virtual-keyboard .mobile-keyboard-page-header {
+    @apply mb-1 flex h-[32px] items-stretch gap-2;
+  }
+
+  .mobile-virtual-keyboard .mobile-keyboard-page-header > .simple-keyboard {
+    @apply min-w-0 flex-1;
+    background: none;
+  }
+
+  .mobile-virtual-keyboard .mobile-keyboard-page-header .hg-row {
+    @apply mb-0! flex h-[32px] gap-0.5;
+  }
+
+  .mobile-virtual-keyboard .mobile-keyboard-page-header .hg-row .hg-button-container,
+  .mobile-virtual-keyboard .mobile-keyboard-page-header .hg-row .hg-button:not(:last-child) {
+    @apply mr-0!;
+  }
+
+  .mobile-virtual-keyboard .mobile-keyboard-page-header .hg-button-container {
+    @apply h-full flex-1;
+  }
+
+  .mobile-virtual-keyboard .mobile-keyboard-page-header .hg-button {
+    @apply h-full! w-full! min-w-0 px-0.5 text-[13px] font-medium;
+  }
+
+  .mobile-virtual-keyboard .mobile-keyboard-page-header .mobile-keyboard-hide-button {
+    @apply ml-auto h-full! self-stretch;
+  }
+
+  /* ---- Controls page grid (functional keys) ---- */
+  .mobile-virtual-keyboard .simple-keyboard-mobile-controls.simple-keyboard .hg-row {
+    @apply grid gap-0.5;
+  }
+
+  .mobile-virtual-keyboard .simple-keyboard-mobile-controls.simple-keyboard .hg-row:nth-child(1),
+  .mobile-virtual-keyboard .simple-keyboard-mobile-controls.simple-keyboard .hg-row:nth-child(2) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .mobile-virtual-keyboard .simple-keyboard-mobile-controls.simple-keyboard .hg-row:nth-child(3),
+  .mobile-virtual-keyboard .simple-keyboard-mobile-controls.simple-keyboard .hg-row:nth-child(4) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-controls.simple-keyboard
+    .hg-row
+    .hg-button-container,
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-controls.simple-keyboard
+    .hg-row
+    .hg-button:not(:last-child) {
+    @apply mr-0!;
+  }
+
+  .mobile-virtual-keyboard .simple-keyboard-mobile-controls.simple-keyboard .hg-button {
+    @apply w-full min-w-0 px-0.5;
+  }
+
+  .mobile-virtual-keyboard
+    .simple-keyboard-mobile-controls.simple-keyboard
+    .hg-row:nth-child(4)
+    .hg-button.hg-standardBtn[data-skbtn="MobileSwitchToInput"] {
+    width: 100% !important;
+    @apply px-1 text-[13px];
+  }
+
+  /* ---- Main / symbols inner padding ---- */
+  .mobile-virtual-keyboard .simple-keyboard-mobile-input.simple-keyboard .hg-row:nth-child(2),
+  .mobile-virtual-keyboard .simple-keyboard-mobile-symbols.simple-keyboard .hg-row:nth-child(2) {
+    padding-inline: 17px;
+  }
+
+  /* ---- Hide button ---- */
+  .mobile-keyboard-hide-button {
+    @apply flex w-[32px] shrink-0 items-center justify-center rounded-sm border border-slate-800/20 bg-white px-0 text-slate-700 shadow-xs transition-colors hover:bg-blue-50/80 active:bg-blue-100/60 dark:border-slate-300/20 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 dark:active:bg-slate-600;
+  }
+
+  .mobile-keyboard-hide-button-icon {
+    @apply mx-auto h-4 w-4 shrink-0;
+  }
+}
+
+/* Reduce font size for selected keys when keyboard is detached */
+.keyboard-detached .simple-keyboard-main.simple-keyboard {
+  min-width: calc(14 * 7ch);
+}
+
+.keyboard-detached .simple-keyboard.hg-theme-default div.hg-button {
+  text-wrap: auto;
+  text-align: center;
+  min-width: 6ch;
+}
+.keyboard-detached .simple-keyboard.hg-theme-default .hg-button span {
+  font-size: 50%;
+}
+
+/* Hide the scrollbar by setting the scrollbar color to the background color */
+.xterm .xterm-viewport {
+  scrollbar-color: var(--color-slate-300) var(--color-slate-50);
+  scrollbar-width: thin;
+}
+
+.dark .xterm .xterm-viewport {
+  scrollbar-color: var(--color-gray-900) #0f172a;
+}
+
+.hide-scrollbar {
+  overflow-y: scroll;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A scrollbar that stays visible while the content overflows, instead of
+   an overlay one that only shows while scrolling (macOS, some Chromium
+   setups): styling ::-webkit-scrollbar opts Chromium and Safari out of
+   overlay scrollbars. Leave scrollbar-width / scrollbar-color unset here:
+   Chromium ignores these pseudo-elements once either is set. */
+.visible-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.visible-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.visible-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background-color: var(--color-slate-300);
+}
+
+.dark .visible-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-slate-600);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Hide the native number-input spinners; they clash with the card-style fields. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* The forms plugin owns control geometry and selected-state markers. Theme
+   colors live here so components only need to specify size and layout. */
+@layer base {
+  :root {
+    --selection-surface: var(--color-slate-50);
+    --selection-border: var(--color-slate-500);
+    --selection-accent: var(--color-blue-700);
+    --selection-ring-offset: var(--color-white);
+  }
+
+  .dark {
+    --selection-surface: var(--color-slate-800);
+    --selection-border: var(--color-slate-500);
+    --selection-accent: var(--color-blue-500);
+    --selection-ring-offset: var(--color-slate-900);
+  }
+}
+
+@layer components {
+  input:where([type="checkbox"], [type="radio"]) {
+    color: var(--selection-accent);
+  }
+
+  input:where([type="checkbox"], [type="radio"]):not(:checked):not(:indeterminate) {
+    border-color: var(--selection-border);
+    background-color: var(--selection-surface);
+  }
+
+  input:where([type="checkbox"], [type="radio"]):focus {
+    --tw-ring-color: var(--selection-accent);
+    --tw-ring-offset-color: var(--selection-ring-offset);
+  }
+}

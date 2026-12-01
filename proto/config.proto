@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "system.proto";
+import "network.proto";
+import "wlan.proto";
+import "video.proto";
+import "input.proto";
+import "usb.proto";
+import "storage.proto";
+
+// On-disk persisted state (not part of the wire protocol). Layout of the
+// config directory:
+//   config.json               DeviceConfig, canonical ProtoJSON
+//   tokens.jsonl              issued API access tokens, one AccessToken per line
+//   tls_cert.pem              custom TLS certificate (set_tls_certificate)
+//   tls_key.pem               custom TLS private key (set_tls_certificate)
+//   tls_self_signed_cert.pem  generated once on first TLS_MODE_SELF_SIGNED use
+//   tls_self_signed_key.pem
+//   wlan-networks/            one WlanNetwork ProtoJSON file per saved profile
+//
+// Property-typed fields reuse the wire messages verbatim. Absent fields
+// take computed defaults at load.
+
+message EapCredentials {
+    string username = 1;
+    string password = 2;
+}
+
+// One saved station profile under wlan-networks/. The credential-free wire
+// view is the SavedWlanNetworks property.
+message WlanNetwork {
+    string ssid = 1;
+    oneof auth { // absent = open network
+        string psk = 2;
+        EapCredentials eap = 3;
+    }
+}
+
+// Login passwords keyed by privilege tier name -> bcrypt hash. A tier with
+// no entry cannot be logged into with a password; when empty, initial access
+// comes from the on-device GUI grant flow.
+message AuthPasswords {
+    map<string, string> bcrypt_hashes = 1;
+}
+
+// One line in tokens.jsonl. Only the SHA-256 of the token is stored; the
+// plaintext exists only in the login response.
+message AccessToken {
+    string token_sha256 = 1; // lowercase hex
+    string tier = 2;         // unrecognized tier = token refused
+    string name = 3;         // client-chosen label
+    int64 created_unix_ms = 4;
+}
+
+message SystemConfig {
+    Language language = 1;
+    TimezoneConfig timezone = 2;
+    AuthPasswords passwords = 3;
+    string prod_server_url = 4;
+}
+
+message DeviceConfig {
+    SystemConfig system = 1;
+    NetworkConfig network = 2;
+    WakeOnLanDevices wake_on_lan_devices = 3;
+    WlanConfig wlan = 4;
+    DisplaySettings display_settings = 5;
+    TlsConfig tls = 6;
+    AdditionalWebrtcEndpoint additional_webrtc_endpoint = 7;
+    EncoderConfig encoder = 8;
+    EdidConfig edid = 9;
+    Jiggler jiggler = 10;
+    KeyboardLayout keyboard_layout = 11;
+    UsbConfig usb = 12;
+    // File-store path (files.proto) re-attached as mass storage at boot.
+    optional string usb_storage_local_file = 13;
+    VirtualMediaMode usb_storage_mode = 14;
+    // Read cache of HTTP virtual media in MiB (absent or 0: 24; clamped to 8..=64).
+    optional uint32 http_media_cache_mib = 15;
+}

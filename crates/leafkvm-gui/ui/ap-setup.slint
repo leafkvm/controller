@@ -1,0 +1,139 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { TextEdit, Button, VerticalBox, LineEdit, ComboBox, ScrollView, SpinBox } from "std-widgets.slint";
+import { IPSelector } from "ip-selector.slint";
+import { CornerButton } from "corner-button.slint";
+import { VirtualKeyboard } from "virtual-keyboard.slint";
+
+export component APSetup inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  default-key-handler := FocusScope {
+    key-pressed(event) => {
+      debug("recv out of context input", event.text);
+      accept
+    }
+  }
+
+  VerticalLayout {
+    alignment: start;
+    padding-top: 15px;
+    padding-left: 20px;
+    padding-right: 20px;
+    spacing: 8px;
+    HorizontalLayout {
+      alignment: stretch;
+      CornerButton {
+        width: 50px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+        }
+      }
+      Text {
+        font-size: 22px;
+        font-weight: 500;
+        text: @tr("Access Point");
+        horizontal-alignment: center;
+        overflow: elide;
+        color: white;
+      }
+      CornerButton {
+        width: 50px;
+        icon: @image-url("resources/icons/IoMdCheckmark24.png");
+        clicked => {
+        }
+      }
+    }
+    Rectangle {
+      height: 5px;
+    }
+    ap-scroller := Flickable {
+      height: 200px;
+      viewport-height: TextInputInterface.text-input-focused ? 300px : 200px;
+      flicked() => {
+        TextInputInterface.text-input-focused = false;
+        default-key-handler.focus();
+      }
+      
+      VerticalLayout {
+        spacing: 10px;
+        // SSID
+        HorizontalLayout {
+          height: 30px;
+          spacing: 5px;
+          Text {
+            text: @tr("SSID: ");
+            font-size: 18px;
+            vertical-alignment: center;
+            width: 60px;
+            color: white;
+          }
+          ssidinput := LineEdit {
+            text: "LeafKVM_48d2";
+            font-size: 17px;
+            changed has-focus => {
+              if self.has-focus {
+                ap-scroller.viewport-y = -parent.y;
+              } else {
+                ap-scroller.viewport-y = 0px;
+              }
+            }
+          }
+        }
+
+        // Band Selection
+        HorizontalLayout {
+          height: 30px;
+          spacing: 5px;
+          Text {
+            text: @tr("Band: ");
+            font-size: 18px;
+            vertical-alignment: center;
+            width: 60px;
+            color: white;
+          }
+          ComboBox {
+            model: [@tr("2.4GHz"), @tr("5GHz")];
+            current-value: @tr("2.4GHz");
+          }
+        }
+
+        // PSK
+        HorizontalLayout {
+          height: 30px;
+          spacing: 5px;
+          Text {
+            text: @tr("PSK: ");
+            font-size: 18px;
+            vertical-alignment: center;
+            width: 60px;
+            color: white;
+          }
+          pskinput := LineEdit {
+            font-size: 17px;
+            placeholder-text: @tr("Password");
+            input-type: password;
+            changed has-focus => {
+              if self.has-focus {
+                ap-scroller.viewport-y = -parent.y;
+              } else {
+                ap-scroller.viewport-y = 0px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  keyboard := VirtualKeyboard {
+    y: TextInputInterface.text-input-focused ? parent.height - self.height : parent.height;
+    close => {
+      TextInputInterface.text-input-focused = !TextInputInterface.text-input-focused;
+      default-key-handler.focus();
+    }
+  }
+}

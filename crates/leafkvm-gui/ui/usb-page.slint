@@ -1,0 +1,546 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { CornerButton, CornerButtonText } from "corner-button.slint";
+import { GlobalState, ActivePage, UsbMediaFile, UsbPage, UsbStatus, UsbMediaForm, UsbModeStatus } from "global-state.slint";
+import { Separator, StateItem } from "state-item.slint";
+import { TextEditPopup, ChoicePopup } from "editor-popup.slint";
+import { LoadingSpinner } from "loading-spinner.slint";
+import { ToggleSwitch } from "toggle-switch.slint";
+
+// A row in the main page's layout (StateItem: icon, name) with a switch
+// in place of the value; the whole row toggles. `checked` follows the
+// property the switch shows, so a refused change springs back when the
+// server re-pushes it.
+component ToggleRow {
+  in property <image> icon;
+  in property <string> name;
+  in property <bool> checked;
+  callback toggled(bool);
+
+  height: 40px;
+  ta := TouchArea {
+    clicked => { root.toggled(!root.checked); }
+  }
+  Rectangle {
+    border-radius: 5px;
+    background: ta.pressed ? #555555 : transparent;
+  }
+  HorizontalLayout {
+    padding-left: 9px;
+    padding-right: 9px;
+    spacing: 10px;
+    VerticalLayout {
+      alignment: center;
+      Image {
+        width: 24px;
+        height: 24px;
+        source: root.icon;
+        image-fit: preserve;
+      }
+    }
+    Text {
+      horizontal-stretch: 1;
+      text: root.name;
+      font-size: 20px;
+      vertical-alignment: center;
+      overflow: elide;
+      color: white;
+    }
+    VerticalLayout {
+      alignment: center;
+      ToggleSwitch { checked: root.checked; }
+    }
+  }
+}
+
+// Grey explanatory text under the rows.
+component Note inherits Text {
+  font-size: 13px;
+  color: #aaaaaa;
+  wrap: word-wrap;
+}
+
+export component MediaItem {
+  in property <UsbMediaFile> file;
+  // The mounted image: an eject button instead of the ">".
+  in property <bool> can-remove;
+  // Being ejected: grey, a spinner in place of the eject button.
+  in property <bool> busy;
+  callback clicked();
+  callback remove();
+
+  height: 30px;
+  TouchArea {
+    clicked => {
+      clicked();
+    }
+    Rectangle {
+      border-radius: 5px;
+      background: parent.pressed ? #555555 : transparent;
+      HorizontalLayout {
+        spacing: 10px;
+        Text {
+          horizontal-stretch: 1;
+          font-size: 17px;
+          overflow: TextOverflow.elide;
+          text: file.name;
+          color: root.busy ? grey : white;
+          vertical-alignment: TextVerticalAlignment.center;
+        }
+        // The size, right-aligned before the eject button or chevron.
+        VerticalLayout {
+          alignment: center;
+          Rectangle {
+            border-radius: 5px;
+            background: white;
+            height: 20px;
+            width: size-text.preferred-width + 8px;
+            size-text := Text {
+              text: file.size;
+              font-size: 13px;
+              font-weight: 500;
+              color: black;
+            }
+          }
+        }
+        // The eject button or the chevron, in one 24px slot so the badges
+        // line up; each glyph ends on the row's right edge.
+        if root.busy : Rectangle {
+          width: 24px;
+          LoadingSpinner {
+            x: parent.width - 18px;
+            width: 18px;
+            height: 18px;
+          }
+        }
+        if can-remove && !root.busy : TouchArea {
+          width: 24px;
+          clicked => { remove() ; }
+          Rectangle {
+            border-radius: 5px;
+            background: parent.pressed ? #555555 : transparent;
+          }
+          // Drawn at 18px (a scaled 24px one has rough edges); the
+          // glyph spans x 4-14.
+          Image {
+            x: parent.width - 14px;
+            source: @image-url("resources/icons/MdEject18.png");
+            width: 18px;
+            height: 18px;
+          }
+        }
+        // As StateItem's: grey, the glyph (columns 6-11) on the right edge.
+        if !can-remove : Rectangle {
+          width: 24px;
+          Image {
+            x: parent.width - 12px;
+            width: 17px;
+            height: 17px;
+            source: @image-url("resources/icons/MdKeyboardArrowRight17.png");
+            colorize: grey;
+          }
+        }
+      }
+    }
+  }
+}
+
+export component ButtonText {
+    in property<string> desc;
+    in property<brush> font_color;
+    in property<brush> bg_color;
+    callback clicked;
+
+    TouchArea {
+      clicked => { clicked() ; }
+
+      Rectangle {
+        border-radius: 5px;
+        background: parent.pressed ? #555555 : bg_color;
+
+        VerticalLayout {
+          alignment: center;
+
+          Text {
+            horizontal-alignment: center;
+            text: desc;
+            color: font_color;
+            font-size: 13px;
+          }
+        }
+      }
+    }
+}
+
+// Back button and title; children go to the right of the title.
+component UsbHeader {
+  in property <string> title;
+  callback back();
+
+  HorizontalLayout {
+    height: 40px;
+    alignment: LayoutAlignment.stretch;
+    CornerButton {
+      width: 50px;
+      height: 40px;
+      icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+      clicked => {
+        TextInputInterface.text-input-focused = false;
+        root.back();
+      }
+    }
+    Text {
+      horizontal-stretch: 1;
+      font-size: 22px;
+      font-weight: 500;
+      text: root.title;
+      vertical-alignment: center;
+      horizontal-alignment: left;
+      overflow: elide;
+      color: white;
+    }
+    @children
+  }
+}
+
+export component UsbPage inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  property <UsbModeStatus> mode: UsbStatus.usb.mode-status;
+  property <bool> mounted: UsbStatus.usb.mount-file.name != "";
+
+  // The USB functions, as rows in the main page's layout. Mouse and
+  // Virtual Media open their own pages.
+  if GlobalState.usbpage == UsbPage.Functions : VerticalLayout {
+    UsbHeader {
+      title: @tr("USB");
+      back => { GlobalState.page = ActivePage.MainPage; }
+    }
+
+    // Centred in the space under the header.
+    VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 20px;
+      padding-right: 20px;
+      alignment: center;
+      spacing: 2px;
+
+      ToggleRow {
+        icon: @image-url("resources/icons/RiKeyboardBoxLine24.png");
+        name: @tr("Keyboard");
+        checked: root.mode.keyboard;
+        toggled(on) => { UsbStatus.set-function("keyboard", on); }
+      }
+      Separator { }
+      StateItem {
+        has-page: true;
+        icon: @image-url("resources/icons/RiMouseLine24.png");
+        name: @tr("Mouse");
+        is_ok: root.mode.absolute-mouse || root.mode.relative-mouse;
+        value: root.mode.absolute-mouse && root.mode.relative-mouse ? @tr("Absolute + Relative") :
+          root.mode.absolute-mouse ? @tr("Absolute") :
+          root.mode.relative-mouse ? @tr("Relative") : @tr("Off");
+        clicked => { GlobalState.usbpage = UsbPage.Mouse; }
+      }
+      Separator { }
+      StateItem {
+        has-page: true;
+        icon: @image-url("resources/icons/RiUDiskLine24.png");
+        name: @tr("Virtual Media");
+        is_ok: root.mode.mass-storage && root.mounted;
+        value: !root.mode.mass-storage ? @tr("Off") :
+          UsbStatus.usb.ejecting ? @tr("Ejecting…") :
+          root.mounted ? @tr("Mounted") : @tr("No image");
+        clicked => { GlobalState.usbpage = UsbPage.SelectMedia; }
+      }
+
+    }
+
+    // Pinned to the bottom, outside the centred rows; the space is kept
+    // when hidden so the rows don't move with the mount state.
+    HorizontalLayout {
+      // Two full lines of the 13px note: the English one wraps once.
+      height: 44px;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 6px;
+      Note {
+        visible: root.mounted;
+        color: #C9A000;
+        vertical-alignment: bottom;
+        text: @tr("Changing a USB function briefly disconnects the virtual media.");
+      }
+    }
+  }
+
+  if GlobalState.usbpage == UsbPage.Mouse : VerticalLayout {
+    UsbHeader {
+      title: @tr("Mouse");
+      back => { GlobalState.usbpage = UsbPage.Functions; }
+    }
+
+    // Centred in the space under the header.
+    VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 20px;
+      padding-right: 20px;
+      alignment: center;
+      spacing: 2px;
+
+      ToggleRow {
+        icon: @image-url("resources/icons/RiMouseLine24.png");
+        name: @tr("Absolute Mouse");
+        checked: root.mode.absolute-mouse;
+        toggled(on) => { UsbStatus.set-function("absolute-mouse", on); }
+      }
+      Separator { }
+      ToggleRow {
+        icon: @image-url("resources/icons/RiMouseLine24.png");
+        name: @tr("Relative Mouse");
+        checked: root.mode.relative-mouse;
+        toggled(on) => { UsbStatus.set-function("relative-mouse", on); }
+      }
+      if root.mode.relative-mouse : Separator { }
+      if root.mode.relative-mouse : ToggleRow {
+        icon: @image-url("resources/icons/MdOscillator24.png");
+        name: @tr("Mouse Jiggler");
+        checked: UsbStatus.usb.jiggler-enabled;
+        toggled(on) => { UsbStatus.set-jiggler(on); }
+      }
+
+    }
+
+    // Pinned to the bottom, outside the centred rows; the space is kept
+    // when hidden so the rows don't move with the mount state.
+    HorizontalLayout {
+      // Two full lines of the 13px note: the English one wraps once.
+      height: 44px;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 6px;
+      Note {
+        visible: root.mounted;
+        color: #C9A000;
+        vertical-alignment: bottom;
+        text: @tr("Changing a USB function briefly disconnects the virtual media.");
+      }
+    }
+  }
+
+  // The drive and the images to put in it.
+  if GlobalState.usbpage == UsbPage.SelectMedia : VerticalLayout {
+    media-scan-timer := Timer {
+      interval: 100ms;
+      running: true;
+      triggered() => {
+        media-scan-timer.interval = 5s;
+        UsbStatus.refresh-media();
+      }
+    }
+
+    UsbHeader {
+      title: @tr("Virtual Media");
+      back => { GlobalState.usbpage = UsbPage.Functions; }
+
+      if UsbStatus.usb.storage-emulation-enabled : VerticalLayout {
+        padding-top: 10px;
+        padding-right: 10px;
+        width: 90px;
+        spacing: 4px;
+
+        Rectangle {
+          height: 8px;
+          background: #222222;
+          border-width: 1px;
+          border-color: #555555;
+          clip: true;
+
+          Rectangle {
+            x: 0;
+            width: parent.width * UsbStatus.usb.media-status.disk-usage;
+            height: parent.height;
+            background: #ff7b00;
+          }
+        }
+
+        Text {
+          text: UsbStatus.usb.media-status.disk-used
+                + " / "
+                + UsbStatus.usb.media-status.disk-total;
+          font-size: 11px;
+          color: white;
+          horizontal-alignment: left;
+        }
+      }
+    }
+
+    Flickable {
+      height: 200px;
+      flicked() => {
+        TextInputInterface.text-input-focused = false;
+      }
+      VerticalLayout {
+        width: root.width;
+        padding-left: 20px;
+        padding-right: 20px;
+        alignment: start;
+        spacing: 5px;
+
+        ToggleRow {
+          icon: @image-url("resources/icons/RiUDiskLine24.png");
+          name: @tr("Mass Storage");
+          checked: root.mode.mass-storage;
+          // Turning it off ejects a mounted image first (main_ui.rs).
+          toggled(on) => { UsbStatus.set-function("mass-storage", on); }
+        }
+
+        if !UsbStatus.usb.storage-emulation-enabled : Note {
+          text: @tr("Mounting images from this screen is not supported on this device.");
+        }
+
+        if UsbStatus.usb.storage-emulation-enabled && !root.mode.mass-storage : Note {
+          text: @tr("Turn on Mass Storage to mount an image.");
+        }
+
+        if root.mode.mass-storage : VerticalLayout {
+          spacing: 5px;
+
+          if root.mounted : Text {
+            text: UsbStatus.usb.ejecting ? @tr("Ejecting…") : @tr("Current Mounted");
+            color: darkgray;
+            font-size: 17px;
+          }
+
+          if root.mounted : MediaItem {
+            file: UsbStatus.usb.mount-file;
+            can-remove: true;
+            busy: UsbStatus.usb.ejecting;
+            remove => {
+              UsbMediaForm.unmount-media();
+              UsbStatus.refresh-media();
+            }
+          }
+
+          if UsbStatus.usb.storage-emulation-enabled : Text {
+            text: @tr("Available Medias");
+            color: darkgray;
+            font-size: 17px;
+          }
+
+          for file in UsbStatus.usb.media-files : MediaItem {
+            file: file;
+            can-remove: false;
+            clicked => {
+              // Confirmed on the next page; a mounted image is ejected
+              // and replaced by this one.
+              UsbMediaForm.draft.selected-file = file;
+              GlobalState.usbpage = UsbPage.ConfirmMedia;
+            }
+          }
+        }
+
+        Rectangle {
+          // reserve some space
+          height: 20px;
+        }
+      }
+    }
+  }
+
+  if GlobalState.usbpage == UsbPage.ConfirmMedia : VerticalLayout {
+    HorizontalLayout {
+      alignment: stretch;
+      CornerButton {
+        width: 50px;
+        height: 50px;
+        icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+        clicked => {
+          TextInputInterface.text-input-focused = false;
+          GlobalState.usbpage = UsbPage.SelectMedia;
+        }
+      }
+      Text {
+        font-size: 22px;
+        font-weight: 500;
+        text: root.mounted ? @tr("Replace Image?") : @tr("Mount Image?");
+        horizontal-alignment: left;
+        vertical-alignment: center;
+        overflow: elide;
+        color: white;
+      }
+      CornerButton {
+        width: 50px;
+        icon: @image-url("resources/icons/IoMdCheckmark24.png");
+        clicked => {
+          GlobalState.usbpage = UsbPage.SelectMedia;
+          UsbMediaForm.mount-media(UsbMediaForm.draft.selected-file.name)
+        }
+      }
+    }
+
+    VerticalLayout {
+      vertical-stretch: 1;
+      padding-left: 20px;
+      padding-right: 20px;
+      spacing: 10px;
+      alignment: center;
+
+      if root.mounted : Text {
+        text: @tr("Ejects {}", UsbStatus.usb.mount-file.name);
+        wrap: word-wrap;
+        font-size: 15px;
+        color: #CCCCCC;
+        horizontal-alignment: center;
+      }
+
+      Text {
+        text: UsbMediaForm.draft.selected-file.name;
+        wrap: word-wrap;
+        font-size: 20px;
+        color: white;
+        horizontal-alignment: center;
+      }
+
+      HorizontalLayout {
+        spacing: 16px;
+        alignment: center;
+
+        Text {
+            text: UsbMediaForm.draft.selected-file.create-time;
+            font-size: 16px;
+            color: #CCCCCC;
+        }
+
+        Rectangle {
+            width: 1px;
+            height: 18px;
+            background: #888888;
+        }
+
+        Text {
+            text: UsbMediaForm.draft.selected-file.size;
+            font-size: 16px;
+            color: #CCCCCC;
+        }
+      }
+
+      // HorizontalLayout {
+      //   alignment: center;
+
+      //   ButtonText {
+      //     width: 50px;
+      //     height: 40px;
+      //     font_color: white;
+      //     bg_color: #bb0505;
+      //     desc: "Delete";
+      //     clicked => {
+      //       media-delete-confirm.show();
+      //     }
+      //   }
+      // }
+    }
+  }
+}

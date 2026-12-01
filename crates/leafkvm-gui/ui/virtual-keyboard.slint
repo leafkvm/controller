@@ -1,0 +1,450 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: MIT
+
+import { Button, Palette } from "std-widgets.slint";
+
+export global KBDIcons {
+  out property <image> arrow-up: @image-url("resources/keyboard_assets/arrow-up.svg");
+  out property <image> arrow-left: @image-url("resources/keyboard_assets/arrow-left.svg");
+  out property <image> arrow-right: @image-url("resources/keyboard_assets/arrow-right.svg");
+  out property <image> chevron-left: @image-url("resources/keyboard_assets/chevron-left.svg");
+  out property <image> arrow-circle-o-left: @image-url("resources/keyboard_assets/arrow-circle-o-left.svg");
+  out property <image> globe: @image-url("resources/keyboard_assets/globe.svg");
+  out property <image> expand-more: @image-url("resources/keyboard_assets/expand-more.svg");
+}
+
+// A TouchArea that forgives the lift: `tapped` fires when the finger comes
+// up within `slop` of the area, where TouchArea's `clicked` needs it to come
+// up inside. Fingers drift while lifting, which loses taps on small keys and
+// near the panel's edges. `touched` fires on the press.
+export component TapArea inherits TouchArea {
+    in property <length> slop: 12px;
+    callback touched();
+    callback tapped();
+
+    // `pressed` is already cleared when the Up event arrives.
+    property <bool> down;
+
+    pointer-event(event) => {
+        if event.kind == PointerEventKind.down {
+            self.down = true;
+            root.touched();
+        } else if event.kind == PointerEventKind.cancel {
+            self.down = false;
+        } else if event.kind == PointerEventKind.up && self.down {
+            self.down = false;
+            // mouse-x/y keep following the finger while this area holds the
+            // grab, also outside it.
+            if self.mouse-x >= -root.slop && self.mouse-x <= self.width + root.slop
+                && self.mouse-y >= -root.slop && self.mouse-y <= self.height + root.slop {
+                root.tapped();
+            }
+        }
+    }
+}
+
+component VirtualKeyboardButton {
+    in property <string> key;
+    in property <image> icon;
+    in property <bool> disabled;
+    in property <bool> error-color;
+    // Touch area beyond the drawn key, into margins nothing else uses.
+    in property <length> hit-right;
+    in property <length> hit-bottom;
+    in property <bool> dimmed; // looks disabled but still clickable
+    in property <length> font-size: 15px;
+
+    callback key-pressed(/* key */ string);
+    callback clicked(/* key */ string);
+
+    min-width: 27px;
+    min-height: 29px;
+    horizontal-stretch: 0;
+
+    states [
+        pressed when i-touch-area.pressed && !disabled : {
+            i-state-area.opacity: 0.5;
+        }
+    ]
+
+    i-container := Rectangle {
+        border-radius: 4px;
+        opacity: root.dimmed ? 0.4 : 1;
+        background: root.disabled ? #AAAAAA : (Palette.color-scheme == ColorScheme.dark ? #373737 : #ffffff);
+
+        HorizontalLayout {
+            padding: 4px;
+
+            if (root.key != "") : Text {
+                text: root.key;
+                color: root.error-color ? red : (Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000);
+                font-size: root.font-size;
+                font-weight: 500;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+            }
+
+            if (root.key == "") : VerticalLayout {
+                alignment: center;
+                Image {
+                    source: root.icon;
+                    height: 17px;
+                    colorize: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                }
+            }
+        }
+    }
+
+    i-state-area := Rectangle {
+        border-radius: i-container.border-radius;
+        opacity: 0;
+        background: #000000;
+
+        animate opacity { duration: 150ms; }
+    }
+
+    // Typing keys act on the press; `clicked` (submit) on a forgiving lift.
+    i-touch-area := TapArea {
+        x: 0;
+        y: 0;
+        width: root.width + root.hit-right;
+        height: root.height + root.hit-bottom;
+
+        touched => {
+            if !root.disabled {
+                root.key-pressed(root.key);
+            }
+        }
+        tapped => {
+            if !root.disabled {
+                root.clicked(root.key);
+            }
+        }
+    }
+}
+
+export struct KeyModel {
+    key: string,
+    shift-key: string,
+}
+
+export global VirtualKeyboardHandler {
+    // Set 0: digits + letters (shift / caps lock only changes letters).
+    // Set 1: every printable ASCII symbol exactly once (WPA PSKs are ASCII
+    // only), no shift level. Row 3 hosts shift (set 0) and backspace.
+    in property <[[[KeyModel]]]> default-key-sets: [
+       [
+            [
+                { key: "1", shift-key: "1" },
+                { key: "2", shift-key: "2" },
+                { key: "3", shift-key: "3" },
+                { key: "4", shift-key: "4" },
+                { key: "5", shift-key: "5" },
+                { key: "6", shift-key: "6" },
+                { key: "7", shift-key: "7" },
+                { key: "8", shift-key: "8" },
+                { key: "9", shift-key: "9" },
+                { key: "0", shift-key: "0" }
+            ],
+            [
+                { key: "q", shift-key: "Q" },
+                { key: "w", shift-key: "W" },
+                { key: "e", shift-key: "E" },
+                { key: "r", shift-key: "R" },
+                { key: "t", shift-key: "T" },
+                { key: "y", shift-key: "Y" },
+                { key: "u", shift-key: "U" },
+                { key: "i", shift-key: "I" },
+                { key: "o", shift-key: "O" },
+                { key: "p", shift-key: "P" }
+            ],
+            [
+                { key: "a", shift-key: "A" },
+                { key: "s", shift-key: "S" },
+                { key: "d", shift-key: "D" },
+                { key: "f", shift-key: "F" },
+                { key: "g", shift-key: "G" },
+                { key: "h", shift-key: "H" },
+                { key: "j", shift-key: "J" },
+                { key: "k", shift-key: "K" },
+                { key: "l", shift-key: "L" }
+            ],
+            [
+                { key: "z", shift-key: "Z" },
+                { key: "x", shift-key: "X" },
+                { key: "c", shift-key: "C" },
+                { key: "v", shift-key: "V" },
+                { key: "b", shift-key: "B" },
+                { key: "n", shift-key: "N" },
+                { key: "m", shift-key: "M" }
+            ]
+       ],
+       [
+            [
+                { key: "!", shift-key: "!" },
+                { key: "@", shift-key: "@" },
+                { key: "#", shift-key: "#" },
+                { key: "$", shift-key: "$" },
+                { key: "%", shift-key: "%" },
+                { key: "^", shift-key: "^" },
+                { key: "&", shift-key: "&" },
+                { key: "*", shift-key: "*" },
+                { key: "(", shift-key: "(" },
+                { key: ")", shift-key: ")" }
+            ],
+            [
+                { key: "-", shift-key: "-" },
+                { key: "_", shift-key: "_" },
+                { key: "=", shift-key: "=" },
+                { key: "+", shift-key: "+" },
+                { key: "[", shift-key: "[" },
+                { key: "]", shift-key: "]" },
+                { key: "{", shift-key: "{" },
+                { key: "}", shift-key: "}" },
+                { key: "\\", shift-key: "\\" },
+                { key: "|", shift-key: "|" }
+            ],
+            [
+                { key: ";", shift-key: ";" },
+                { key: ":", shift-key: ":" },
+                { key: "'", shift-key: "'" },
+                { key: "\"", shift-key: "\"" },
+                { key: ",", shift-key: "," },
+                { key: ".", shift-key: "." },
+                { key: "/", shift-key: "/" },
+                { key: "?", shift-key: "?" }
+            ],
+            [
+                { key: "`", shift-key: "`" },
+                { key: "~", shift-key: "~" },
+                { key: "<", shift-key: "<" },
+                { key: ">", shift-key: ">" }
+            ]
+       ]
+    ];
+
+    out property <int> current-key-set;
+    out property <[[KeyModel]]> keys: default-key-sets[self.current-key-set];
+    in-out property <bool> open;
+
+    callback key_pressed(/* key */ string);
+
+    public function switch-keyboard() {
+        self.current-key-set = self.current-key-set == 0 ? 1 : 0;
+    }
+}
+
+export component VirtualKeyboard  {
+    // Caps state survives switching to the symbol page and back.
+    private property <bool> shift;
+    private property <bool> shift_lock; 
+    in property <string> error-message;
+    // Address pad instead of the full keyboard: IPv4/IPv6 addresses, CIDR
+    // prefixes and comma-separated lists need nothing else.
+    in property <bool> numeric;
+
+    callback close(bool); // true if submitted, false if cancelled
+
+    preferred-width: 100%;
+
+    TouchArea {}
+
+    // A layout, not bare `if`s: a conditional child alone doesn't report its
+    // size to the component.
+    VerticalLayout {
+        if root.numeric : VerticalLayout {
+            padding: 8px;
+            spacing: 4px;
+
+            for row[index] in [
+                ["7", "8", "9", "a", "b"],
+                ["4", "5", "6", "c", "d", ":"],
+                ["1", "2", "3", "e", "f", "/"],
+            ] : HorizontalLayout {
+                height: 38px;
+                spacing: 4px;
+
+                for k in row : VirtualKeyboardButton {
+                    key: k;
+                    horizontal-stretch: 1;
+                    font-size: 20px;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(key);
+                    }
+                }
+
+                if (index == 0) : VirtualKeyboardButton {
+                    icon: @image-url("resources/icons/BsBackspace17.png");
+                    horizontal-stretch: 1;
+
+                    key-pressed => {
+                        VirtualKeyboardHandler.key-pressed(Key.Backspace);
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                height: 38px;
+                spacing: 4px;
+
+                VirtualKeyboardButton {
+                    icon: @image-url("resources/icons/MdArrowLeft17.png");
+                    horizontal-stretch: 1;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(Key.LeftArrow);
+                    }
+                }
+
+                VirtualKeyboardButton {
+                    key: "0";
+                    horizontal-stretch: 1;
+                    font-size: 20px;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(key);
+                    }
+                }
+
+                VirtualKeyboardButton {
+                    icon: @image-url("resources/icons/MdArrowRight17.png");
+                    horizontal-stretch: 1;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(Key.RightArrow);
+                    }
+                }
+
+                for k in [".", ","] : VirtualKeyboardButton {
+                    key: k;
+                    horizontal-stretch: 1;
+                    font-size: 20px;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(key);
+                    }
+                }
+
+                VirtualKeyboardButton {
+                    icon: @image-url("resources/icons/IoMdCheckmark17.png");
+                    horizontal-stretch: 1;
+                    // Out to the screen's right and bottom edges.
+                    hit-right: 8px;
+                    hit-bottom: 10px;
+                    dimmed: root.error-message != "";
+
+                    clicked(key) => {
+                        root.close(true);
+                    }
+                }
+            }
+        }
+
+        if !root.numeric : VerticalLayout {
+            padding: 8px;
+            spacing: 3px;
+
+            for row[index] in VirtualKeyboardHandler.keys : HorizontalLayout {
+                spacing: 3px;
+
+                if (index == 3 && VirtualKeyboardHandler.current-key-set == 0) : VirtualKeyboardButton {
+                    icon: root.shift_lock ? @image-url("resources/icons/BsShiftLockFill17.png")
+                        : root.shift ? @image-url("resources/icons/BsShiftFill17.png")
+                        : @image-url("resources/icons/BsShift17.png");
+                        
+                    key-pressed => {
+                        if (root.shift_lock) {
+                            root.shift_lock = false;
+                            root.shift = false;
+                        } else {
+                            root.shift_lock = root.shift;
+                            root.shift = true;
+                        }
+                    }
+                }
+
+                for km in row : VirtualKeyboardButton {
+                    key: root.shift ? km.shift-key : km.key;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(key);
+                        if (!root.shift_lock){
+                            root.shift = false;
+                        }
+                    }
+                }
+
+                if (index == 3) : VirtualKeyboardButton {
+                    icon: @image-url("resources/icons/BsBackspace17.png");
+
+                    key-pressed => {
+                        VirtualKeyboardHandler.key-pressed(Key.Backspace);
+                    }
+                }
+
+            }
+
+            HorizontalLayout {
+                spacing: 4px;
+
+                // Cancel lives outside the keyboard (owner's input line), away
+                // from the typing area.
+                VirtualKeyboardButton {
+                    key: VirtualKeyboardHandler.current-key-set == 0 ? "#+=" : "ABC";
+                    width: 48px;
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.switch-keyboard();
+                    }
+                }
+
+                VirtualKeyboardButton {
+                    icon: @image-url("resources/icons/MdOutlineSpaceBar17.png");
+                    horizontal-stretch: 1;
+
+                    key-pressed(key) => {
+                        if (!root.shift_lock){
+                            root.shift = false;
+                        }
+                        VirtualKeyboardHandler.key-pressed(" ");
+                    }
+                }
+
+                VirtualKeyboardButton {
+                    width: 30px;
+                    icon: @image-url("resources/icons/MdArrowLeft17.png");
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(Key.LeftArrow);
+                    }
+                }
+
+                VirtualKeyboardButton {
+                    width: 30px;
+                    icon: @image-url("resources/icons/MdArrowRight17.png");
+
+                    key-pressed(key) => {
+                        VirtualKeyboardHandler.key-pressed(Key.RightArrow);
+                    }
+                }
+
+                // Stays clickable while invalid: the owner rejects the submit and
+                // shows the validation message itself (it doesn't fit here).
+                VirtualKeyboardButton {
+                    width: 64px;
+                    icon: @image-url("resources/icons/IoMdCheckmark17.png");
+                    // Out to the screen's right and bottom edges, over the
+                    // padding and the popup's spare bottom strip.
+                    hit-right: 8px;
+                    hit-bottom: 14px;
+                    dimmed: root.error-message != "";
+
+                    clicked(key) => {
+                        root.close(true);
+                    }
+                }
+            }
+        }
+    }
+}

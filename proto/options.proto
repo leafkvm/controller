@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "google/protobuf/descriptor.proto";
+
+// Privilege tiers, least privileged first (the server's `auth::Tier`).
+enum Tier {
+    TIER_READ_ONLY = 0; // observe only
+    TIER_CONTROL = 1;   // target-machine control (input, virtual media, WOL, calibration)
+    TIER_FULL = 2;      // device configuration and administration
+}
+
+// Custom field options read by the frontend from generated descriptors via
+// `@bufbuild/protobuf` `getOption`. The server enforces the same semantics
+// structurally in `properties.rs`; `tier` lookups are generated from these
+// annotations by leafkvm-common's build script.
+extend google.protobuf.FieldOptions {
+    // On a `Property.prop` arm: server-owned state; `set_property` fails.
+    // On a field inside a property message: ignored on `set_property`.
+    bool read_only = 50001;
+
+    // On a `Property.prop` arm: excluded from the on-connect burst and never
+    // pushed unasked; clients read it on demand via `request_property`.
+    bool lazy = 50002;
+
+    // Required on every arm of `Property.prop`, `Event.event` and
+    // `Request.req` (the build fails without it). On a property or event
+    // arm: the minimum tier that receives it (burst, broadcast and
+    // `request_property`). On a request arm: the minimum tier that may send
+    // it. Writing a property (`set_property`) always needs full.
+    Tier tier = 50003;
+}

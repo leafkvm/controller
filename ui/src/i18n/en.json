@@ -1,0 +1,1639 @@
+{
+    "No HD Video signal detected.": "No HD Video signal detected.",
+    "Loading video stream...": "Loading video stream...",
+    "Connection Issue Detected": "Connection issue detected",
+    "Verify that the device is powered on and properly connected": "Verify that the device is powered on and properly connected",
+    "Check all cable connections for any loose or damaged wires": "Check all cable connections for any loose or damaged wires",
+    "Ensure your network connection is stable and active": "Ensure your network connection is stable and active",
+    "Try restarting both the device and your computer": "Try restarting both the device and your computer",
+    "Troubleshooting Guide": "Troubleshooting guide",
+    "Try again": "Try again",
+    "Retrying connection...": "Retrying connection...",
+    "ConnectionState": {
+        "Connecting": "Connecting to device..."
+    },
+    "Ensure the HD Video cable securely connected at both ends": "Ensure the HD Video cable securely connected at both ends",
+    "Ensure source device is powered on and outputting a signal": "Ensure source device is powered on and outputting a signal",
+    "If using an adapter, ensure it's compatible and functioning correctly": "If using an adapter, ensure it's compatible and functioning correctly",
+    "HD Video signal error detected.": "HD Video signal error detected.",
+    "A loose or faulty HD Video connection": "A loose or faulty HD Video connection",
+    "Incompatible resolution or refresh rate settings": "Incompatible resolution or refresh rate settings",
+    "Issues with the source device's HD Video output": "Issues with the source device's HD Video output",
+    "Learn more": "Learn more",
+    "Autoplay permissions required": "Autoplay permissions required",
+    "Manually start stream": "Manually start stream",
+    "Please adjust browser settings to enable autoplay": "Please adjust browser settings to enable autoplay",
+    "Click on the video to enable mouse control": "Click on the video to enable mouse control",
+    "Web Terminal": "Web terminal",
+    "Key Tapper": "Key tapper",
+    "KeyTapper": {
+        "Description": "Repeatedly send a key combination at a fixed interval."
+    },
+    "Keys": "Keys",
+    "No matching keys": "No matching keys",
+    "Record": "Record",
+    "Press keys…": "Press keys…",
+    "Interval (ms)": "Interval (ms)",
+    "Auto-stop after (s)": "Auto-stop after (s)",
+    "Start": "Start",
+    "Stop": "Stop",
+    "Tapping {{combo}} every {{ms}} ms": "Tapping {{combo}} every {{ms}} ms",
+    "Paste text": "Paste text",
+    "Virtual Media": "Virtual media",
+    "Wake on LAN": "Wake on LAN",
+    "Virtual Keyboard": "Virtual keyboard",
+    "Connection Stats": "Connection stats",
+    "Settings": "Settings",
+    "MoreActions": "More actions",
+    "Sign Out": "Sign out",
+    "Native Scale": "1:1",
+    "Fullscreen": "Fullscreen",
+    "Screenshot": "Screenshot",
+    "ScreenshotCopy": "Copy",
+    "ScreenshotDownload": "Download",
+    "ScreenshotCopied": "Screenshot copied",
+    "ScreenshotCopyFailed": "Could not copy the screenshot: {{error}}",
+    "Back to KVM": "Back to KVM",
+    "ControlMode": {
+        "OffInFullscreen": "Control mode is off. Press Esc and click Control to send keyboard and mouse.",
+        "Label": "Control",
+        "On": "Control mode on: keyboard and mouse go to the target",
+        "Off": "Control mode off: click to send keyboard and mouse to the target"
+    },
+    "Audio": "Audio",
+    "AudioCard": {
+        "Muted": "Muted",
+        "ClickToPlay": "Click to play",
+        "Playing": "Playing"
+    },
+    "SettingsGeneral": {
+        "Title": "General",
+        "SystemVersion": "System version",
+        "System": "System",
+        "Hardware": "Hardware",
+        "HardwareInvalid": "Invalid",
+        "Loading": "Loading...",
+        "Reboot": "Reboot",
+        "RebootConfirm": "Reboot the device?",
+        "Role": {
+            "Title": "Role",
+            "Description": "Access level of this session"
+        },
+        "Language": {
+            "Title": "Language",
+            "Description": "Select the language for the device interface",
+            "Automatic": "Automatically detected"
+        },
+        "Timezone": {
+            "Title": "Timezone",
+            "DeviceTime": "Device time",
+            "NotSet": "Not set (UTC)",
+            "Search": "Search timezone...",
+            "NoMatch": "No timezone found.",
+            "ThisBrowser": "This browser",
+            "All": "All timezones"
+        },
+        "UpdateShortcut": {
+            "Button": "Check for updates"
+        }
+    },
+    "Mouse": "Mouse",
+    "Keyboard": "Keyboard",
+    "VideoInput": "Video input",
+    "Encoding": "Encoding",
+    "Hardware": "Hardware",
+    "Access": "Access",
+    "Network": "Network",
+    "Network Sharing": "Network sharing",
+    "WLAN": "WLAN",
+    "VPN": "VPN",
+    "SystemUpdate": "Update",
+    "Advanced": "Advanced",
+    "Configure device settings and update preferences": "Configure device settings",
+    "Reboot the device": "Reboot the device",
+    "Terminal": {
+        "CloseNotice": "Closing ends the program running inside. Use tmux to keep it running."
+    },
+    "Common": {
+        "Cancel": "Cancel",
+        "NotAvailable": "N/A",
+        "WaitingForData": "Waiting for data...",
+        "MetricNotSupported": "Metric not supported",
+        "Hide": "Hide",
+        "Close": "Close",
+        "On": "On",
+        "Off": "Off"
+    },
+    "LoginLocal": {
+        "RateLimited_one": "Too many login attempts. Try again in {{count}} second.",
+        "RateLimited_other": "Too many login attempts. Try again in {{count}} seconds.",
+        "Title": "Welcome back",
+        "Description": "Enter your password to access your LeafKVM.",
+        "PasswordLabel": "Password",
+        "PasswordPlaceholder": "Enter your password",
+        "LogIn": "Log in",
+        "NoPasswordDescription": "No password is set on this device yet.\nYou may set a password in the Access page in Settings.",
+        "WaitingForDeviceApproval": "Waiting for approval on the device screen",
+        "Cancel": "Cancel",
+        "ApproveOnDeviceInstead": "Approve on the device screen instead",
+        "ApproveOnDevice": "Approve login on the device screen"
+    },
+    "VirtualKeyboardPanel": {
+        "Title": "Virtual keyboard",
+        "Attach": "Attach",
+        "Detach": "Detach"
+    },
+    "WakeOnLan": {
+        "Title": "Wake on LAN",
+        "Description": "Send a magic packet to wake up a remote device.",
+        "Common": {
+            "AddNewDevice": "Add new device"
+        },
+        "Notifications": {
+            "MagicPacketSent": "Magic packet sent successfully"
+        },
+        "Errors": {
+            "InvalidMacAddress": "Invalid MAC address"
+        },
+        "Empty": {
+            "Title": "No devices added",
+            "Description": "Add a device to start using Wake-on-LAN"
+        },
+        "AddDevice": {
+            "DeviceNameLabel": "Device name",
+            "DeviceNamePlaceholder": "Plex Media Server",
+            "MacAddressLabel": "MAC address",
+            "Back": "Back",
+            "SaveDevice": "Save device"
+        },
+        "DeviceList": {
+            "Wake": "Wake",
+            "DeleteDevice": "Delete device"
+        }
+    },
+    "UsbDeviceSetting": {
+        "Updated": "USB devices updated",
+        "MountedWarning": "An image is mounted: changing a USB function briefly disconnects it from the target.",
+        "Keyboard": {
+            "Title": "Enable keyboard"
+        },
+        "AbsoluteMouse": {
+            "Title": "Enable absolute mouse (pointer)"
+        },
+        "RelativeMouse": {
+            "Title": "Enable relative mouse"
+        },
+        "MassStorage": {
+            "Title": "Enable USB mass storage",
+            "Description": "Sometimes it might need to be disabled to prevent issues with certain devices"
+        },
+        "Reconnect": {
+            "Title": "Reconnect USB",
+            "Description": "Unplug and plug back in the KVM's USB devices, for a target that stopped responding to the keyboard, mouse or virtual drive",
+            "Button": "Reconnect USB",
+            "ConfirmTitle": "Reconnect USB?",
+            "ConfirmDescription": "The target will see the KVM's keyboard, mouse and virtual drive unplugged and plugged back in. Data the target has not finished writing to a read-write disk may be lost."
+        },
+        "MassStorageOff": {
+            "ConfirmTitle": "Turn off mass storage?",
+            "ConfirmDescription": "The mounted image is ejected first.",
+            "Button": "Eject and turn off"
+        }
+    },
+    "UsbInfoSetting": {
+        "Updated": "USB config set to {{manufacturer}} {{product}}",
+        "Identifiers": {
+            "Title": "Identifiers",
+            "Description": "USB device identifiers exposed to the target computer"
+        },
+        "Presets": {
+            "Default": "Default",
+            "Logitech": "Logitech Universal Adapter",
+            "Microsoft": "Microsoft Wireless MultiMedia Keyboard",
+            "Dell": "Dell Multimedia Pro Keyboard",
+            "Custom": "Custom"
+        },
+        "Form": {
+            "VendorIdLabel": "Vendor ID",
+            "VendorIdPlaceholder": "Enter vendor ID",
+            "ProductIdLabel": "Product ID",
+            "ProductIdPlaceholder": "Enter product ID",
+            "SerialNumberLabel": "Serial number",
+            "SerialNumberPlaceholder": "Enter serial number",
+            "ManufacturerLabel": "Manufacturer",
+            "ManufacturerPlaceholder": "Enter manufacturer",
+            "ProductNameLabel": "Product name",
+            "ProductNamePlaceholder": "Enter product name",
+            "UpdateButton": "Update USB identifiers",
+            "RestoreButton": "Restore to default"
+        }
+    },
+    "SettingsAccess": {
+        "TerminalStartup": {
+            "Title": "Terminal startup script",
+            "Description": "Customize .kvmrc, sourced whenever the web KVM terminal starts.",
+            "Edit": "Edit",
+            "EditorTitle": "Edit .kvmrc",
+            "Save": "Save",
+            "EditorDescription": "Shell (sh) script. Changes apply when you next open the terminal.",
+            "Loading": "Loading .kvmrc…",
+            "Saved": "Terminal startup script saved"
+        },
+        "ConnectionTransport": {
+            "SettingsDescription": "Choose a connection method for your network.",
+            "WebSocketRequiresHttps": "WebSocket (requires HTTPS)",
+            "SwitchTo": "Switch to {{transport}}",
+            "Title": "Connection transport",
+            "WebRtcHelp": "Low-latency streaming",
+            "WebSocketHelp": "When UDP is blocked",
+            "RequiresHttps": "WebSocket video requires HTTPS. Open this device over HTTPS to enable it.",
+            "UnsupportedBrowser": "This browser does not support the video and audio decoding required for WebSocket mode. Use a browser with WebCodecs support."
+        },
+        "Title": "Access",
+        "Description": "Manage access control for the device",
+        "TlsUpdated": "TLS settings updated successfully",
+        "UdpEndpointUpdated": "UDP endpoint updated successfully",
+        "Local": {
+            "Title": "Local",
+            "Description": "Manage local access settings for the device"
+        },
+        "HttpsMode": {
+            "Title": "HTTPS mode",
+            "Description": "Configure secure HTTPS access to your device",
+            "Disabled": "Disabled",
+            "SelfSigned": "Self-signed",
+            "Custom": "Custom"
+        },
+        "TlsCertificate": {
+            "Title": "TLS certificate",
+            "Description": "Paste your TLS certificate below. For certificate chains, include the entire chain (leaf, intermediate, and root certificates).",
+            "StoredNotice": "A certificate is stored on this device. It cannot be read back — paste a new certificate and key to replace it.",
+            "CertificateLabel": "Certificate",
+            "PrivateKeyLabel": "Private key",
+            "PrivateKeyDescription": "For security reasons, it will not be displayed after saving.",
+            "UpdateButton": "Update TLS settings"
+        },
+        "AdditionalUdpEndpoint": {
+            "Title": "Additional UDP endpoint",
+            "Description": "Specify an extra UDP endpoint used for WebRTC."
+        },
+        "Passwords": {
+            "Title": "Passwords",
+            "Description": "One password per access tier. Logging in with a tier's password grants exactly that tier's permissions; a tier without a password cannot be logged into with a password.",
+            "Set": "Set password",
+            "Change": "Change",
+            "Remove": "Remove",
+            "read_only": {
+                "Title": "View-only",
+                "Description": "Only watch the target machine."
+            },
+            "control": {
+                "Title": "Control",
+                "Description": "Watch & control the target machine. Cannot change LeafKVM settings."
+            },
+            "full": {
+                "Title": "Admin",
+                "Description": "Full access to the target machine and LeafKVM."
+            }
+        }
+    },
+    "SettingsAccessLocalAuth": {
+        "Errors": {
+            "EnterPassword": "Please enter a password",
+            "PasswordsDoNotMatch": "Passwords do not match"
+        },
+        "Form": {
+            "NewPasswordLabel": "New password",
+            "NewPasswordPlaceholder": "Enter a strong password",
+            "ConfirmPasswordLabel": "Confirm new password",
+            "ConfirmPasswordPlaceholder": "Re-enter your password",
+            "Cancel": "Cancel"
+        },
+        "Create": {
+            "Title": "Set {{tier}} password",
+            "Description": "Set a password that signs in with {{tier}} access to this device.",
+            "Submit": "Set password",
+            "Success": "{{tier}} password set"
+        },
+        "Update": {
+            "Title": "Change {{tier}} password",
+            "Description": "Choose a new password for {{tier}} access.",
+            "Submit": "Update password",
+            "Success": "{{tier}} password updated"
+        },
+        "Delete": {
+            "Title": "Remove {{tier}} password",
+            "Description": "Password sign-in for {{tier}} access will be disabled.",
+            "Submit": "Remove password",
+            "Success": "{{tier}} password removed"
+        }
+    },
+    "SettingsAdvanced": {
+        "Title": "Advanced",
+        "Description": "Access additional settings for troubleshooting and customization",
+        "SshAccess": {
+            "Title": "SSH access",
+            "Description": "Public keys that can log in to the device over SSH (user name: root)",
+            "Empty": "No SSH keys yet",
+            "New": "New SSH key",
+            "Name": "Name",
+            "NamePlaceholder": "Optional, e.g. laptop",
+            "Key": "Public key",
+            "KeyPlaceholder": "Begins with ssh-ed25519, ssh-rsa, ecdsa-sha2-nistp256, sk-ssh-ed25519@openssh.com, ...",
+            "Add": "Add SSH key",
+            "Added": "SSH key added",
+            "Invalid": "Not an SSH public key (one key per entry)",
+            "Remove": "Remove",
+            "RemoveConfirm": "Remove the SSH key \"{{name}}\"?",
+            "Removed": "SSH key removed"
+        },
+        "BootMenu": {
+            "Title": "Loader mode",
+            "Description": "Reboot into the bootloader's USB loader mode, for flashing over USB. Menu on the device screen leads to its other options.",
+            "Button": "Loader mode",
+            "Confirm": "Reboot into the bootloader's loader mode? The device waits there until an option is picked on its screen."
+        },
+        "FactoryReset": {
+            "Title": "Factory reset",
+            "Description": "Clear all data on the device and reboot automatically when complete.",
+            "Button": "Reset",
+            "Confirm": "Are you sure you want to restore factory settings? This will clear all data on the device and reboot it. Type \"yes\" to confirm."
+        },
+        "Screenshot": {
+            "Title": "Request device screenshot",
+            "Description": "Download a PNG screenshot of the device touchscreen UI.",
+            "Button": "Take screenshot"
+        },
+        "WlanCountry": {
+            "Title": "WLAN country code",
+            "Description": "Set the regulatory country for WLAN. This affects available channels and transmit power."
+        }
+    },
+    "WlanCountry": {
+        "Auto": "Auto",
+        "AutoWithCurrent": "Auto (current: {{country}})",
+        "World": "Worldwide",
+        "SearchCountry": "Search country...",
+        "NoCountryFound": "No country found.",
+        "CountrySet": "WLAN country updated successfully"
+    },
+    "SettingsHardware": {
+        "DisplaySettingsUpdated": "Display settings updated successfully",
+        "Title": "Hardware",
+        "Description": "Configure display settings and hardware options for your LeafKVM device",
+        "DisplayOrientation": {
+            "Title": "Display orientation",
+            "Description": "Set the orientation of the display",
+            "Options": {
+                "Normal": "Normal",
+                "Inverted": "Inverted",
+                "LeftExperimental": "Left (experimental)",
+                "RightExperimental": "Right (experimental)"
+            }
+        },
+        "DisplayBrightness": {
+            "Title": "Display brightness",
+            "Description": "Set the brightness of the display",
+            "Options": {
+                "Low": "Low",
+                "Medium": "Medium",
+                "High": "High"
+            }
+        },
+        "NetworkLed": {
+            "Title": "Enable network traffic LED",
+            "Description": "Turn the network port traffic indicator on or off"
+        },
+        "DimAfter": {
+            "Title": "Dim display after",
+            "Description": "Set how long to wait before dimming the display"
+        },
+        "TurnOffAfter": {
+            "Title": "Turn off display after",
+            "Description": "Period of inactivity before display automatically turns off"
+        },
+        "TimeOptions": {
+            "Never": "Never",
+            "1Minute": "1 minute",
+            "2Minutes": "2 minutes",
+            "5Minutes": "5 minutes",
+            "10Minutes": "10 minutes",
+            "30Minutes": "30 minutes",
+            "1Hour": "1 hour"
+        },
+        "WakeOnActivity": {
+            "Title": "Wake screen on activity",
+            "Description": "Wake for video or connection changes and login requests."
+        },
+        "WakeNote": "Touch the screen or press its button to wake it."
+    },
+    "SettingsUsb": {
+        "Title": "USB",
+        "Description": "The USB devices the KVM presents to the target computer"
+    },
+    "SettingsSystemInfo": {
+        "Title": "System information",
+        "Description": "Hardware and software of this LeafKVM",
+        "OS": "OS",
+        "Kernel": "Kernel",
+        "Hostname": "Hostname",
+        "CPU": "CPU",
+        "CpuCores": "{{model}} ({{n}} cores)",
+        "Memory": "Memory",
+        "Total": "{{size}} total",
+        "UserStorage": "User storage",
+        "Available": "{{size}} available",
+        "DeviceId": "Device ID",
+        "Version": "Software version",
+        "Hardware": "Hardware version",
+        "Invalid": "Invalid",
+        "EthMac": "Ethernet MAC",
+        "WlanMac": "WLAN MAC",
+        "Uptime": "Uptime",
+        "Days_one": "{{count}} day",
+        "Days_other": "{{count}} days",
+        "Used": "{{size}} used",
+        "Time": "Time",
+        "Measurements": "Measurements",
+        "VideoInput": "Video input",
+        "NoInput": "No signal",
+        "VideoTiming": "Video timing",
+        "AudioInput": "Audio input",
+        "AudioNotPresent": "Not present",
+        "UsbState": "USB state",
+        "DdrBandwidth": "DDR bandwidth (share of peak)",
+        "DdrClock": "DDR clock / bus width",
+        "CpuUsage": "CPU usage",
+        "CpuLoad": "CPU load (1 / 5 / 15 min)",
+        "CpuTemperature": "CPU temperature",
+        "CpuFrequency": "CPU frequency",
+        "MemoryUsed": "Memory used",
+        "UsedOf": "{{used}} of {{total}}",
+        "SupplyVoltage": "Supply voltage",
+        "Hdmi5v": "HD Video 5V",
+        "Usb1Current": "USB 1 input current",
+        "Usb2Current": "USB 2 input current"
+    },
+    "SettingsAppearance": {
+        "Theme": {
+            "Title": "Theme",
+            "Description": "Choose the appearance theme for the web interface",
+            "Options": {
+                "System": "System",
+                "Light": "Light",
+                "Dark": "Dark"
+            }
+        },
+        "UiScale": {
+            "Title": "Text and control size",
+            "Description": "Scale text, icons and buttons in the web interface"
+        }
+    },
+    "SettingsMacros": {
+        "Visual": {
+            "Action": "Action",
+            "AddKey": "Add key",
+            "NoMatchingKeys": "No matching keys",
+            "ReorderStep": "Reorder step {{step}}",
+            "DragHint": "Drag to reorder, or focus and use the arrow keys.",
+            "DeleteStep": "Delete step {{step}}",
+            "Buttons": "Buttons",
+            "MouseLeft": "Left",
+            "MouseRight": "Right",
+            "MouseMiddle": "Middle",
+            "MouseX": "X",
+            "MouseY": "Y",
+            "ScrollX": "Horizontal scroll",
+            "ScrollY": "Vertical scroll",
+            "AbsoluteCoordinates": "Screen coordinates range from 0 to 32767 on each axis.",
+            "InvalidValues": "Check the step values: use valid integers within the indicated limits and select at least one mouse button.",
+            "EditorMode": "Macro editor mode",
+            "VisualMode": "Visual",
+            "ScriptMode": "Rhai script",
+            "CodeOnly": "This script uses advanced Rhai features. Edit in script mode.",
+            "ActionForStep": "Action for step {{step}}",
+            "RemoveKey": "Remove {{key}}",
+            "SearchKeys": "Search keys or modifiers…",
+            "Delete": "Delete",
+            "Duration": "Duration",
+            "TimeUnit": "Time unit",
+            "Milliseconds": "ms",
+            "Seconds": "s",
+            "DownTime": "Press delay (ms)",
+            "UpTime": "Release delay (ms)",
+            "Message": "Message",
+            "RepeatCount": "Repeat count",
+            "AddNestedStep": "Add nested step",
+            "AddStep": "Add step",
+            "Actions": {
+                "mouse_move_to": "Move pointer to position",
+                "mouse_move_by": "Move pointer by offset",
+                "mouse_click": "Click mouse button",
+                "mouse_press": "Hold mouse button",
+                "mouse_release": "Release mouse button",
+                "mouse_release_all": "Release all mouse buttons",
+                "mouse_scroll": "Scroll mouse",
+                "mouse_speed": "Set mouse click speed",
+                "tap": "Tap keys",
+                "press": "Hold keys",
+                "release": "Release keys",
+                "release_all": "Release all keys",
+                "wait": "Wait",
+                "speed": "Set tap speed",
+                "print": "Show message",
+                "repeat": "Repeat"
+            }
+        },
+        "Title": "Macros",
+        "Description": "Automate keyboard and mouse actions with macros.",
+        "Common": {
+            "Delete": "Delete"
+        },
+        "Notifications": {
+            "Created": "Macro \"{{name}}\" created successfully",
+            "Updated": "Macro \"{{name}}\" updated successfully",
+            "Deleted": "Macro \"{{name}}\" deleted successfully",
+            "Duplicated": "Macro \"{{name}}\" duplicated successfully"
+        },
+        "List": {
+            "AddNew": "Add new macro",
+            "Loading": "Loading macros...",
+            "DeleteAria": "Delete macro {{name}}",
+            "DuplicateAria": "Duplicate macro {{name}}",
+            "EditAria": "Edit macro {{name}}",
+            "CopyName": "{{name}} (copy)"
+        },
+        "Empty": {
+            "Title": "No macros",
+            "Description": "Add a macro to make it available above the KVM view."
+        },
+        "DeleteDialog": {
+            "Title": "Delete macro",
+            "Description": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
+        },
+        "Add": {
+            "Title": "Add new macro",
+            "Description": "Create a new macro"
+        },
+        "Edit": {
+            "Description": "Modify your macro",
+            "SaveChanges": "Save changes",
+            "NamedTitle": "Edit {{name}}"
+        },
+        "Form": {
+            "NameLabel": "Macro name",
+            "NamePlaceholder": "Macro name",
+            "ScriptLabel": "Actions",
+            "Save": "Save macro",
+            "Saving": "Saving...",
+            "Cancel": "Cancel",
+            "Errors": {
+                "NameRequired": "Name is required",
+                "NameTooLong": "Macro name is too long.",
+                "NameInvalid": "Macro name contains an invalid character.",
+                "NameExists": "A macro with this name already exists.",
+                "ValidationFailed": "Could not validate the macro."
+            }
+        },
+        "Errors": {
+            "DeviceNotConnected": "Device is not connected.",
+            "ReadFailed": "Failed to read {{path}}.",
+            "SourceTooLarge": "Macro source exceeds the 16 KiB limit.",
+            "UploadIncomplete": "Upload of {{path}} did not complete."
+        },
+        "Editor": {
+            "SourceLabel": "Macro source",
+            "DocsLink": "Macro scripting guide",
+            "Phrases": {
+                "Find": "Find",
+                "Replace": "Replace",
+                "next": "Next",
+                "previous": "Previous",
+                "all": "All",
+                "match case": "Match case",
+                "regexp": "Regexp",
+                "by word": "By word",
+                "replace": "Replace",
+                "replace all": "Replace all",
+                "close": "Close",
+                "Go to line": "Go to line",
+                "go": "Go",
+                "current match": "Current match",
+                "on line": "On line",
+                "replaced match on line $": "Replaced match on line $",
+                "replaced $ matches": "Replaced $ matches",
+                "Diagnostics": "Diagnostics",
+                "No diagnostics": "No diagnostics",
+                "Control character": "Control character",
+                "Completions": "Completions"
+            }
+        }
+    },
+    "SettingsKeyboard": {
+        "KeyRemap": {
+            "Title": "Key remap",
+            "Description": "Choose which target key each modifier sends. Saved only in this browser.",
+            "RemapKey": "Remap {{key}} to",
+            "TargetPlatform": "Target OS preset",
+            "PresetDescription": "Automatically remap keys for the target OS.",
+            "Presets": {
+                "WindowsLinux": "Windows / Linux",
+                "MacOS": "macOS",
+                "Custom": "Custom"
+            },
+            "Keys": {
+                "Control": "Control",
+                "MacControl": "Control ⌃",
+                "Alt": "Alt",
+                "Option": "Option ⌥",
+                "Command": "Command ⌘",
+                "Windows": "Win",
+                "Super": "Super",
+                "Meta": "Meta"
+            },
+            "Targets": {
+                "control": "Ctrl / Control ⌃",
+                "alt": "Alt / Option ⌥",
+                "meta": "Win / Command ⌘"
+            }
+        },
+        "UsbHint": "The keyboard function is turned on and off in USB settings.",
+        "UsbLink": "Open USB settings",
+        "Title": "Keyboard",
+        "Description": "Configure keyboard settings for your device",
+        "PasteText": {
+            "Title": "Paste text",
+            "Description": "Keyboard layout of target operating system",
+            "Help": "Pasting text sends individual key strokes to the target device. The keyboard layout determines which key codes are being sent. Ensure that the keyboard layout in the device matches the settings in the operating system."
+        },
+        "LayoutSetSuccess": "Keyboard layout set successfully",
+        "ShowPressedKeys": {
+            "Title": "Show pressed keys",
+            "Description": "Display currently pressed keys in the status bar"
+        }
+    },
+    "SettingsMouse": {
+        "ScrollSensitivity": {
+            "Title": "Scroll sensitivity",
+            "Description": "Scroll rate multiplier for the selected scrolling mode ({{min}}×–{{max}}×)."
+        },
+        "ScrollMode": {
+            "RelativeDescription": "Relative cursor mode uses traditional vertical scrolling.",
+            "Title": "Scrolling mode",
+            "Description": "Choose how scrolling is forwarded.",
+            "Traditional": "Traditional",
+            "HighPrecision": "High precision",
+            "TraditionalDescription": "Wheel steps",
+            "HighPrecisionDescription": "Smooth scrolling"
+        },
+        "Title": "Mouse",
+        "Description": "Configure cursor behavior and interaction settings for your device",
+        "HideCursor": {
+            "Title": "Hide cursor",
+            "Description": "Hide the cursor when sending mouse movements"
+        },
+        "RelativeSensitivity": {
+            "Title": "Relative mouse sensitivity",
+            "Description": "Relative cursor speed multiplier ({{min}}×–{{max}}×)."
+        },
+        "Jiggler": {
+            "Title": "Jiggler",
+            "Description": "Simulate movement of a computer mouse. Prevents sleep mode, standby mode or the screensaver from activating",
+            "NeedsRelativeMouse": "Unavailable: the relative mouse is off in USB settings",
+            "Options": {
+                "Disabled": "Disabled",
+                "Frequent": "Frequent - 30s",
+                "Standard": "Standard - 1m",
+                "Light": "Light - 5m",
+                "Custom": "Custom"
+            },
+            "Examples": {
+                "Title": "Examples",
+                "BusinessHours9to17": "Business hours 9-17",
+                "BusinessHours8to17": "Business hours 8-17"
+            },
+            "MoreExamples": "More examples",
+            "CronSchedule": {
+                "Label": "Cron schedule",
+                "Description": "Cron expression for scheduling"
+            },
+            "InactivityLimit": {
+                "Label": "Inactivity limit seconds",
+                "Description": "Inactivity time before jiggle"
+            },
+            "RandomDelay": {
+                "Label": "Random delay",
+                "Description": "To avoid recognizable patterns"
+            },
+            "SaveButton": "Save jiggler config",
+            "SaveSuccess": "Jiggler config successfully updated",
+            "ErrorSettingConfig": "There was an error setting the jiggler config"
+        },
+        "Modes": {
+            "Title": "Cursor mode",
+            "Description": "Choose the mouse input mode",
+            "Absolute": {
+                "Title": "Absolute",
+                "Description": "Most convenient",
+                "Alt": "Finger touching a screen"
+            },
+            "Relative": {
+                "Title": "Relative",
+                "Description": "Most compatible",
+                "Alt": "Mouse icon"
+            },
+            "OffInUsb": "Off in USB settings",
+            "UsbHint": "Mouse functions are turned on and off in USB settings.",
+            "UsbLink": "Open USB settings"
+        }
+    },
+    "SettingsNetwork": {
+        "Title": "Network",
+        "Description": "Configure your network settings",
+        "Saved": "Network settings saved",
+        "RenewedLease": "DHCP lease renewed",
+        "MacAddress": {
+            "Title": "MAC address",
+            "Description": "Hardware identifier for the network interface"
+        },
+        "Hostname": {
+            "Title": "Hostname",
+            "Description": "Device identifier on the network. Blank for system default",
+            "Placeholder": "leafkvm"
+        },
+        "Domain": {
+            "Title": "Domain",
+            "Description": "Network domain suffix for the device",
+            "Options": {
+                "DhcpProvided": "DHCP provided",
+                "Local": ".local",
+                "Custom": "Custom"
+            },
+            "Custom": {
+                "Label": "Custom domain",
+                "Placeholder": "home"
+            }
+        },
+        "Mdns": {
+            "Title": "mDNS",
+            "Description": "Answer <hostname>.local lookups on the local network (multicast DNS)"
+        },
+        "TimeSync": {
+            "Title": "NTP servers",
+            "Description": "Time synchronization servers",
+            "Automatic": "Automatic",
+            "Placeholder": "Hostname or IP address",
+            "Server": "NTP server {{number}}",
+            "Add": "Add NTP server",
+            "Remove": "Remove NTP server {{number}}"
+        },
+        "IPv4Mode": {
+            "Title": "IPv4 mode",
+            "Description": "Configure the IPv4 mode",
+            "Options": {
+                "DHCP": "DHCP",
+                "Static": "Static",
+                "Disabled": "Disabled"
+            }
+        },
+        "Dhcp": {
+            "Headline": "DHCP lease information",
+            "Empty": {
+                "Headline": "DHCP information",
+                "Description": "No DHCP lease information available"
+            },
+            "Fields": {
+                "Broadcast": "Broadcast",
+                "Server": "DHCP server",
+                "LeaseAcquired": "Lease acquired",
+                "LeaseExpires": "Lease expires"
+            }
+        },
+        "IPv6": {
+            "Headline": "IPv6 information",
+            "Empty": {
+                "Headline": "IPv6 information",
+                "Description": "No IPv6 addresses configured"
+            }
+        },
+        "IPv6Card": {
+            "Title": "IPv6 information",
+            "LinkLocal": "Link-local",
+            "UniqueLocal": "Unique local (ULA)",
+            "Global": "Global",
+            "AddressesTitle": "IPv6 addresses",
+            "Address": "Address",
+            "ValidLifetime": "Valid lifetime",
+            "PreferredLifetime": "Preferred lifetime"
+        },
+        "IPv6Mode": {
+            "Title": "IPv6 mode",
+            "Description": "Configure the IPv6 mode",
+            "Options": {
+                "Slaac": "SLAAC",
+                "Disabled": "Disabled"
+            }
+        },
+        "SaveButton": "Save settings",
+        "RenewLease": {
+            "Title": "Renew DHCP lease",
+            "Description": "This will request a new IP address from your DHCP server. Your device may temporarily lose network connectivity during this process.",
+            "ConfirmText": "Renew lease",
+            "Button": "Renew DHCP lease"
+        },
+        "IPv4": {
+            "Address": "IP address",
+            "Netmask": "Netmask",
+            "Gateway": "Gateway",
+            "Placeholder": {
+                "Address": "Example: 192.168.1.100",
+                "Netmask": "Example: 255.255.255.0",
+                "Gateway": "Example: 192.168.1.1",
+                "DnsServer": "DNS server {{index}}"
+            },
+            "DnsServers": "DNS servers",
+            "AddDNS": "Add DNS",
+            "Remove": "Remove",
+            "Aria": {
+                "DnsServer": "DNS server {{index}}",
+                "RemoveDns": "Remove DNS server {{index}}"
+            },
+            "EnableDhcpServer": "Enable DHCP server"
+        }
+    },
+    "SettingsNetworkSharing": {
+        "Title": "Network sharing",
+        "Description": "Choose a sharing mode, review its requirements, and enable it when the device is ready.",
+        "RequirementsTitle": "To enable this mode, you need",
+        "Recommended": "Recommended",
+        "Required": "Required",
+        "Active": "Active",
+        "Pending": "Pending",
+        "RequirementReady": "Ready",
+        "RequirementPending": "Needs setup",
+        "IneffectiveDescription": "Network sharing is pending, and will take effect once the following requirements are met.",
+        "RouterReconnectNotice": "You may need to reconnect to the hotspot to access the network.",
+        "Diagram": {
+            "Wan": "WAN",
+            "Lan": "LAN"
+        },
+        "Requirements": {
+            "WlanAp": "Set WLAN to AP mode",
+            "WlanStation": "Set WLAN to station mode",
+            "EthernetEnabled": "Enable Ethernet",
+            "EthernetStatic": "Configure Ethernet with a static IP",
+            "DhcpRecommended": "Enable DHCP server"
+        },
+        "Actions": {
+            "ConfigureWlan": "Open WLAN settings",
+            "ConfigureEthernet": "Open Network settings",
+            "ToggleMode": "Toggle this mode"
+        },
+        "Modes": {
+            "Router": {
+                "Title": "Wireless router mode",
+                "Description": "Share the Ethernet internet connection through the WLAN hotspot."
+            },
+            "Receiver": {
+                "Title": "Wireless receiver mode",
+                "Description": "Share the connected WLAN network to other hosts on Ethernet."
+            },
+            "Bridge": {
+                "Title": "Bridge mode",
+                "Description": "Bridge Ethernet and the WLAN hotspot into the same network."
+            }
+        }
+    },
+    "SettingsUpdate": {
+        "Title": "Firmware update",
+        "Description": "Get latest features and improvements",
+        "ErrorPrefix": "Error:",
+        "UpdateSuccessful": {
+            "Title": "Update successful, reboot required",
+            "Description": "Firmware update completed successfully. Please reboot your device."
+        },
+        "Reboot": "Reboot",
+        "InProgress": {
+            "Title": "Update in progress",
+            "Description": "An update is currently in progress. Please wait until it completes."
+        },
+        "CancelUpdate": "Cancel update",
+        "Failed": {
+            "Title": "Update failed",
+            "Description": "Error: {{error}}"
+        },
+        "Retry": "Retry",
+        "Checking": {
+            "Title": "Checking for updates...",
+            "Description": "Please wait while we check for updates."
+        },
+        "UpdateToCustom": {
+            "Title": "Update to custom version",
+            "NoAdditional": "No additional versions available"
+        },
+        "StartUpdate": "Start update",
+        "UpdateAvailable": {
+            "Title": "Update available",
+            "Description": "New version {{version}} is available. Current version: {{current}}"
+        },
+        "UpdateNow": "Update now",
+        "UpToDate": {
+            "Title": "Up to date",
+            "Description": "Your device is up to date. Current version: {{current}}"
+        },
+        "CheckAgain": "Check again",
+        "CustomPath": {
+            "Placeholder": "Image path in the device file store (e.g. media/update.img)"
+        },
+        "Table": {
+            "Headers": {
+                "Version": "Version",
+                "Type": "Type",
+                "Published": "Published"
+            },
+            "NoAlternativeVersions": "No alternative versions available."
+        },
+        "Status": {
+            "NotInProgress": "Update not in progress.",
+            "Downloading": "Downloading...",
+            "Writing": "Writing..."
+        },
+        "Log": "Log",
+        "Advanced": {
+            "Title": "Advanced",
+            "NoSwitch": {
+                "Title": "No switch A/B partitions",
+                "Description": "Do not switch active partition after update. For testing purposes."
+            },
+            "CustomImage": {
+                "Title": "Custom image",
+                "Description": "Update from a firmware image file in the device file store."
+            },
+            "MoreVersions": {
+                "Title": "More versions",
+                "Description": "Update firmware of testing versions or alternative types."
+            },
+            "CancelSuccessful": {
+                "Title": "Cancel a successful update",
+                "Button": "Cancel"
+            }
+        },
+        "UpdateStarted": "Update started",
+        "Canceled": "Update canceled",
+        "NoFirmwareSelected": "No firmware update selected.",
+        "KeepPowered": "Please don't turn off your device...",
+        "ViewDetails": "View details"
+    },
+    "SettingsVideo": {
+        "Title": "Video input",
+        "Description": "Choose the capture input and the EDID each input presents to the computer",
+        "EdidLibrary": {
+            "Title": "EDID library",
+            "Description": "Choose separate EDIDs for HD Video and VGA.",
+            "CreateButton": "Create EDID",
+            "NewEdidName": "New EDID",
+            "UploadButton": "Upload EDID",
+            "BuiltinBadge": "Built-in",
+            "HdmiGroupTitle": "HD Video",
+            "VgaGroupTitle": "VGA",
+            "LiveBadge": "In use",
+            "AppliedHdmiSuccess": "Applied to HD Video slot: {{label}}",
+            "AppliedVgaSuccess": "Applied to VGA slot: {{label}}",
+            "AudioCapability": "Audio",
+            "NoAudioCapability": "No audio",
+            "EditAria": "Edit",
+            "DeleteAria": "Delete",
+            "DeletedSuccess": "Deleted EDID: {{label}}",
+            "DeleteConfirmTitle": "Delete EDID?",
+            "DeleteConfirmDescription": "Are you sure you want to delete \"{{label}}\"? This action cannot be undone.",
+            "DeleteConfirmButton": "Delete",
+            "ByteCount": "{{count}} bytes",
+            "InvalidBadge": "Invalid",
+            "ApplyError": "EDID not applied: {{error}}"
+        },
+        "EdidForm": {
+            "CreateTitle": "Create EDID",
+            "UploadTitle": "Upload EDID",
+            "EditTitle": "Edit EDID",
+            "CreateDescription": "Configure the display identity, resolution, refresh rate, and capabilities advertised to the connected computer.",
+            "UploadDescription": "Select an EDID file or paste its hex, then save it.",
+            "EditDescription": "Update the settings below, then save your changes.",
+            "Name": "Name",
+            "NameDescription": "Name shown in the EDID library.",
+            "Input": "Signal source",
+            "InputDescription": "Signal source this EDID is used with.",
+            "DisplayTitle": "Display",
+            "DisplayDescription": "Resolution, refresh rate, and physical size advertised to the connected computer.",
+            "Mode": "Mode",
+            "ModeDescription": "VGA timing sent to the connected computer.",
+            "SearchMode": "Search mode...",
+            "NoMatchingMode": "No matching mode.",
+            "Resolution": "Resolution",
+            "ResolutionDescription": "Width and height in pixels.",
+            "PhysicalSize": "Physical size (cm)",
+            "PhysicalSizeDescription": "Visible screen area of the display.",
+            "Fps": "Refresh rate (Hz)",
+            "FpsDescription": "Refresh rate sent to the connected computer.",
+            "Manufacturer": "Manufacturer (3 letters)",
+            "ManufacturerDescription": "PNP manufacturer code shown to the connected computer.",
+            "Model": "Model",
+            "ModelDescription": "Model name shown to the connected computer.",
+            "CapabilitiesTitle": "Capabilities",
+            "CapabilitiesDescription": "Color and audio formats advertised to the connected computer.",
+            "Yuv444": "YUV 4:4:4",
+            "Yuv444Description": "Advertise YUV 4:4:4 color over HD Video.",
+            "Yuv420": "YUV 4:2:0",
+            "Yuv420Description": "Advertise YUV 4:2:0 color over HD Video.",
+            "Audio": "Audio",
+            "AudioDescription": "Advertise stereo audio over HD Video.",
+            "DataTitle": "EDID data",
+            "DataDescription": "Select an EDID file or paste its hexadecimal bytes.",
+            "SelectFile": "Click to select an EDID file",
+            "SupportedFiles": "Supported formats: HEX (text), BIN, EDID",
+            "Hex": "EDID hex",
+            "HexDescription": "Spaces and blank lines are allowed.",
+            "CheckOutput": "EDID decode output",
+            "DecodeResult": "EDID decode result:",
+            "DecodeOk": "OK",
+            "DecodeWarning": "Warning",
+            "DecodeFail": "Fail",
+            "DecodeDetails": "Show the full decode output",
+            "DecodeMore": "and {{count}} more",
+            "ColorWarning": "This EDID's color characteristics are not the standard sRGB primaries, which may cause incorrect colors.",
+            "ColorDepthWarning": "This EDID advertises color depths above 8 bits, which may cause incorrect colors or no video.",
+            "CheckExitStatus": "EDID parser exited with status {{code}}.",
+            "Save": "Save",
+            "SaveAsCopy": "Save as a copy",
+            "CopySuffix": " (copy)",
+            "Cancel": "Cancel",
+            "NameTooLong": "Name is too long.",
+            "NameInvalidCharacters": "Name contains invalid characters: {{characters}}",
+            "NameExists": "An EDID with this name already exists.",
+            "NameRequired": "Name is required.",
+            "HexRequired": "EDID hex is required.",
+            "HexInvalid": "EDID hex is not valid.",
+            "WidthInvalid": "Width must be at least 640, in steps of 8.",
+            "HeightInvalid": "Height must be at least 480.",
+            "FpsInvalid": "Refresh rate must be at least 24 Hz.",
+            "PhysicalSizeInvalid": "Physical size must be 1–255 cm.",
+            "ModeTooLarge": "Resolution must not exceed 4K (e.g. 3840×2160 @ 30 Hz, 1920×1080 @ 60 Hz).",
+            "MaxRefresh": "Above device capability, max: {{max}} Hz (e.g. {{resolution}} @ {{max}} Hz, 1920×1080 @ 60 Hz).",
+            "NotFound": "The EDID you tried to edit is no longer available.",
+            "SavedSuccess": "Saved EDID: {{name}}",
+            "SavedCopySuccess": "Saved a copy: {{name}}"
+        },
+        "VideoInput": {
+            "Title": "Video input",
+            "Description": "Decide which EDID to use. If LeafKVM VGA adapter is used, select \"VGA\" or \"Auto\".",
+            "Current": "(currently {{input}})",
+            "Auto": "Auto",
+            "Hdmi": "HD Video",
+            "Vga": "VGA"
+        }
+    },
+    "SettingsEncoding": {
+        "Title": "Encoding",
+        "Description": "Adjust image quality and network bandwidth usage for the video stream.",
+        "CheckingCapability": "Checking browser support…",
+        "Mode": {
+            "Title": "Mode",
+            "Best": "Adaptive",
+            "Minimal": "Low data usage",
+            "BestDescription": "Automatically adjusts bitrate to network conditions, keeping video smooth while maximizing image quality.",
+            "MinimalDescription": "Uses a fixed target bitrate and sends almost no data when the screen is static.",
+            "Description": "Choose the bitrate control mode."
+        },
+        "Codecs": {
+            "Title": "Video encoder",
+            "Auto": "Auto",
+            "Description": "Choose the video codec. Auto prefers H.265 unless a client is incompatible. With a fixed codec, incompatible browsers cannot display video.",
+            "Unsupported": "This browser cannot decode H.265."
+        },
+        "Bitrate": {
+            "MaxTitle": "Maximum bitrate",
+            "TargetTitle": "Target bitrate",
+            "MaxDescription": "Upper limit for adaptive bitrate. With good network conditions, the bitrate approaches this value.",
+            "FixedDescription": "The encoder's target bitrate. The bitrate will be lower when the screen is static or changes little.",
+            "Enter": "Enter Mbit/s or choose a preset",
+            "Range": "Enter a value from 0.1 to 60 Mbit/s."
+        },
+        "Chroma444": {
+            "Title": "4:4:4 chroma",
+            "Description": "Improves colored text and thin lines, but slightly increases latency and computing resource usage. Requires Chrome and only activates automatically for video input up to 1080p at 60 fps.",
+            "Unsupported": "This browser cannot display 4:4:4.",
+            "Minimal": "4:4:4 is unavailable in low data usage mode.",
+            "Inactive": "Enabled, but inactive: every connected viewer must support 4:4:4, and video input must be up to 1080p at 60 fps.",
+            "Lagging": "4:4:4 may be causing lag in this browser. Turn it off here if the video stutters or falls behind."
+        },
+        "InUse": {
+            "Title": "Current encoding parameters",
+            "Description": "The encoder and bitrate parameters currently in use.",
+            "Loading": "Waiting for data…",
+            "Idle": "No clients are connected.",
+            "Codec": "Encoder",
+            "NoCommonCodec": "No common codec. Adjust the shared codec settings or use a different browser.",
+            "Bitrate": "Target bitrate",
+            "Chroma444": "4:4:4",
+            "Viewers": "Connected clients",
+            "NoSignal": "No video signal input."
+        }
+    },
+    "SettingsWlan": {
+        "Title": "WLAN",
+        "Description": "Configure wireless network connection of the device",
+        "Options": {
+            "Station": "Station",
+            "Ap": "AP",
+            "Disabled": "Disabled"
+        },
+        "Mode": {
+            "Title": "Mode",
+            "Description": "Adjust the mode of the WLAN adapter"
+        }
+    },
+    "SettingsWlanAp": {
+        "SSID": "SSID",
+        "SSIDDescription": "SSID of the AP",
+        "Placeholder": {
+            "EnterSSID": "Enter SSID",
+            "EnterPSK": "Enter PSK"
+        },
+        "Band": "Band",
+        "BandDescription": "Band of the AP",
+        "PSK": "PSK",
+        "PSKDescription": "PSK of the AP",
+        "Save": "Save"
+    },
+    "SettingsWlanStation": {
+        "ConnectFailed": "Could not connect to {{ssid}}",
+        "WrongCredentials": "The password is incorrect.",
+        "ConnectTimedOut": "The connection timed out.",
+        "CheckCredentials": "The connection failed. Check the password and try again.",
+        "Scanning": "Scanning…",
+        "Band": {
+            "Both": "5GHz / 2.4GHz",
+            "5Ghz": "5GHz",
+            "2_4Ghz": "2.4GHz",
+            "Unknown": "Unknown band"
+        },
+        "Placeholder": {
+            "Username": "Username",
+            "Password": "Password",
+            "Key": "Key"
+        },
+        "Titles": {
+            "Connected": "Connected network",
+            "Saved": "Saved networks",
+            "Available": "Available networks"
+        }
+    },
+    "VirtualMedia": {
+        "Common": {
+            "cancel": "Cancel",
+            "back": "Back",
+            "select": "Select"
+        },
+        "UrlView": {
+            "title": "Mount from URL",
+            "description": "Mount an image directly from network without downloading",
+            "imageUrlLabel": "Image URL",
+            "recentUrls": "Recently mounted",
+            "clearRecentUrls": "Clear history",
+            "mountButton": "Mount URL",
+            "popularImages": "Recommended images",
+            "catalogLoading": "Loading the image list…",
+            "catalogUnavailable": "Couldn't load the image list ({{error}}). You can still enter a URL above.",
+            "catalogStale": "Couldn't refresh the image list; showing the saved copy.",
+            "officialSource": "Official",
+            "useSource": "Use",
+            "probePing": "Ping {{ping}} ms",
+            "probeNotChecked": "Not tested further: slower than the five fastest",
+            "probeNoAnswer": "No answer",
+            "probeFailed": "Unreachable",
+            "probeNoRanges": "No ranges",
+            "probeUnavailable": "Couldn't test the sites: {{error}}",
+            "downloadToStorage": "Download image to storage instead"
+        },
+        "DeviceFileView": {
+            "title": "Mount from internal storage",
+            "description": "Select an image to mount from the device internal storage",
+            "noImagesAvailable": "No images available",
+            "uploadPrompt": "Upload an image to start virtual media mounting.",
+            "uploadNewImage": "Upload a new image",
+            "delete": "Delete",
+            "continueUpload": "Continue uploading",
+            "deleteConfirmation": "Are you sure you want to delete {{filename}}?",
+            "uploadInterrupted": "Upload interrupted",
+            "uploadInterruptedTooltip": "Click \"Continue uploading\" and pick the same file to resume this upload.",
+            "mountFile": "Mount file",
+            "createBlankDisk": "Create blank disk image",
+            "inDrive": "Mounted",
+            "inDriveEjected": "Ejected",
+            "download": "Download",
+            "downloadBlocked": "Please unmount the disk first.",
+            "deleteBlocked": "Unmount the disk before deleting it.",
+            "storageUsage": "{{free}} of {{total}} free",
+            "dropHint": "Drag and drop an image here to upload it",
+            "dropOrClickPrompt": "Drag and drop an image here, or click to choose one",
+            "dropToUpload": "Drop the file to upload it to internal storage",
+            "downloadFromUrl": "Download an image from a URL",
+            "downloadRunning": "A download is already running",
+            "uploadWaitsForDownload": "Uploads wait until the download finishes",
+            "downloading": "Downloading",
+            "downloadInterrupted": "Download interrupted",
+            "downloadInterruptedTooltip": "Click \"Resume download\" to continue downloading it from {{url}}",
+            "resumeDownload": "Resume download"
+        },
+        "UploadFileView": {
+            "title": "Upload new image",
+            "description": "Select an image file to upload to device internal storage",
+            "continueUploadDescription": "Continue uploading \"{{filename}}\"",
+            "selectFile": "Click to select a file, or drop one here",
+            "selectFileForContinue": "Click to select \"{{filename}}\"",
+            "wrongResumeFile": "Please select the file \"{{filename}}\" to continue the upload.",
+            "supportedFormats": "Supported formats: ISO, IMG",
+            "uploading": "Uploading {{filename}}",
+            "calculatingSpeed": "Calculating...",
+            "uploadSuccessful": "Upload successful",
+            "uploadedSuccessfullyMessage": "has been uploaded",
+            "errorPrefix": "Error:",
+            "cancelUpload": "Cancel upload",
+            "backToOverview": "Back to overview",
+            "notEnoughSpace": "Not enough free space for this file ({{size}} needed, {{free}} free)."
+        },
+        "DownloadPanel": {
+            "downloading": "Downloading {{filename}}",
+            "failed": "Downloading {{filename}} failed",
+            "cancel": "Cancel the download",
+            "cancelConfirmation": "Stop downloading {{filename}}? What was downloaded so far is deleted.",
+            "dismiss": "Dismiss; the list can resume it later",
+            "retry": "Retry",
+            "discard": "Discard"
+        },
+        "DownloadView": {
+            "title": "Download image",
+            "description": "The device downloads the image into its internal storage",
+            "downloadButton": "Download"
+        },
+        "ErrorView": {
+            "title": "Mount error",
+            "description": "An error occurred while attempting to mount the media. Please try again.",
+            "tryAgain": "Try again"
+        },
+        "DisabledView": {
+            "title": "Virtual media disabled",
+            "description": "Virtual media mounting is currently disabled.",
+            "enablePrompt": "To enable virtual media, click the button below.",
+            "enableButton": "Enable virtual media"
+        },
+        "UsbModeSelector": {
+            "label": "Mount options",
+            "cdDvd": "CD/DVD",
+            "diskReadOnly": "Disk (read-only)",
+            "diskReadWrite": "Disk (read-write)",
+            "allowWrites": "Allow writes"
+        },
+        "MountPopover": {
+            "description": "Mount an image to boot from or install an operating system.",
+            "noMountedMedia": "No mounted media",
+            "addFileToStart": "Add a file to get started",
+            "deviceStorage": "Device storage",
+            "mountFrom": "Mount from",
+            "network": "Network",
+            "storage": "Storage",
+            "inserted": "Inserted",
+            "ejectedByTarget": "Ejected by the target",
+            "inUse": "In use by the target",
+            "ejectedByTargetHint": "The target computer ejected the medium. Click \"Insert again\" to give it back, or \"Dismiss\" to empty the drive.",
+            "eject": "Eject",
+            "dismiss": "Dismiss",
+            "insertAgain": "Insert again"
+        },
+        "MediaStats": {
+            "summaryRead": "{{rate}} MB/s to target, {{total}} MiB read",
+            "summaryWrite": "{{rate}} MB/s from target, {{total}} MiB written",
+            "errorCount_one": "{{count}} error",
+            "errorCount_other": "{{count}} errors",
+            "toggleDetails": "Transfer details",
+            "read": "Read by target",
+            "written": "Written by target",
+            "pendingWrites": "Target writes",
+            "notFlushed": "Not flushed yet",
+            "flushed": "Flushed",
+            "errors": "Target errors",
+            "errorsValue": "{{reads}} reads, {{writes}} writes",
+            "since": "Inserted at",
+            "fromServer": "From server",
+            "requests": "HTTP requests",
+            "requestsValue": "{{count}}, {{inFlight}} in flight, {{errors}} failed",
+            "cache": "Cache",
+            "cacheValue": "{{used}} / {{budget}} MiB, {{runs}} runs",
+            "evictions": "Evictions",
+            "roundTrip": "Latency",
+            "linkRate": "Link rate",
+            "runCap": "Run cap",
+            "lastError": "Last error at {{time}}: {{error}}"
+        },
+        "BusyConfirm": {
+            "title": "Disk in use",
+            "description": "The target is using this disk, and data it has not finished writing may be lost. If you can, eject it safely on the target first.",
+            "actionEject": "Eject anyway"
+        },
+        "CreateDiskView": {
+            "title": "Create blank disk",
+            "description": "Create a blank disk image in the device storage",
+            "nameLabel": "File name",
+            "sizeLabel": "Size",
+            "formatHint": "Format the disk on the target computer before use.",
+            "createButton": "Create",
+            "invalidName": "Enter a file name without \"/\".",
+            "nameExists": "A file with this name already exists.",
+            "tooSmall": "The size must be at least 2 MiB.",
+            "tooLarge": "Not enough free space ({{free}} free)."
+        },
+        "Filesystem": {
+            "unformatted": "Unformatted",
+            "unknown": "Unknown filesystem"
+        }
+    },
+    "SettingsVpn": {
+        "Title": "VPN settings",
+        "Description": "Use VPN services to securely connect to your device remotely",
+        "Tailscale": "Tailscale",
+        "AcceptRoutes": {
+            "Title": "Accept routes",
+            "Description": "Use the subnet routes other devices in the tailnet advertise (--accept-routes)"
+        },
+        "AcceptDns": {
+            "Title": "Accept DNS",
+            "Description": "Use the tailnet's DNS settings, MagicDNS names included (--accept-dns)"
+        },
+        "InstallTailscale": "Install Tailscale",
+        "InstallDescription": "Download and install Tailscale VPN on your device",
+        "GoBack": "Go back",
+        "InstallOrUpdate": "Install or update Tailscale",
+        "Cancel": "Cancel",
+        "DownloadSource": "Download source",
+        "DownloadSourceDescription": "Download the latest release or use a package URL",
+        "DownloadSourceOfficial": "Tailscale Official",
+        "DownloadSourceAccelerated": "LeafKVM CDN Accelerated",
+        "CustomUrlPlaceholder": "https://.../tailscale_1.x.y_arm64.tgz",
+        "CustomUrlHint": "Or paste a custom package URL above",
+        "UseCustomUrl": "Use custom URL",
+        "Status": "Status",
+        "Downloading": "Downloading",
+        "Unknown": "Unknown",
+        "InstallStarted": "Tailscale installation started",
+        "InstallCancelled": "Installation cancelled",
+        "Up": "Up",
+        "Down": "Down",
+        "Logout": "Logout",
+        "LogoutConfirm": "Are you sure you want to log out of Tailscale?",
+        "ReinstallOrUpdate": "Reinstall or update",
+        "LoadingStatus": "Loading Tailscale status...",
+        "DaemonNotAnswering": "The Tailscale daemon is running but is not answering. It may still be starting up.",
+        "Version": "Version",
+        "Hostname": "Hostname",
+        "User": "User",
+        "KeyExpiry": "Key expiry",
+        "TailscaleIPs": "Tailscale IPs",
+        "HealthWarnings": "Health warnings",
+        "ErrorFetchingStatus": "Error fetching Tailscale status",
+        "ServiceDisabledTitle": "Tailscale service is turned off",
+        "ServiceDisabledDescription": "The Tailscale daemon is not running and will stay off after a reboot. The installation and its login are kept — turn the service back on to use your tailnet. Installing or updating also turns it back on.",
+        "DaemonInactiveTitle": "Tailscale daemon is not running",
+        "DaemonInactiveDescription": "Tailscale is installed, but its background service is currently stopped.",
+        "StartService": "Start Tailscale Service",
+        "EnableService": "Turn on service",
+        "Command": {
+            "Title": "Tailscale command",
+            "Running": "Running...",
+            "Success": "Success",
+            "ExitCode": "Exit code: {{code}}",
+            "Stop": "Stop"
+        }
+    },
+    "InfoBar": {
+        "LatencyStats": "Round-trip latency. Click for connection stats.",
+        "Chroma444Lag": {
+            "Admin": "4:4:4 may be causing lag in this browser. It can be turned off in the encoding settings.",
+            "Viewer": "4:4:4 may be causing lag in this browser. An administrator can turn it off in the encoding settings."
+        },
+        "VideoSize": "Video size",
+        "Pointer": "Pointer",
+        "LastMove": "Last move",
+        "UsbState": "USB state",
+        "HdmiState": "HD Video state",
+        "CapsLock": "Caps Lock",
+        "NumLock": "Num Lock",
+        "ScrollLock": "Scroll Lock",
+        "Compose": "Compose",
+        "Kana": "Kana",
+        "PasteMode": "Paste mode:",
+        "PasteEnabled": "Enabled",
+        "HdmiStates": {
+            "ready": "Ready",
+            "connecting": "Connecting",
+            "no_signal": "No signal",
+            "no_lock": "Not locked",
+            "out_of_range": "Out of range"
+        }
+    },
+    "StreamInfo": {
+        "AutoBitrate": "{{bitrate}} (auto)",
+        "NoCommonCodec": "Stopped: no common codec"
+    },
+    "PasteModal": {
+        "Stop": "Stop",
+        "Resume": "Resume",
+        "Pause": "Pause",
+        "Description": "Paste text from your client to the remote host",
+        "PasteFromHost": "Paste from host",
+        "DelayBetweenKeys": "Delay between keys",
+        "DelayMustBeBetween": "Delay must be between 50 and 65534",
+        "InvalidCharactersWarning": "The following characters won't be pasted: {{chars}}",
+        "SendingTextUsing": "Sending text using keyboard layout: {{layout}}",
+        "ConfirmPaste": "Confirm paste"
+    },
+    "MacroBar": {
+        "Title": "Macros",
+        "Pin": "Pin the macro bar",
+        "Unpin": "Unpin the macro bar",
+        "Empty": "No macros yet.",
+        "Manage": "Manage macros",
+        "Add": "Add macro"
+    },
+    "StatusPopover": {
+        "Video": "Video",
+        "Hdmi5v": "HD Video +5V",
+        "Resolution": "Resolution",
+        "RefreshRate": "Refresh rate",
+        "ColorFormat": "Color format",
+        "BitDepth": "Bit depth",
+        "ColorSpace": "Color space",
+        "Range": "Range",
+        "RangeLimited": "Limited",
+        "RangeFull": "Full",
+        "PixelClock": "Pixel clock",
+        "Edid": "EDID",
+        "Address": "IP Address",
+        "Ssid": "SSID",
+        "Rssi": "RSSI",
+        "Gateway": "Gateway",
+        "Ethernet": "Ethernet",
+        "OpenSettings": "Open settings",
+        "Connected": "Connected",
+        "NotConnected": "Not connected",
+        "Connecting": "Connecting",
+        "Configuring": "Configuring",
+        "Disabled": "Disabled",
+        "Hotspot": "Hotspot"
+    },
+    "USBStateStatus": {
+        "USB": "USB",
+        "Connected": "Connected",
+        "Connecting": "Connecting",
+        "Disconnected": "Disconnected",
+        "LowPowerMode": "Low power mode",
+        "NotAttached": "Not attached",
+        "Attached": "Attached",
+        "Powered": "Powered",
+        "Reconnecting": "Reconnecting",
+        "Unauthenticated": "Unauthenticated",
+        "Default": "Default",
+        "Addressed": "Addressed",
+        "Configured": "Configured",
+        "Suspended": "Suspended",
+        "Closed": "Closed"
+    },
+    "ConnectionStats": {
+        "Connection": {
+            "Title": "Connection",
+            "Description": "The connection between the client and the LeafKVM."
+        },
+        "RoundTripTime": {
+            "Title": "Round-trip time",
+            "Description": "Round-trip time for the active ICE candidate pair between peers.",
+            "WebSocketDescription": "Round-trip time to the LeafKVM over the WebSocket connection."
+        },
+        "Video": {
+            "Title": "Video",
+            "Description": "The video stream from the LeafKVM to the client."
+        },
+        "NetworkStability": {
+            "Title": "Network stability",
+            "Badge": "Jitter",
+            "Description": "How steady the flow of inbound video packets is across the network.",
+            "WebSocketDescription": "Variation in video frame arrival intervals over the WebSocket connection."
+        },
+        "PlaybackDelay": {
+            "Title": "Playback delay",
+            "Badge": "Jitter buffer avg. delay",
+            "DecodeBadge": "Decode delay",
+            "Description": "Delay added by the jitter buffer to smooth playback when frames arrive unevenly.",
+            "WebSocketDescription": "Time from receiving a video frame to decoding and rendering it."
+        },
+        "PacketsLost": {
+            "Title": "Packet loss",
+            "Description": "Percentage of inbound video RTP packets lost."
+        },
+        "FramesDropped": {
+            "Title": "Frame drop rate",
+            "Description": "Percentage of video frames dropped due to congestion or decode errors."
+        },
+        "FramesPerSecond": {
+            "Title": "Frames per second",
+            "Description": "Number of inbound video frames displayed per second."
+        },
+        "Unit": {
+            "Milliseconds": " ms",
+            "Percent": "%",
+            "Fps": " fps",
+            "Kbps": " kbps"
+        },
+        "AutoBitrate": {
+            "Title": "Auto bitrate",
+            "Description": "Estimating link bandwidth, encoder target bitrate: {{target}}.",
+            "DescriptionWithEstimate": "Estimated link bandwidth: {{estimate}}, encoder target bitrate: {{target}}.",
+            "State": {
+                "Probing": "Probing",
+                "AtCeiling": "At ceiling",
+                "Adapting": "Adapting",
+                "Congested": "Congested"
+            }
+        },
+        "GradualRefresh": "Gradual refresh"
+    },
+    "ConnectionStatus": {
+        "Connecting": "Connecting",
+        "Disconnected": "Disconnected"
+    },
+    "Rebooted": {
+        "ResetInProgress": "Factory reset in progress...",
+        "RebootInProgress": "Reboot in progress...",
+        "PageRefreshNotice": "The page will refresh automatically once the device is back online.",
+        "ManualStatusCheck": "Please check the status of the device manually.",
+        "BootMenuInProgress": "Rebooting into loader mode...",
+        "BootMenuNotice": "Pick an option on the device screen. The page will refresh automatically once the device is back online."
+    },
+    "TransferProgress": {
+        "progress": "{{received}} of {{total}}",
+        "secondsLeft": "{{count}} s left",
+        "minutesLeft": "{{count}} min left",
+        "hoursLeft": "{{hours}} h {{minutes}} min left",
+        "reconnecting": "Connection lost, retrying ({{error}})"
+    },
+    "Errors": {
+        "OperationFailed": "Operation failed"
+    },
+    "VideoDiagnostics": {
+        "FailureRepeated": "{{reason}} ({{count}}x)",
+        "Stage": {
+            "NoEdid": "No EDID",
+            "NoSource": "No source",
+            "Connecting": "Connecting",
+            "WaitClock": "Waiting for signal",
+            "LinkSetup": "Setting up link",
+            "WaitInfoframe": "Waiting for format",
+            "WaitSync": "Waiting for timing",
+            "Locked": "Receiving video"
+        },
+        "Failure": {
+            "ClockLost": "Clock lost",
+            "LinkSetup": "Link setup failed",
+            "Infoframe": "Format keeps changing",
+            "NoSync": "Timing unstable",
+            "SyncLost": "Timing lost",
+            "BadTiming": "Unsupported timing",
+            "Format": "Unsupported pixel format"
+        }
+    },
+    "VideoOverlay": {
+        "NoCommonCodec": {
+            "Title": "No codec is supported by every viewer.",
+            "Description": "Adjust the shared codec in Encoding settings, or disconnect an incompatible viewer.",
+            "Settings": "Encoding settings"
+        },
+        "UnsupportedCodec": {
+            "Title": "This browser cannot display the configured {{codec}} stream.",
+            "Description": "Change the shared codec to Auto or H.264 to view video. This changes the setting for everyone."
+        }
+    },
+    "MacroActivity": {
+        "NamedMacro": "Macro “{{name}}”",
+        "Macro": "Macro",
+        "Running": "Running",
+        "Paused": "Paused",
+        "Starting": "Starting",
+        "Busy": "Currently active: {{activity}} ({{state}}). Stop it before starting another activity.",
+        "AnotherUser": "Another user is using the keyboard",
+        "AnotherUserBusy": "Another user is using the keyboard. Wait for them to finish."
+    },
+    "SettingsLicenses": {
+        "Title": "Open-Source Licenses",
+        "Description": "Software licenses and third-party notices for LeafKVM.",
+        "ViewButton": "View",
+        "SourceCodeTitle": "Source Code",
+        "Loading": "Loading..."
+    }
+}

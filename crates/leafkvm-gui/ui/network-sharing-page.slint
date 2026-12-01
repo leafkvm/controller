@@ -1,0 +1,445 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { CornerButton } from "corner-button.slint";
+import { ToggleSwitch } from "toggle-switch.slint";
+import { GlobalState, ActivePage, NetworkSharingModePage, NetworkSharingStatus, WlanStatus, EthernetStatus } from "global-state.slint";
+
+component RequirementRow inherits Rectangle {
+    in property <string> text;
+    in property <bool> ok;
+    in property <bool> recommended: false;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 2px;
+
+        Text {
+            width: 15px;
+            text: root.ok ? "✓" : "×";
+            color: root.ok ? #86efac : root.recommended ? #facc15 : #fca5a5;
+            font-size: 17px;
+            font-weight: 700;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: root.text;
+            color: white;
+            font-size: 15px;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+}
+
+component EndpointFigure inherits VerticalLayout {
+    in property <image> icon;
+    in property <string> label;
+
+    alignment: center;
+    spacing: 2px;
+    preferred-height: 40px;
+
+    Image {
+        source: root.icon;
+        width: 24px;
+        height: 24px;
+    }
+
+    Text {
+        text: root.label;
+        color: root.label == "" ? transparent : #a0a0a0;
+        font-size: 11px;
+        font-weight: 600;
+        horizontal-alignment: center;
+    }
+}
+
+component CenterFigure inherits VerticalLayout {
+    in property <image> icon;
+    in property <string> label: "";
+
+    alignment: center;
+    spacing: 2px;
+    preferred-height: 40px;
+
+    Image {
+        source: root.icon;
+        width: 24px;
+        height: 24px;
+    }
+
+    Text {
+        text: root.label;
+        color: root.label == "" ? transparent : #a0a0a0;
+        font-size: 11px;
+        font-weight: 600;
+        horizontal-alignment: center;
+    }
+}
+
+component SharingModePane inherits Rectangle {
+    in property <string> mode;
+    in property <NetworkSharingModePage> page;
+
+    in property <bool> is-router: mode == "EthToWifiRouter";
+    in property <bool> is-receiver: mode == "WifiToEth";
+    in property <bool> is-bridge: mode == "EthToWifiBridge";
+    in property <bool> is-configured: NetworkSharingStatus.sharing.configured-mode == mode;
+    in property <bool> is-effective: NetworkSharingStatus.sharing.effective-mode == mode;
+    in property <bool> status-matches: NetworkSharingStatus.sharing.matches;
+    in property <string> status-text:
+        is-configured ? (status-matches ? @tr("Active") : @tr("Pending")) : @tr("Off");
+    in property <brush> status-color:
+        !is-configured ? #9ca3af : status-matches ? #86efac : #fca5a5;
+
+    VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 6px;
+        padding-bottom: 10px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            padding-left: 2px;
+            padding-right: 2px;
+            Text {
+                text: root.is-router ? @tr("Wireless Router Mode") : root.is-receiver ? @tr("Wireless Receiver Mode") : @tr("Bridge Mode");
+                color: white;
+                font-size: 20px;
+                font-weight: 600;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            // The USB page's switch; a refused change springs back when
+            // the server re-pushes the configured mode.
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 44px;
+                    height: 24px;
+                    ToggleSwitch {
+                        checked: root.is-configured;
+                    }
+                    TouchArea {
+                        // A finger-sized target around the small pill.
+                        x: -10px;
+                        y: -10px;
+                        width: parent.width + 20px;
+                        height: parent.height + 20px;
+                        clicked => {
+                            GlobalState.network-sharing-page = root.page;
+                            NetworkSharingStatus.set-enabled(!root.is-configured);
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 3px;
+            alignment: start;
+
+            VerticalLayout {
+                width: 96px;
+                vertical-stretch: 1;
+                alignment: LayoutAlignment.stretch;
+                spacing: 4px;
+                // Down to the top of the Required glyphs.
+                padding-top: 5px;
+
+                // The illustration on a card, its top level with the
+                // Required heading; the status stays under it.
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: #1f1f1f;
+                    border-radius: 8px;
+
+                    VerticalLayout {
+                        alignment: start;
+                        padding-top: 8px;
+                        padding-left: 4px;
+                        padding-right: 4px;
+                        spacing: 6px;
+
+                        Rectangle {
+                            height: root.is-bridge ? 28px : 46px;
+
+                            if !root.is-bridge : HorizontalLayout {
+                                alignment: center;
+                                spacing: 6px;
+
+                                EndpointFigure {
+                                    icon: @image-url("resources/icons/MdSettingsEthernet24.png");
+                                    label: root.is-router ? @tr("WAN") : @tr("LAN");
+                                }
+
+                                Text {
+                                    text: root.is-router ? "->" : "<-";
+                                    color: #9a9a9a;
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    vertical-alignment: center;
+                                }
+
+                                EndpointFigure {
+                                    icon: @image-url("resources/icons/MdOutlineWifi24.png");
+                                    label: root.is-router ? @tr("LAN") : @tr("WAN");
+                                }
+                            }
+
+                            if root.is-bridge : HorizontalLayout {
+                                alignment: center;
+                                spacing: 6px;
+
+                                EndpointFigure {
+                                    icon: @image-url("resources/icons/MdSettingsEthernet24.png");
+                                    label: "";
+                                }
+
+                                CenterFigure {
+                                    icon: @image-url("resources/icons/TbBuildingBridge224.png");
+                                    label: "";
+                                }
+
+                                EndpointFigure {
+                                    icon: @image-url("resources/icons/MdOutlineWifi24.png");
+                                    label: "";
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: root.is-router ? @tr("Share Ethernet to the WLAN hotspot.") :
+                                root.is-receiver ? @tr("Share WLAN network to Ethernet.") :
+                                @tr("Bridge Ethernet and the WLAN hotspot.");
+                            color: #a0a0a0;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                            horizontal-alignment: center;
+                        }
+                }
+                }
+
+                HorizontalLayout {
+                    height: 15px;
+                    alignment: center;
+                    spacing: 5px;
+                    
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 6px;
+                            height: 6px;
+                            border-radius: self.width / 2;
+                            background: root.status-color;
+                        }
+                    }
+
+                    Text {
+                        text: root.status-text;
+                        color: root.status-color;
+                        font-size: 14px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                spacing: 4px;
+                alignment: start;
+                padding-top: 2px;
+
+                Text {
+                    text: @tr("Required");
+                    color: #9a9a9a;
+                    font-size: 16px;
+                    font-weight: 600;
+                }
+
+                if root.is-router || root.is-bridge : RequirementRow {
+                    text: @tr("WLAN in AP mode");
+                    ok: WlanStatus.wlan.mode == "AP";
+                }
+
+                if root.is-receiver : RequirementRow {
+                    text: @tr("WLAN in Station mode");
+                    ok: WlanStatus.wlan.mode == "Station";
+                }
+
+                RequirementRow {
+                    text: @tr("Enable Ethernet");
+                    ok: EthernetStatus.ethernet.addr-mode != "None";
+                }
+
+                if root.is-receiver : RequirementRow {
+                    text: @tr("Set static Ethernet IP");
+                    ok: EthernetStatus.ethernet.addr-mode == "Static";
+                }
+
+                if root.is-receiver : Text {
+                    text: @tr("Recommended");
+                    color: #9a9a9a;
+                    font-size: 16px;
+                    font-weight: 600;
+                }
+
+                if root.is-receiver : RequirementRow {
+                    text: @tr("Enable DHCP server");
+                    ok: EthernetStatus.ethernet.static-settings.dhcp-server;
+                    recommended: true;
+                }
+            }
+        }
+    }
+}
+
+export component NetworkSharingPage inherits Rectangle {
+    background: black;
+    width : 320px;
+    height: 240px;
+
+    in-out property <NetworkSharingModePage> selected-page: GlobalState.network-sharing-page;
+    property <int> mode-index:
+        selected-page == NetworkSharingModePage.WifiToEth ? 1 :
+        selected-page == NetworkSharingModePage.EthToWifiBridge ? 2 : 0;
+
+    VerticalLayout {
+        HorizontalLayout {
+            alignment: LayoutAlignment.stretch;
+            CornerButton {
+                width: 50px;
+                height: 40px;
+                icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+                clicked => {
+                    GlobalState.page = ActivePage.MainPage;
+                }
+            }
+
+            Text {
+                horizontal-stretch: 1;
+                font-size: 22px;
+                font-weight: 500;
+                text: @tr("Network Sharing");
+                vertical-alignment: center;
+                horizontal-alignment: left;
+                color: white;
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+
+            sgr := SwipeGestureHandler {
+                handle-swipe-right: root.mode-index > 0;
+                handle-swipe-left: root.mode-index < 2;
+                swiped => {
+                    if self.current-position.x > self.pressed-position.x + self.width / 4 {
+                        if root.mode-index == 1 {
+                            root.selected-page = NetworkSharingModePage.EthToWifiRouter;
+                        } else if root.mode-index == 2 {
+                            root.selected-page = NetworkSharingModePage.WifiToEth;
+                        }
+                    } else if self.current-position.x < self.pressed-position.x - self.width / 4 {
+                        if root.mode-index == 0 {
+                            root.selected-page = NetworkSharingModePage.WifiToEth;
+                        } else if root.mode-index == 1 {
+                            root.selected-page = NetworkSharingModePage.EthToWifiBridge;
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                property <length> position: -root.mode-index * root.width;
+                animate position {
+                    duration: 200ms;
+                    easing: ease-in-out;
+                }
+                property <length> swipe-offset;
+                x: position + swipe-offset;
+                states [
+                    swiping when sgr.swiping: {
+                        swipe-offset: sgr.current-position.x - sgr.pressed-position.x;
+                        out {
+                            animate swipe-offset {
+                                duration: 200ms;
+                                easing: ease-in-out;
+                            }
+                        }
+                    }
+                ]
+
+                SharingModePane {
+                    width: root.width;
+                    mode: "EthToWifiRouter";
+                    page: NetworkSharingModePage.EthToWifiRouter;
+                }
+
+                SharingModePane {
+                    width: root.width;
+                    mode: "WifiToEth";
+                    page: NetworkSharingModePage.WifiToEth;
+                }
+
+                SharingModePane {
+                    width: root.width;
+                    mode: "EthToWifiBridge";
+                    page: NetworkSharingModePage.EthToWifiBridge;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 12px;
+            alignment: center;
+            spacing: 5px;
+
+            Rectangle {
+                width: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 10px;
+                        height: 10px;
+                        source: @image-url("resources/icons/MdKeyboardArrowLeft17.png");
+                        opacity: root.mode-index > 0 ? 0.45 : 0.18;
+                    }
+                }
+            }
+
+            for index in 3: VerticalLayout{
+                height: parent.height;
+                alignment: center;
+                Rectangle {
+                    width: index == root.mode-index ? 10px : 5px;
+                    height: 5px;
+                    border-radius: self.width / 2;
+                    background: index == root.mode-index ? #ffffff : #5f5f5f;
+                }
+            }
+
+            Rectangle {
+                width: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 10px;
+                        height: 10px;
+                        source: @image-url("resources/icons/MdKeyboardArrowRight17.png");
+                        opacity: root.mode-index < 2 ? 0.45 : 0.18;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "input": "hdmi",
+  "width_px": 1920,
+  "height_px": 1080,
+  "width_cm": 53,
+  "height_cm": 30,
+  "fps": 60,
+  "color": [
+    "rgb",
+    "yuv444",
+    "yuv420"
+  ],
+  "manufacturer": "KVM",
+  "model": "LeafKVM",
+  "audio": true,
+  "detail": {
+    "pixel_clock_khz": 148500,
+    "h_active": 1920,
+    "h_blank": 280,
+    "h_front_porch": 88,
+    "h_sync": 44,
+    "h_image_size_mm": 530,
+    "h_border": 0,
+    "h_sync_positive": true,
+    "v_active": 1080,
+    "v_blank": 45,
+    "v_front_porch": 4,
+    "v_sync": 5,
+    "v_image_size_mm": 298,
+    "v_border": 0,
+    "v_sync_positive": true
+  }
+}

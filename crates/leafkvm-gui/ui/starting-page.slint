@@ -1,0 +1,72 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { LoadingSpinner } from "loading-spinner.slint";
+
+export component StartingPage inherits Rectangle {
+    background: black;
+
+    VerticalLayout {
+        spacing: 0;
+        Rectangle {
+            // Match the bootloader notice header: 30px logo, 8px padding,
+            // and a 1px bottom divider.
+            height: 47px;
+            background: #222222;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                padding-top: 8px;
+                padding-bottom: 9px;
+                spacing: 8px;
+                Image {
+                    width: 21px;
+                    height: 30px;
+                    source: @image-url("resources/leafkvm_long_logo_blue.png");
+                    image-fit: contain;
+                }
+                Text {
+                    text: "LeafKVM";
+                    color: white;
+                    font-size: 17px;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                    horizontal-stretch: 0;
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Text {
+                    text: "SYSTEM";
+                    color: #aaaaaa;
+                    font-size: 14px;
+                    font-weight: 600;
+                    letter-spacing: 1.5px;
+                    vertical-alignment: center;
+                    horizontal-stretch: 0;
+                }
+            }
+            Rectangle {
+                y: parent.height - self.height;
+                height: 1px;
+                background: #555555;
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: center;
+                padding: 16px;
+                spacing: 16px;
+                HorizontalLayout {
+                    alignment: center;
+                    LoadingSpinner { }
+                }
+                Text {
+                    text: @tr("System is starting...");
+                    color: white;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}

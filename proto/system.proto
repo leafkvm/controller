@@ -1,0 +1,239 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// System identity, localization, display, TLS, SSH, time, metrics, and auth.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+// OTP-burned board revision.
+message HardwareVersion {
+    uint32 product_id = 1; // 0 = LeafKVM
+    uint32 major = 2;
+    uint32 minor = 3;
+}
+
+message DeviceInfo {
+    string software_version = 1;
+    string device_id = 2;
+    bool onboard_storage_emulation_supported = 3;
+    // Unset when OTP is unprovisioned, unreadable, or fails checksum.
+    optional HardwareVersion hardware_version = 4;
+}
+
+message Language {
+    optional string preferred_language = 1;
+    optional string last_webpage_language = 2;
+}
+
+enum Rotation {
+    ROTATION_R0 = 0;
+    ROTATION_R90 = 1;
+    ROTATION_R180 = 2;
+    ROTATION_R270 = 3;
+}
+
+message DisplaySettings {
+    int32 max_brightness = 1; // 1..255
+    int32 dim_after_secs = 2;
+    int32 off_after_secs = 3; // 0 = never turn off
+    Rotation rotate = 4;
+    bool wake_on_activity = 5;
+}
+
+enum TlsMode {
+    TLS_MODE_DISABLED = 0;
+    TLS_MODE_CUSTOM = 1;
+    TLS_MODE_SELF_SIGNED = 2;
+}
+
+// Setting `mode = TLS_MODE_CUSTOM` requires a certificate/key pair stored
+// via `set_tls_certificate`.
+message TlsConfig {
+    TlsMode mode = 1;
+}
+
+// Contents of `/root/.ssh/authorized_keys`, watched for external edits.
+message SshKeys {
+    string authorized_keys = 1;
+}
+
+// IANA time zone name validated against on-device tzdata. Unset means never
+// configured (runs on UTC; frontend may offer the browser's zone).
+message TimezoneConfig {
+    optional string timezone = 1;
+}
+
+message TimezoneInfo {
+    string name = 1;               // canonical IANA name, e.g. "Europe/Berlin"
+    repeated string countries = 2; // ISO 3166-1 alpha-2 codes (zone1970.tab)
+    string comment = 3;            // tzdata disambiguation note, if any
+    repeated string aliases = 4;   // backward-compatible link names
+}
+
+message TimezoneList {
+    repeated TimezoneInfo zones = 1;
+}
+
+message GetTimezoneListRequest {}
+
+message SystemStaticInfo {
+    string os_name = 1;
+    string kernel_version = 2;
+    string hostname = 3;
+    string eth_mac = 4;
+    string wlan_mac = 5;
+    string cpu_model_name = 6;
+    uint32 cpu_cores_logical = 7;
+    uint64 mem_total_bytes = 8;
+    uint64 swap_total_bytes = 9;
+}
+
+message SystemMetrics {
+    float cpu_usage_percent = 1;
+    float cpu_load_avg = 2; // 1-minute load average
+    float cpu_temperature_celsius = 3;
+    float cpu_frequency_mhz = 4;
+
+    uint64 mem_used_bytes = 5;
+    uint64 mem_free_bytes = 6;
+    uint64 mem_available_bytes = 7;
+    uint64 mem_total_bytes = 8;
+
+    uint32 supply_voltage_mv = 9;
+    uint32 hdmi_5v_mv = 10;
+    uint32 usb1_current_ma = 11;
+    uint32 usb2_current_ma = 12;
+    DdrMetrics ddr = 13;
+    float cpu_load_avg_5m = 14;
+    float cpu_load_avg_15m = 15;
+}
+
+message DdrMetrics {
+    uint64 read_bytes_per_second = 1;
+    uint64 write_bytes_per_second = 2;
+    uint64 peak_bytes_per_second = 3;
+    float bandwidth_usage_percent = 4;
+    uint64 frequency_hz = 5;
+    uint32 bus_width_bits = 6;
+    uint32 sample_duration_ms = 7;
+}
+
+message SystemTime {
+    string local_time = 1; // "%Y-%m-%d %H:%M:%S"
+    uint64 uptime_secs = 2;
+}
+
+message VersionMetadata {
+    string app_version = 1;
+    string system_version = 2;
+}
+
+message UpdateStatus {
+    optional VersionMetadata local = 1;
+    string prod_server_url = 2;
+    optional string error = 3;
+}
+
+// Extra `host:port` advertised as a UDP host candidate in WebRTC answers.
+message AdditionalWebrtcEndpoint {
+    optional string endpoint = 1;
+}
+
+// Privilege tiers (least privileged first) that currently have a password set.
+message AuthPasswordsState {
+    repeated string tiers_with_password = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+enum RebootMode {
+    REBOOT_MODE_NORMAL = 0;
+    REBOOT_MODE_LOADER = 1; // rockusb bootloader mode
+    REBOOT_MODE_MENU = 2;   // bootloader recovery menu
+}
+
+message RebootRequest {
+    RebootMode mode = 1;
+}
+
+message FactoryResetRequest {}
+
+enum ScreenshotFormat {
+    SCREENSHOT_FORMAT_JPEG = 0;
+    SCREENSHOT_FORMAT_PNG = 1;
+}
+
+// Captures the next video input frame as hardware MJPEG or lossless CPU PNG.
+message RequestScreenshotRequest {
+    uint32 quality = 1; // JPEG quality 1..=99; 0 = default (90); ignored for PNG
+    ScreenshotFormat format = 2;
+}
+
+message RequestScreenshotResponse {
+    bytes image = 1;
+}
+
+// Captures the on-device touchscreen GUI as PNG.
+message RequestGuiScreenshotRequest {}
+
+message RequestGuiScreenshotResponse {
+    bytes image = 1;
+}
+
+// Delivered only to the local GUI session: write a PNG screenshot to `path`
+// atomically (write temp file + rename).
+message GuiScreenshotRequested {
+    string path = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Manual token grant (POST /api/auth/manual <-> local on-screen GUI)
+// ---------------------------------------------------------------------------
+
+// Delivered only to the local GUI session when a remote client requests
+// interactive approval.
+message ManualAuthRequested {
+    uint32 request_id = 1;
+    string client_ip = 2;
+    string name = 3;
+}
+
+// Delivered only to the local GUI session when the waiting client disconnects.
+message ManualAuthCancelled {
+    uint32 request_id = 1;
+}
+
+// Verdict from the local GUI session (accepted only on the local control socket).
+message ManualAuthDecisionRequest {
+    uint32 request_id = 1;
+    bool approve = 2;
+    string tier = 3; // required when `approve = true`
+}
+
+// Sets, replaces, or removes (`password` unset) a privilege tier's password.
+message SetAuthPasswordRequest {
+    string tier = 1;
+    optional string password = 2;
+}
+
+// Revokes the access token that authenticated this request.
+message LogoutRequest {}
+
+// Validates and stores a custom TLS certificate/key pair without changing `tls_config`.
+message SetTlsCertificateRequest {
+    string certificate = 1;
+    string private_key = 2;
+}
+
+// Points the raw video preview pipeline at a UNIX socket (unset = disable).
+message SetVideoSocketRequest {
+    optional string path = 1;
+}

@@ -1,0 +1,126 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Button } from "std-widgets.slint";
+import { ConfirmPopup } from "editor-popup.slint";
+import { GlobalState } from "global-state.slint";
+
+// Unified recovery screen for transient disconnect, backend startup failure,
+// and system emergency mode.
+export component BackendDisconnectedPage inherits Rectangle {
+  in property <bool> startup-failed: false;
+  in property <bool> emergency: false;
+  property <bool> has-recovery: root.startup-failed || root.emergency;
+
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  reboot-popup := ConfirmPopup {
+    title: @tr("Reboot?");
+    confirmed => { GlobalState.reboot(); }
+  }
+
+  loader-popup := ConfirmPopup {
+    title: @tr("Enter loader mode?");
+    confirmed => { GlobalState.reboot-loader(); }
+  }
+
+  clear-config-popup := ConfirmPopup {
+    title: @tr("Clear configuration?");
+    message: @tr("Resets device config and tokens. User files are kept.");
+    confirmed => { GlobalState.clear-config(); }
+  }
+
+  factory-reset-popup := ConfirmPopup {
+    title: @tr("Factory reset?");
+    message: @tr("Erases all user data and reboots.");
+    confirmed => { GlobalState.factory-reset(); }
+  }
+
+  VerticalLayout {
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 0px;
+    padding-bottom: 18px;
+    spacing: 8px;
+
+    VerticalLayout {
+      vertical-stretch: 1;
+      alignment: root.has-recovery ? end : center;
+      spacing: root.has-recovery ? 3px : 8px;
+
+      Rectangle {
+        height: 49px;
+        Text {
+          width: parent.width;
+          y: 2px;
+          text: "\u{26a0}";
+          font-size: 44px;
+          color: root.has-recovery ? #e05252 : #e0a030;
+          horizontal-alignment: center;
+        }
+      }
+
+      Text {
+        text: root.emergency ? @tr("Emergency mode")
+            : root.startup-failed ? @tr("Service failed to start")
+            : @tr("Backend disconnected");
+        font-size: 22px;
+        font-weight: 600;
+        color: white;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+      }
+
+      Text {
+        text: root.emergency ? @tr("System startup failed. Reboot or reset the device.")
+            : root.startup-failed ? @tr("Clear config or factory reset to recover.")
+            : @tr("Waiting for the service to reconnect...");
+        color: #9f9f9f;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+      }
+    }
+
+    VerticalLayout {
+      spacing: 6px;
+
+      if root.has-recovery: HorizontalLayout {
+        spacing: 8px;
+
+        if root.startup-failed: Button {
+          width: 140px;
+          height: 36px;
+          text: @tr("Clear config");
+          clicked => { clear-config-popup.show(); }
+        }
+
+        Button {
+          width: root.startup-failed ? 140px : 288px;
+          height: 36px;
+          text: @tr("Factory reset");
+          clicked => { factory-reset-popup.show(); }
+        }
+      }
+
+      HorizontalLayout {
+        spacing: 8px;
+
+        Button {
+          width: 140px;
+          height: root.has-recovery ? 36px : 40px;
+          text: @tr("Reboot");
+          clicked => { reboot-popup.show(); }
+        }
+
+        Button {
+          width: 140px;
+          height: root.has-recovery ? 36px : 40px;
+          text: @tr("Loader mode");
+          clicked => { loader-popup.show(); }
+        }
+      }
+    }
+  }
+}

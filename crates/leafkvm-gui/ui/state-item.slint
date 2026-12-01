@@ -1,0 +1,163 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+export component StateItem {
+    in property<image> icon;
+    in property<string> name;
+    in property<bool> is_ok;
+    in property<bool> is_error: false;
+    // The value describes a problem (dark yellow).
+    in property<bool> is_warning: false;
+    in property<string> value;
+    in property<string> secondary-value;
+    in property<bool> value-mono;
+    in property<string> placeholder;
+    // Tapping opens a page: a gray chevron after the value says so.
+    in property<bool> has-page: false;
+    property<length> value-font-size: 17px;
+    property<length> value-min-font-size: 12px;
+    property<length> value-wrap-font-size: 12px;
+    callback clicked;
+
+    TouchArea {
+        clicked => { clicked() ; }
+
+        Rectangle {
+            border-radius: 5px;
+            background: parent.pressed ? #555555 : transparent;
+
+            HorizontalLayout {
+                padding-left: 9px;
+                padding-right: 9px;
+                spacing: 10px;
+
+                VerticalLayout {
+                    padding-top: 8px;
+                    Image {
+                        width: 24px;
+                        height: 24px;
+                        source: icon;
+                        image-fit: preserve;
+                    }
+                }
+
+                // Text for name
+                Text {
+                    horizontal-stretch: 0;
+                    font-weight: 400;
+                    vertical-alignment: center;
+                    font-size: 20px;
+                    color: white;
+                    text: name;
+                }
+
+                // Values take whatever the name leaves. A Text's minimum width
+                // is its full text width, so without the zero minimum a long
+                // value (IP, SSID) pushes the row past the screen edge. The
+                // lines are placed by hand: in a layout, their font-size-
+                // dependent size would feed back into this box's width.
+                HorizontalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0;
+                    spacing: 4px;
+
+                    value-box := Rectangle {
+                        horizontal-stretch: 1;
+                        min-width: 0;
+                        preferred-width: 0;
+                        height: 39px;
+
+                        // Unconstrained width of the value at full size, used to
+                        // scale the shown one down to fit.
+                        value-measure := Text {
+                            visible: false;
+                            font-family: value-mono ? "Inconsolata" : "Inter";
+                            font-size: root.value-font-size;
+                            text: value-text.text;
+                        }
+
+                        // Too long even at the smallest size (a full IPv6 address):
+                        // use both lines when there is no secondary value.
+                        property <bool> wrap-value: !secondary-text.visible && value-measure.preferred-width * (root.value-min-font-size / root.value-font-size) > self.width;
+
+                        value-text := Text {
+                            x: 0;
+                            y: (parent.height - self.height - (secondary-text.visible ? secondary-text.height : 0)) / 2;
+                            width: parent.width;
+                            height: parent.wrap-value ? parent.height : self.preferred-height;
+                            // Narrower than Inter, so more hex digits per line.
+                            font-family: value-mono || parent.wrap-value ? "Inconsolata" : "Inter";
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            wrap: parent.wrap-value ? char-wrap : no-wrap;
+                            // Shrink an address rather than cut it; elide only
+                            // below the smallest readable size.
+                            font-size: parent.wrap-value ? root.value-wrap-font-size :
+                                value-measure.preferred-width <= self.width ? root.value-font-size :
+                                max(root.value-min-font-size, floor(root.value-font-size * self.width / value-measure.preferred-width / 1px) * 1px);
+                            overflow: elide;
+                            states [
+                                warning when is_warning && value != "": {
+                                    color: #C9A000;
+                                }
+                                not-ok when (!is_ok || (value == "" && placeholder != "")): {
+                                    color: grey;
+                                }
+                                ok when is_ok: {
+                                    color: white;
+                                }
+                            ]
+                            text: value != "" ? value : placeholder;
+                        }
+
+                        secondary-text := Text {
+                            visible: secondary-value != "";
+                            x: 0;
+                            y: value-text.y + value-text.height;
+                            width: parent.width;
+                            horizontal-alignment: right;
+                            font-size: 13px;
+                            overflow: elide;
+                            states [
+                                not-ok when !is_ok && !is_error: {
+                                    color: grey;
+                                }
+                                ok when is_ok && !is_error: {
+                                    color: white;
+                                }
+                                error when is_error: {
+                                    color: orangered;
+                                }
+                            ]
+                            text: secondary-value;
+                        }
+                    }
+
+                    // The 17px icon's glyph (columns 6-11) ends on the row's
+                    // right edge, under the separator's end: it hangs out of
+                    // this 2px box into the 9px padding.
+                    if has-page: Rectangle {
+                        width: 2px;
+                        Image {
+                            x: -1px;
+                            width: 17px;
+                            height: 17px;
+                            source: @image-url("resources/icons/MdKeyboardArrowRight17.png");
+                            colorize: grey;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Separator {
+    HorizontalLayout {
+      padding-left: 42px;
+      Rectangle {
+        height: 1px;
+        background: grey;
+      }
+    }
+}

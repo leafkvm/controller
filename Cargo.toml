@@ -1,0 +1,84 @@
+[workspace]
+members = ["crates/*"]
+# Locally patched third-party crates (wired up via [patch.crates-io] below);
+# they are their own packages, not workspace members.
+exclude = ["patch-crates"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+alsa = "0.9.1"
+bitflags = "2.9.1"
+bindgen = "0.72.1"
+bytemuck = "1.23"
+clap = {version = "4.5", features = ["derive", "env"]}
+color-eyre = "0.6"
+drm = "0.14.1"
+drm-ffi = "0.9"
+env_logger = "0.11"
+futures-util = "0.3.31"
+hex = { version = "0.4.3", features = ["serde"] }
+i-slint-backend-testing = { version = "=1.17.1" }
+i-slint-common = { version = "1.17.1", features = ["fontconfig-dlopen"] }
+i-slint-core = { version = "1.17.1", default-features = false }
+leafkvm-evdev = { path = "./crates/leafkvm-evdev" }
+leafkvm-common = { path = "./crates/leafkvm-common" }
+libc = "0.2.172"
+log = "0.4"
+rhai = { version = "=1.27.0", features = ["only_i64", "no_float", "no_time", "no_custom_syntax"] }
+nix = { version  = "0.31.2" }
+opus = { version = "0.3.1" }
+pkg-config = "0.3"
+png = "0.18"
+# Only the SVG renderer is used; the default `image` feature would pull in image 0.23.
+qrcode = { version = "0.12", default-features = false, features = ["svg"] }
+rand = "0.9.5"
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls"] }
+sendfd = "0.4.4"
+serde = "1.0.219"
+serde_json = "1.0.140"
+slint = { version = "1.17.1", default-features = false, features = ["std"] }
+slint-build = { version = "1.17.1" }
+slint-drm = { path = "./crates/slint-drm", default-features = false }
+# str0m 0.25.0 + leafkvm patches (branch `leafkvm`); its sub-crates (str0m-proto, is,
+# str0m-openssl) come from the same tree.
+str0m = { git = "https://github.com/leafkvm/str0m", rev = "d648ecc5218a8912f557351da163e92235c8086a", default-features = false, features = ["openssl"] }
+tempfile = "3.27.0"
+thiserror = { version = "2.0" }
+tokio = { version = "1.44" }
+openssl = { version = "0.10" }
+postcard = { version = "1.1.3", features = ["use-std"] }
+
+rk-kmpp = { git = "https://github.com/leafkvm/rk-libs-rs", rev = "v0.7.0" }
+rkcrypto = { git = "https://github.com/leafkvm/rk-libs-rs", rev = "v0.7.0" }
+rk-rga = { git = "https://github.com/leafkvm/rk-libs-rs", rev = "v0.7.0" }
+rk-dma-buf-mem = { git = "https://github.com/leafkvm/rk-libs-rs", rev = "v0.7.0" }
+
+husky-rs = "0.3.3"
+
+[profile.release-thin]
+inherits = "release"
+lto = "thin"
+opt-level = 3
+strip = "symbols"
+codegen-units = 1
+
+# Local Slint 1.17.1 fork with software-renderer text rendering fixes
+# (sub-pixel binning, grayscale hinting, mask gamma correction — see that
+# repo's git log). Every slint crate that our Cargo.lock pulls from crates.io
+# is redirected so the whole graph builds from the same source tree.
+[patch.crates-io]
+slint = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+slint-build = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+slint-macros = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+i-slint-core = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+i-slint-core-macros = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+i-slint-common = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+i-slint-compiler = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+i-slint-renderer-software = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+const-field-offset = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }
+i-slint-backend-testing = { git = "https://github.com/showier-drastic/slint", rev = "a20436aa5e3e720ab904e7805bfd6897238b9682" }

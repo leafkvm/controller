@@ -1,0 +1,426 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { VerticalBox, TextEdit, Button, LineEdit, Palette } from "std-widgets.slint";
+import { VirtualKeyboard, VirtualKeyboardHandler, TapArea } from "virtual-keyboard.slint";
+
+export component TextEditPopup inherits PopupWindow {
+    // Cover the whole screen: left unset, the popup takes its content's
+    // preferred size, which is narrower than the window. Owners are
+    // full-screen pages at the origin.
+    x: 0;
+    y: 0;
+    width: 320px;
+    height: 240px;
+    close-policy: no-auto-close;
+    in property<string> placeholder;
+    in-out property<string> text;
+    // Address pad instead of the full keyboard (see VirtualKeyboard).
+    in property<bool> numeric;
+
+    property<string> error-message: self.validate(edit.text);
+    // Set by an invalid submit, cleared by the next edit.
+    property<bool> show-error;
+
+    // return value: "" if valid, error message if not valid
+    pure callback validate(string) -> string;
+    // Fired on a valid submit, before the popup closes. Callers save here:
+    // a `changed text` handler is deferred and never runs, because close()
+    // destroys the popup instance first.
+    callback accepted(string);
+
+    init => {
+        edit.focus();
+        edit.text = root.text;
+        // Cursor at the end. Offsets are in bytes and clamped to the text,
+        // so 4 bytes per character is a safe upper bound.
+        edit.set-selection-offsets(root.text.character-count * 4, root.text.character-count * 4);
+    }
+
+    Rectangle {
+        background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+
+        VerticalLayout {
+            alignment: center;
+
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                padding-top: 8px;
+                padding-bottom: 4px;
+                height: 40px;
+                spacing: 6px;
+
+                // Cancel: kept off the keyboard so it isn't hit while typing.
+                Rectangle {
+                    width: 32px;
+
+                    // Out to the screen corner, about the size of the other
+                    // pages' back button.
+                    TapArea {
+                        x: -8px;
+                        y: -12px;
+                        width: parent.width + 8px + 4px;
+                        height: parent.height + 12px + 6px;
+                        tapped => {
+                            root.close();
+                        }
+                    }
+
+                    Image {
+                        source: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+                        height: 22px;
+                        colorize: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    clip: true;
+
+                    if edit.text == "": Text {
+                        width: 100%;
+                        height: 100%;
+                        vertical-alignment: center;
+                        text: root.placeholder;
+                        // Smaller so long hints (e.g. the DNS one) fit the width.
+                        font-size: 16px;
+                        color: Palette.color-scheme == ColorScheme.dark ? #959595 : #585858;
+                    }
+
+                    edit := TextInput {
+                        property <length> scroll-x;
+
+                        x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.scroll-x));
+                        width: max(parent.width - self.text-cursor-width, self.preferred-width);
+                        height: 100%;
+                        vertical-alignment: center;
+                        font-family: "Inconsolata";
+                        font-size: 23px;
+                        color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+
+                        cursor-position-changed(pos) => {
+                            if pos.x + self.scroll-x < 0px {
+                                self.scroll-x = -pos.x;
+                            } else if pos.x + self.scroll-x > parent.width - self.text-cursor-width {
+                                self.scroll-x = parent.width - pos.x - self.text-cursor-width;
+                            }
+                        }
+
+                        changed text => {
+                            root.show-error = false;
+                        }
+                    }
+                }
+            }
+
+            // Always reserved so the keyboard doesn't jump when it appears.
+            Text {
+                height: 16px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                text: root.show-error ? root.error-message : "";
+                color: red;
+                font-size: 14px;
+            }
+
+            VirtualKeyboard {
+                numeric: root.numeric;
+                error-message: root.error-message;
+                close(save) => {
+                    if (save && root.error-message != "") {
+                        root.show-error = true;
+                    } else {
+                        if (save) {
+                            root.text = edit.text;
+                            root.accepted(edit.text);
+                        }
+                        root.close();
+                    }
+                }
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+                background: gold;
+            }
+        }
+    }
+}
+
+export struct Choice {
+    value: string,
+    text: string,
+}
+
+export component ChoicePopup inherits PopupWindow {
+    close-policy: no-auto-close;
+
+    in property<string> title;
+    in property<[Choice]> choices;
+    // The caller's current value. The popup only reads it to seed the
+    // highlight and never writes it back, so a programmatic change (a server
+    // push, a reset) can never be mistaken for a user action.
+    in property<string> value;
+    in property <bool> is_confirmation : false;
+    // Rows beyond this height scroll instead of pushing the buttons off the
+    // 240px screen. Unlimited by default: the fixed pickers have 2-3 rows.
+    in property <length> max-list-height: 100000px;
+    // Fired only when the user confirms (OK, or Cancel in confirmation mode).
+    // Each row is a 22px line with 5px padding above and below.
+    property <length> row-height: 32px;
+    // Callers act on this instead of observing `value` changes.
+    callback accepted(string);
+
+    // Highlighted row; follows `value` until the user picks another row.
+    property<string> selected-value: value;
+    changed value => { selected-value = value; }
+
+    Rectangle {
+        border-radius: 5px;
+        background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+
+        drop-shadow-blur: 5px;
+        drop-shadow-color: black;
+
+        VerticalLayout {
+            padding: 10px;
+            Text {
+                text: root.title;
+                font-size: 17px;
+                horizontal-alignment: center;
+                color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+            }
+
+            Rectangle {
+                height: 6px;
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Palette.color-scheme == ColorScheme.dark ? #444444 : #aaaaaa;
+            }
+
+            Rectangle {
+                height: 6px;
+            }
+
+            Rectangle {
+                height: min(root.max-list-height, root.choices.length * root.row-height);
+                list := Flickable {
+                viewport-height: root.choices.length * root.row-height;
+                VerticalLayout {
+                    for item in root.choices: item-area := TouchArea {
+                        height: root.row-height;
+                        clicked => {
+                            root.selected-value = item.value;
+                        }
+
+                        Rectangle {
+                            // bg: if pressed, deeper; else same as background
+                            background: parent.pressed ? (Palette.color-scheme == ColorScheme.dark ? #2a2a2a : #c4c4c4) : transparent;
+                            HorizontalLayout {
+                                padding: 5px;
+
+                                Image {
+                                    width: 22px;
+                                    height: 22px;
+                                    source: item.value == root.selected-value ?
+                                        (Palette.color-scheme == ColorScheme.dark ? @image-url("resources/icons/ImRadioChecked22Light.png") : @image-url("resources/icons/ImRadioChecked22.png")) :
+                                        (Palette.color-scheme == ColorScheme.dark ? @image-url("resources/icons/ImRadioUnchecked22Light.png") : @image-url("resources/icons/ImRadioUnchecked22.png"));
+                                    image-fit: preserve;
+                                }
+
+                                Rectangle {
+                                    width: 10px;
+                                }
+
+                                Text {
+                                    text: item.text;
+                                    height: 22px;
+                                    font-size: 18px;
+                                    horizontal-alignment: left;
+                                    vertical-alignment: center;
+                                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                                }
+                            }
+                        }
+                    }
+                }
+                }
+                // Scrolled lists show a thin thumb on the right so the hidden
+                // rows are discoverable.
+                if list.viewport-height > list.height: Rectangle {
+                    x: parent.width - 3px;
+                    width: 3px;
+                    y: list.height * (-list.viewport-y / list.viewport-height);
+                    height: list.height * (list.height / list.viewport-height);
+                    border-radius: 1.5px;
+                    background: Palette.color-scheme == ColorScheme.dark ? #777777 : #888888;
+                }
+            }
+
+            Rectangle {
+                height: 10px;
+            }
+
+            HorizontalLayout {
+                alignment: end;
+
+                Button {
+                    text: @tr("Cancel");
+                    clicked => {
+                        root.close();
+                        if root.is_confirmation {
+                            root.accepted("n");
+                        }
+                    }
+                }
+                
+                Rectangle {
+                    width: 10px;
+                }
+
+                Button {
+                    text: @tr("OK");
+                    clicked => {
+                        root.close();
+                        root.accepted(root.is_confirmation ? "y" : root.selected-value);
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+export component ImagePopup inherits PopupWindow {
+    close-policy: no-auto-close;
+    in property<string> title;
+    // Shown at its own size, so a generator that uses whole pixels per
+    // QR module stays pixel exact.
+    in property<image> image-source;
+
+    // Fixed heights keep every row on whole pixels: 10 + 22 + 6 + 1 + 6
+    // + image + 6 + 32 + 10.
+    height: image-source.height * 1px + 93px;
+
+    Rectangle {
+        border-radius: 5px;
+        background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+        drop-shadow-blur: 5px;
+        drop-shadow-color: black;
+
+        VerticalLayout {
+            padding: 10px;
+            spacing: 6px;
+
+            Text {
+                height: 22px;
+                text: title;
+                font-size: 17px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Palette.color-scheme == ColorScheme.dark ? #444444 : #aaaaaa;
+            }
+
+            Rectangle {
+                height: image-source.height * 1px;
+                Image {
+                    source: image-source;
+                    width: self.source.width * 1px;
+                    height: self.source.height * 1px;
+                    x: floor((parent.width - self.width) / 2px) * 1px;
+                    y: 0;
+                }
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                Button {
+                    height: 32px;
+                    text: @tr("OK");
+                    clicked => {
+                        root.close();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A one-line question with Cancel and Confirm, centred
+// on a 320x240 owner page (styled like the network-sharing notice).
+export component ConfirmPopup inherits PopupWindow {
+    close-policy: no-auto-close;
+    width: root.message == "" ? 240px : 268px;
+    x: floor((320px - self.width) / 2px) * 1px;
+    y: floor((240px - self.height) / 2px) * 1px;
+
+    in property <string> title;
+    in property <string> message;
+    callback confirmed();
+
+    Rectangle {
+        border-radius: 5px;
+        border-color: #0285F6;
+        border-width: 2px;
+        background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+
+        drop-shadow-blur: 5px;
+        drop-shadow-color: black;
+
+        VerticalLayout {
+            padding: 14px;
+            spacing: 12px;
+
+            VerticalLayout {
+                spacing: 6px;
+
+                Text {
+                    horizontal-alignment: center;
+                    text: root.title;
+                    font-size: 20px;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+                }
+
+                if root.message != "": Text {
+                    horizontal-alignment: center;
+                    text: root.message;
+                    font-size: 15px;
+                    wrap: word-wrap;
+                    color: Palette.color-scheme == ColorScheme.dark ? #b0b0b0 : #555555;
+                }
+            }
+
+            HorizontalLayout {
+                height: 32px;
+                alignment: center;
+                spacing: 10px;
+
+                Button {
+                    text: @tr("Cancel");
+                    clicked => {
+                        root.close();
+                    }
+                }
+
+                Button {
+                    text: @tr("Confirm");
+                    primary: true;
+                    clicked => {
+                        root.close();
+                        root.confirmed();
+                    }
+                }
+            }
+        }
+    }
+}

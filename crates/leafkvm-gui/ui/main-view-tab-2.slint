@@ -1,0 +1,144 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Separator, StateItem } from "state-item.slint";
+import { GlobalState, ActivePage, RemoteAccessStatus, NetworkSharingStatus } from "global-state.slint";
+
+export component MainViewTab2 inherits Rectangle {
+    VerticalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        alignment: stretch;
+        spacing: 2px;
+
+        StateItem {
+            has-page: true;
+            vertical-stretch: 0;
+            clicked() => {
+                GlobalState.page = ActivePage.TailscalePage;
+            }
+            states [
+                // Turned off on purpose: the daemon being down is the
+                // point, not a fault to report as one.
+                service-disabled when RemoteAccessStatus.remote.tailscale-disabled: {
+                    icon: @image-url("resources/icons/tailscale-off.png");
+                    is_ok: false;
+                    value: @tr("Service disabled");
+                }
+                active when RemoteAccessStatus.remote.tailscale.status-good: {
+                    icon: @image-url("resources/icons/tailscale-on.png");
+                    is_ok: true;
+                    value: RemoteAccessStatus.remote.tailscale.ip;
+                }
+                inactive when !RemoteAccessStatus.remote.tailscale.status-good: {
+                    icon: @image-url("resources/icons/tailscale-off.png");
+                    is_ok: false;
+                    value: RemoteAccessStatus.tailscale-state-text();
+                }
+            ]
+            name: @tr("Tailscale");
+        }
+
+        Separator { 
+            vertical-stretch: 0;
+        }
+
+        StateItem {
+            has-page: true;
+            vertical-stretch: 0;
+            clicked() => {
+                NetworkSharingStatus.open-page();
+            }
+            icon: @image-url("resources/icons/LuNetwork24.png");
+            name: @tr("Network Sharing");
+            states [
+                inactive when NetworkSharingStatus.sharing.configured-mode == "None": {
+                    is_ok: false;
+                    value: @tr("Off");
+                }
+                router-pending when NetworkSharingStatus.sharing.configured-mode == "EthToWifiRouter" && !NetworkSharingStatus.sharing.matches: {
+                    is_ok: false;
+                    value: @tr("Router");
+                    secondary-value: @tr("Pending");
+                }
+                router-active when NetworkSharingStatus.sharing.configured-mode == "EthToWifiRouter" && NetworkSharingStatus.sharing.matches: {
+                    is_ok: true;
+                    value: @tr("Router");
+                    secondary-value: @tr("Active");
+                }
+                receiver-pending when NetworkSharingStatus.sharing.configured-mode == "WifiToEth" && !NetworkSharingStatus.sharing.matches: {
+                    is_ok: false;
+                    value: @tr("Receiver");
+                    secondary-value: @tr("Pending");
+                }
+                receiver-active when NetworkSharingStatus.sharing.configured-mode == "WifiToEth" && NetworkSharingStatus.sharing.matches: {
+                    is_ok: true;
+                    value: @tr("Receiver");
+                    secondary-value: @tr("Active");
+                }
+                bridge-pending when NetworkSharingStatus.sharing.configured-mode == "EthToWifiBridge" && !NetworkSharingStatus.sharing.matches: {
+                    is_ok: false;
+                    value: @tr("Bridge");
+                    secondary-value: @tr("Pending");
+                }
+                bridge-active when NetworkSharingStatus.sharing.configured-mode == "EthToWifiBridge" && NetworkSharingStatus.sharing.matches: {
+                    is_ok: true;
+                    value: @tr("Bridge");
+                    secondary-value: @tr("Active");
+                }
+            ]
+        }
+
+        Separator { 
+            vertical-stretch: 0;
+        }
+
+        /* RustDesk entry temporarily hidden; will be enabled later.
+        StateItem {
+            has-page: true;
+            vertical-stretch: 0;
+            clicked() => {
+                GlobalState.page = ActivePage.RustDeskPage;
+            }
+            states [
+                error when RemoteAccessStatus.remote.rustdesk-status == -2: {
+                    icon: @image-url("resources/icons/rustdesk-grey.png");
+                    is_ok: false;
+                    value: @tr("Not active");
+                }
+                failed when RemoteAccessStatus.remote.rustdesk-status == -1: {
+                    icon: @image-url("resources/icons/rustdesk-grey.png");
+                    is_ok: false;
+                    value: @tr("Offline");
+                    secondary-value: RemoteAccessStatus.remote.rustdesk-self-id == "" ? @tr("No ID") : RemoteAccessStatus.remote.rustdesk-self-id;
+                }
+                connecting when RemoteAccessStatus.remote.rustdesk-status == 0: {
+                    icon: @image-url("resources/icons/rustdesk.png");
+                    is_ok: false;
+                    value: @tr("Connecting");
+                    secondary-value: RemoteAccessStatus.remote.rustdesk-self-id == "" ? @tr("No ID") : RemoteAccessStatus.remote.rustdesk-self-id;
+                }
+                ok when RemoteAccessStatus.remote.rustdesk-status > 0: {
+                    icon: @image-url("resources/icons/rustdesk.png");
+                    is_ok: true;
+                    value: RemoteAccessStatus.remote.rustdesk-self-id == "" ? @tr("No ID") : RemoteAccessStatus.remote.rustdesk-self-id;
+                }
+            ]
+            name: @tr("RustDesk");
+        }
+
+        Separator { 
+            vertical-stretch: 0;
+        }
+        */
+
+        Text {
+            vertical-stretch: 1;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            text: @tr("More connectivity coming soon!");
+            font-size: 15px;
+            color: #888;
+        }
+    }
+}

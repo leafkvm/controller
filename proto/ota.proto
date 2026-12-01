@@ -1,0 +1,77 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "common.proto";
+
+// Over-the-air firmware update. The device queries the prod server and
+// resolves signed download URLs itself; progress is broadcast via `ota_state`.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+message OtaDownloadProgress {
+    TransferProgress progress = 1;
+    bool done = 2;
+}
+
+message OtaWriteProgress {
+    string messages = 1; // accumulated ota-util output
+    bool done = 2;
+    bool successful = 3;
+}
+
+message OtaState {
+    bool running = 1;
+    bool no_switch_ab = 2;
+    optional OtaDownloadProgress download = 3;
+    optional OtaWriteProgress write = 4;
+    optional string error = 5;
+}
+
+message OtaUpdateInfo {
+    string id = 1;               // prod-server update id (`version.extension`)
+    optional string name = 2;    // display name; falls back to `version`
+    int64 version = 3;
+    optional string time = 4;    // publish time, RFC 3339
+    string typ = 5;
+    repeated string channels = 6;
+}
+
+message OtaUpdateCheckState {
+    bool checking = 1;
+    // With show_all = false: versions newer than running firmware on the
+    // stable channel in EROFS format.
+    repeated OtaUpdateInfo updates = 2;
+    optional string error = 3;
+    bool show_all = 4;
+    optional int64 checked_at_ms = 5;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+// Starts an async check against the prod server; results arrive via
+// `ota_update_check_state`.
+message CheckOtaUpdatesRequest {
+    // Include versions no newer than running firmware and all channels/formats.
+    bool show_all = 1;
+}
+
+// Starts an OTA update; progress arrives via `ota_state`.
+message StartOtaRequest {
+    oneof source {
+        // Update id from `ota_update_check_state.updates`, resolved via the prod server.
+        string update_id = 1;
+        // File-store path (files.proto) for manual update from an uploaded image.
+        string path = 2;
+    }
+    bool no_switch_ab = 3; // write image without flipping the active A/B slot
+}
+
+message CancelOtaRequest {}

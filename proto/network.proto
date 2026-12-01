@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Wired networking, connection sharing, PoE, network activity LED, Wake-on-LAN.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+enum Ipv4Mode {
+    IPV4_MODE_DHCP = 0;
+    IPV4_MODE_STATIC = 1;
+    IPV4_MODE_DISABLED = 2;
+}
+
+message DhcpServerConfig {
+    uint32 pool_offset = 1;
+    uint32 pool_size = 2;
+}
+
+message Ipv4StaticConfig {
+    string address = 1;
+    string netmask = 2;
+    optional string gateway = 3;
+    repeated string dns = 4;
+    optional DhcpServerConfig dhcp_server = 5;
+}
+
+enum NetworkSharingMode {
+    NETWORK_SHARING_MODE_NONE = 0;
+    NETWORK_SHARING_MODE_ETH_TO_WIFI_ROUTER = 1;
+    NETWORK_SHARING_MODE_ETH_TO_WIFI_BRIDGE = 2;
+    NETWORK_SHARING_MODE_WIFI_TO_ETH = 3;
+}
+
+enum Ipv6Mode {
+    IPV6_MODE_SLAAC = 0;
+    IPV6_MODE_DISABLED = 1;
+    IPV6_MODE_DHCPV6 = 2;
+    IPV6_MODE_SLAAC_AND_DHCPV6 = 3;
+    IPV6_MODE_STATIC = 4;
+    IPV6_MODE_LINK_LOCAL = 5;
+}
+
+enum MdnsMode {
+    MDNS_MODE_ENABLED = 0;
+    MDNS_MODE_DISABLED = 1;
+}
+
+// Wired networking and connection sharing configuration. Applying restarts
+// the network stack.
+message NetworkConfig {
+    optional string hostname = 1;
+    optional string domain = 2;
+    Ipv4Mode ipv4_mode = 3;
+    optional Ipv4StaticConfig ipv4_static = 4;
+    bool disable_ethernet = 5;
+    optional string mac_override = 6;
+    NetworkSharingMode sharing_mode = 7;
+    Ipv6Mode ipv6_mode = 8;
+    MdnsMode mdns_mode = 9;
+    // Empty = use DHCP-provided or fallback NTP servers; non-empty = override.
+    repeated string ntp_servers = 10;
+}
+
+// Sharing mode currently realized by the network applier.
+message EffectiveSharingMode {
+    NetworkSharingMode mode = 1;
+}
+
+// Physical network activity LED, backed by `/userdata/netled.off`.
+message NetLed {
+    bool enabled = 1;
+}
+
+message Ipv6Address {
+    string address = 1;
+    optional uint64 valid_lifetime_usec = 2;
+    optional uint64 preferred_lifetime_usec = 3;
+    int64 scope = 4;
+}
+
+message DhcpLease {
+    string ip = 1;
+    string netmask = 2;
+    string broadcast = 3;
+    uint64 lease_timestamp_usec = 4; // CLOCK_BOOTTIME microseconds
+    string server_id = 5;
+    repeated string routers = 6;
+    repeated string dns_servers = 7;
+    uint64 lease_expiry_usec = 8;    // CLOCK_BOOTTIME microseconds; 0 when unknown
+}
+
+// systemd-networkd operational state for one interface ("end0", "br0", or "wlan0").
+message NetworkState {
+    string interface_name = 1;
+    string mac_address = 2;
+    string operational_state = 3;
+    optional string ipv4 = 4;
+    optional string ipv6 = 5;
+    optional string ipv6_link_local = 6;
+    repeated string ipv4_addresses = 7;
+    repeated Ipv6Address ipv6_addresses = 8;
+    optional DhcpLease dhcp_lease = 9;
+}
+
+message PoeStatus {
+    bool powered = 1;
+}
+
+message WakeOnLanDevice {
+    string name = 1;
+    string mac_address = 2; // canonicalized to aa:bb:cc:dd:ee:ff on set
+}
+
+message WakeOnLanDevices {
+    repeated WakeOnLanDevice devices = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+// Broadcasts a magic packet on end0 and wlan0; succeeds if either send works.
+message SendWolPacketRequest {
+    string mac_address = 1;
+}
+
+// Renews the DHCPv4 lease on the active wired/bridge interface.
+message RenewDhcpLeaseRequest {}

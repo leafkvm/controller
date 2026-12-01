@@ -1,0 +1,112 @@
+[package]
+name = "leafkvm-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["device"]
+# Hardware capture/encode, system D-Bus/wpa_supplicant services, and the
+# OTP device key. Compile out with --no-default-features to build and run
+# unit tests on a host PC without the target sysroot.
+device = [
+    "dep:alsa",
+    "dep:dbus",
+    "dep:dbus-tokio",
+    "dep:leafkvm-evdev",
+    "dep:leafkvm-vicap",
+    "dep:opus",
+    "dep:png",
+    "dep:rayon",
+    "dep:rk-dma-buf-mem",
+    "dep:rk-kmpp",
+    "dep:rk-rga",
+    "dep:rkcrypto",
+    "dep:rubato",
+    "dep:sanitize-filename",
+    "dep:tempfile",
+    "leafkvm-common/rk-kmpp",
+    "leafkvm-common/rk-rga",
+    "leafkvm-common/sendfd",
+]
+# Virtual media from the device's own file store (storage/onboard.rs);
+# without it the drive only takes remote (HTTP) images.
+onboard_storage_emulation = []
+
+[dependencies]
+# The device-key cipher for the LEAFKVM_KEY_TEST path; the OTP path
+# offloads to the crypto engine via rkcrypto instead.
+aes = "0.8"
+alsa = { workspace = true, optional = true }
+axum = { version = "0.8.9", features = ["ws"] }
+blake3 = "1.8.2"
+# Only the HTTPS listener: axum::serve's Listener trait handshakes inside
+# the accept loop, so one stalled TLS handshake would block every other
+# connection. axum-server does it in the per-connection task.
+axum-server = { version = "0.8.0", features = ["tls-openssl"] }
+bcrypt = "0.17"
+bitflags.workspace = true
+chrono = "0.4.41"
+cron = "0.15.0"
+tz-rs = "0.7.3"
+clap = { workspace = true, features = ["derive", "env"] }
+color-eyre.workspace = true
+enum_stringify = "0.6"
+leafkvm-evdev = { workspace = true, optional = true, features = ["tokio"] }
+flate2 = "1"
+futures-util.workspace = true
+hex.workspace = true
+cap-std = "4.0.3"
+inotify = { version = "0.11", default-features = false, features = ["stream"] }
+leafkvm-common = { workspace = true, features = ["proto"] }
+leafkvm-vicap = { path = "../leafkvm-vicap", optional = true }
+libc.workspace = true
+nix = { workspace = true, features = ["term", "fs", "user"] }
+mbrman = "0.6.1"
+rhai.workspace = true
+openssl = { workspace = true }
+opus = { workspace = true, optional = true }
+pbkdf2 = "0.12.2"
+# PNG screenshots (CPU encode; JPEG ones use the hardware encoder).
+png = { version = "0.18", optional = true }
+prost = "0.14.6"
+rand.workspace = true
+# "stream" for the installer's progress-reporting download, "json"
+# for Tailscale's release index.
+reqwest = { workspace = true, features = ["json", "stream"] }
+rk-kmpp = { workspace = true, optional = true }
+# DMA output buffers of the Chroma444 carrier.
+rk-dma-buf-mem = { workspace = true, optional = true }
+rk-rga = { workspace = true, optional = true }
+rayon = { version = "1.11", optional = true }
+rkcrypto = { workspace = true, optional = true }
+rubato = { version = "0.16.2", features = ["fft_resampler"], optional = true }
+sanitize-filename = { version = "0.6.0", optional = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha1 = "0.10.6"
+sha2 = "0.10"
+socket2 = "0.6.0"
+str0m.workspace = true
+sysinfo = { version = "0.37.2", default-features = false, features = ["system", "network"] }
+tempfile = { workspace = true, optional = true }
+tiny-nbd = { path = "../tiny-nbd" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "net", "time", "fs", "io-util", "process"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tower-http = { version = "0.6.2", features = ["fs", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dbus = { version = "0.9.12", features = ["futures"], optional = true }
+dbus-tokio = { version = "0.7.6", optional = true }
+
+# jemalloc as the global allocator. The default glibc allocator on
+# aarch64 holds onto memory in per-thread arenas indefinitely under
+# this workload (sustained 60 fps video frame allocations across the
+# capture / encoder / WebRTC pipelines, which each get their own
+# arena). On a 447 MB device that pushed RSS toward 90 %+ overnight
+# even though Rust's drops were releasing everything. jemalloc is
+# much more aggressive about returning unused pages to the OS and
+# doesn't suffer the per-thread arena fragmentation pathology in the
+# same way.
+[target.'cfg(not(target_env = "msvc"))'.dependencies]
+tikv-jemallocator = "0.6"

@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { VerticalBox } from "std-widgets.slint";
+
+// Shown by the unified GUI while userdata-prepare.service formats
+// the userdata partition. English only: this is a boot-time console, not part
+// of the translated UI.
+export component FactoryResetPage inherits Rectangle {
+    width: 320px;
+    height: 240px;
+    background: black;
+
+    // Tail of the userdata-prepare.service journal, newest line last.
+    in property <string> log;
+
+    VerticalBox {
+        padding: 8px;
+        spacing: 6px;
+
+        Text {
+            text: "Factory reset in progress.";
+            wrap: word-wrap;
+            horizontal-alignment: start;
+            color: yellow;
+        }
+
+        // Terminal-like: lines fill from the top, and once the text is
+        // taller than the area it shifts up so the newest line stays visible
+        // and the oldest ones scroll off the top.
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+
+            Text {
+                width: parent.width;
+                height: self.preferred-height;
+                y: min(0px, parent.height - self.height);
+                text: root.log;
+                font-family: "Pixel Operator Mono 8";
+                font-size: 8px;
+                wrap: word-wrap;
+                vertical-alignment: top;
+                color: #a0a0a0;
+            }
+        }
+    }
+}

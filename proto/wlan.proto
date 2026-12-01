@@ -1,0 +1,136 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Wireless networking: station mode, AP mode, scanning, and regulatory domain.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+enum WlanMode {
+    WLAN_MODE_STATION = 0;
+    WLAN_MODE_AP = 1;
+    WLAN_MODE_DISABLED = 2;
+}
+
+enum WlanBand {
+    WLAN_BAND_2_4_GHZ = 0;
+    WLAN_BAND_5_GHZ = 1;
+}
+
+// 5 GHz AP channel bandwidth (ignored on 2.4 GHz, which always uses 20 MHz).
+enum WlanChannelWidth {
+    WLAN_CHANNEL_WIDTH_20_MHZ = 0;
+    WLAN_CHANNEL_WIDTH_40_MHZ = 1;
+    WLAN_CHANNEL_WIDTH_80_MHZ = 2;
+}
+
+message ApConfig {
+    string ssid = 1;
+    WlanBand band = 2;
+    optional string psk = 3;            // unset = open AP
+    uint32 channel = 4;                 // 0 = auto
+    WlanChannelWidth channel_width = 5; // 5 GHz only
+}
+
+message WlanConfig {
+    WlanMode mode = 1;
+    ApConfig ap = 2;
+    optional string country = 3;              // ISO 3166-1 alpha-2 user override
+    optional string autodetected_country = 4; // read-only
+}
+
+message WlanCountryList {
+    repeated string countries = 1;
+}
+
+message SavedWlanNetwork {
+    string ssid = 1;
+    WlanAuth auth = 2;
+}
+
+// Credential-free view of saved station profiles, managed via
+// `connect_wlan` and `forget_wlan`.
+message SavedWlanNetworks {
+    repeated SavedWlanNetwork networks = 1;
+}
+
+message WpaState {
+    string wpa_state = 1; // e.g. "COMPLETED"
+    optional string ssid = 2;
+    optional uint32 frequency_mhz = 3;
+    optional int32 signal_strength_dbm = 4;
+    optional uint32 link_speed_mbps = 5;
+}
+
+message WlanScanState {
+    bool scanning = 1;
+    repeated WlanSsid ssids = 2; // last completed scan, strongest first
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+// Starts a scan; progress and results are published via `wlan_scan_state`.
+message WlanScanRequest {}
+
+enum WlanAuth {
+    WLAN_AUTH_OPEN = 0;
+    WLAN_AUTH_PSK = 1;
+    WLAN_AUTH_EAP = 2;
+}
+
+message WlanSsid {
+    string ssid = 1;
+    int32 signal_level = 2; // dBm, strongest BSS for this SSID
+    bool saved = 3;
+    WlanAuth auth = 4;
+    bool a_band = 5; // 5 GHz
+    bool g_band = 6; // 2.4 GHz
+}
+
+// Associates with `ssid` (`psk` + `username` = EAP, `psk` only = PSK,
+// neither = open). Credentials are saved once `wpa_state` reaches COMPLETED,
+// or discarded on `ssid_disabled`.
+message ConnectWlanRequest {
+    string ssid = 1;
+    optional string username = 2;
+    optional string psk = 3;
+}
+
+message DisconnectWlanRequest {
+    string ssid = 1;
+}
+
+message ForgetWlanRequest {
+    string ssid = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+message WpaEvent {
+    message ScanStarted {}
+    message ScanResults {}
+    message SsidDisabled {
+        string ssid = 1;
+        string reason = 2; // e.g. "WRONG_KEY" or server-generated "TIMEOUT"
+    }
+    message StateChange {
+        string bssid = 1;
+        string ssid = 2;
+        string state = 3;
+    }
+    oneof event {
+        ScanStarted scan_started = 1;
+        ScanResults scan_results = 2;
+        SsidDisabled ssid_disabled = 3;
+        StateChange state_change = 4;
+    }
+}

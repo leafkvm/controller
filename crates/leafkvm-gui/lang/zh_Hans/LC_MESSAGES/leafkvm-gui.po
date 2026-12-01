@@ -1,0 +1,1380 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: leafkvm-gui\n"
+"POT-Creation-Date: 2026-05-04 16:24+0000\n"
+"PO-Revision-Date: 2026-05-05 00:00+0800\n"
+"Last-Translator: LeafKVM\n"
+"Language-Team: \n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "AppWindow"
+msgid "Continue holding\nfor loader mode...\n{}s"
+msgstr "继续按住\n进入引导模式...\n{}秒"
+
+msgctxt "AppWindow"
+msgid "Release for loader mode\n\nHold to reset default... {}s"
+msgstr "松开进入引导模式\n\n继续按住恢复出厂设置... {}秒"
+
+msgctxt "AppWindow"
+msgid "Factory reset will start in {}s\nTap to cancel"
+msgstr "{} 秒后将恢复出厂设置\n点按取消"
+
+msgctxt "AppWindow"
+msgid "Incoming RustDesk Connection"
+msgstr "RustDesk 连接请求"
+
+msgctxt "AppWindow"
+msgid "Accept"
+msgstr "接受"
+
+msgctxt "AppWindow"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "AppWindow"
+msgid "Access Request"
+msgstr "访问请求"
+
+msgctxt "AppWindow"
+msgid "(unnamed)"
+msgstr "（未命名）"
+
+msgctxt "AppWindow"
+msgid "View"
+msgstr "仅查看"
+
+msgctxt "AppWindow"
+msgid "Control"
+msgstr "控制"
+
+msgctxt "AppWindow"
+msgid "Full"
+msgstr "管理员"
+
+msgctxt "AppWindow"
+msgid "Swipe to allow"
+msgstr "滑动以允许"
+
+msgctxt "AppWindow"
+msgid "Reject"
+msgstr "拒绝"
+
+msgctxt "AppWindow"
+msgid "Network Sharing"
+msgstr "网络共享"
+
+msgctxt "AppWindow"
+msgid "You may need to reconnect to the hotspot to access the network."
+msgstr "你可能需要重新连接热点才能访问网络。"
+
+msgctxt "AppWindow"
+msgid "OK"
+msgstr "确定"
+
+msgctxt "ChoicePopup"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "ChoicePopup"
+msgid "OK"
+msgstr "确定"
+
+msgctxt "ImagePopup"
+msgid "OK"
+msgstr "确定"
+
+msgctxt "EthernetPage"
+msgid "Address Configuration"
+msgstr "地址配置"
+
+msgctxt "EthernetPage"
+msgid "DHCP (Automatic)"
+msgstr "DHCP（自动）"
+
+msgctxt "EthernetPage"
+msgid "Static (Manual)"
+msgstr "静态（手动）"
+
+msgctxt "EthernetPage"
+msgid "Disabled"
+msgstr "禁用"
+
+msgctxt "EthernetPage"
+msgid "IP Address"
+msgstr "IP 地址"
+
+msgctxt "EthernetPage"
+msgid "Need CIDR (e.g. \"/24\")"
+msgstr "需要 CIDR（例如 \"/24\"）"
+
+msgctxt "EthernetPage"
+msgid "Invalid Address"
+msgstr "无效地址"
+
+msgctxt "EthernetPage"
+msgid "Gateway IP Address"
+msgstr "网关 IP 地址"
+
+msgctxt "EthernetPage"
+msgid "Invalid IP Address"
+msgstr "无效 IP 地址"
+
+msgctxt "EthernetPage"
+msgid "DNS Servers (comma-separated)"
+msgstr "DNS 服务器（逗号分隔）"
+
+msgctxt "EthernetPage"
+msgid "Invalid DNS List"
+msgstr "无效 DNS 列表"
+
+msgctxt "EthernetPage"
+msgid "DHCP Server"
+msgstr "DHCP 服务器"
+
+msgctxt "EthernetPage"
+msgid "Enabled"
+msgstr "启用"
+
+msgctxt "EthernetPage"
+msgid "Ethernet"
+msgstr "以太网"
+
+msgctxt "EthernetPage"
+msgid "Config"
+msgstr "配置"
+
+msgctxt "EthernetPage"
+msgid "Not connected"
+msgstr "未连接"
+
+msgctxt "EthernetPage"
+msgid "Configuring link"
+msgstr "正在配置网络"
+
+msgctxt "EthernetPage"
+msgid "Configuring address"
+msgstr "正在获取地址"
+
+msgctxt "EthernetPage"
+msgid "Gateway"
+msgstr "默认网关"
+
+msgctxt "EthernetPage"
+msgid "DNS"
+msgstr "DNS"
+
+msgctxt "EthernetPage"
+msgid "Not set"
+msgstr "未设置"
+
+msgctxt "EthernetPage"
+msgid "N/A"
+msgstr "无"
+
+msgctxt "EthernetPage"
+msgid "IP"
+msgstr "IP地址"
+
+msgctxt "EthernetPage"
+msgid "DHCP Status"
+msgstr "DHCP状态"
+
+msgctxt "EthernetPage"
+msgid "Server"
+msgstr "服务器"
+
+msgctxt "EthernetPage"
+msgid "Active"
+msgstr "已获取"
+
+msgctxt "EthernetPage"
+msgid "Requesting"
+msgstr "正在获取"
+
+msgctxt "EthernetPage"
+msgid "Inactive"
+msgstr "未获取"
+
+msgctxt "EthernetPage"
+msgid "Lease Time"
+msgstr "租约时长"
+
+msgctxt "EthernetPage"
+msgid "Expires In"
+msgstr "剩余时间"
+
+msgctxt "EthernetPage"
+msgid "Renewing…"
+msgstr "正在续订…"
+
+msgctxt "EthernetPage"
+msgid "Renew Lease"
+msgstr "续订租约"
+
+msgctxt "EthernetPage"
+msgid "{} h {} min"
+msgstr "{} 小时 {} 分钟"
+
+msgctxt "EthernetPage"
+msgid "{} h"
+msgstr "{} 小时"
+
+msgctxt "EthernetPage"
+msgid "{} min"
+msgstr "{} 分钟"
+
+msgctxt "EthernetPage"
+msgid "< 1 min"
+msgstr "不到 1 分钟"
+
+msgctxt "EthernetPage"
+msgid "{} d {} h"
+msgstr "{} 天 {} 小时"
+
+msgctxt "EthernetPage"
+msgid "{} d"
+msgstr "{} 天"
+
+msgctxt "EthernetPage"
+msgid "Tap right-top corner to config"
+msgstr "点按右上角配置"
+
+msgctxt "IPSelector"
+msgid "IP Selector"
+msgstr "IP 选择器"
+
+msgctxt "IPSelector"
+msgid "X"
+msgstr "X"
+
+msgctxt "MainPage"
+msgid "Key Not Provisioned1"
+msgstr "密钥未配置"
+
+msgctxt "MainPage"
+msgid "Running Provision..."
+msgstr "正在配置密钥..."
+
+msgctxt "MainPage"
+msgid "Provision failed"
+msgstr "密钥配置失败"
+
+msgctxt "MainPage"
+msgid "Provision"
+msgstr "配置密钥"
+
+msgctxt "MainPage"
+msgid "LeafKVM"
+msgstr "LeafKVM"
+
+msgctxt "MainPage"
+msgid "V"
+msgstr "V"
+
+msgctxt "MainViewTab1"
+msgid "Ethernet"
+msgstr "以太网"
+
+msgctxt "MainViewTab1"
+msgid "Disabled"
+msgstr "禁用"
+
+msgctxt "MainViewTab1"
+msgid "Not connected"
+msgstr "未连接"
+
+msgctxt "MainViewTab1"
+msgid "Configuring link"
+msgstr "正在配置网络"
+
+msgctxt "MainViewTab1"
+msgid "Configuring address"
+msgstr "正在获取地址"
+
+msgctxt "MainViewTab1"
+msgid "Hotspot"
+msgstr "热点"
+
+msgctxt "MainViewTab1"
+msgid "WLAN"
+msgstr "无线"
+
+msgctxt "MainViewTab1"
+msgid "Bridged"
+msgstr "已桥接"
+
+msgctxt "MainViewTab1"
+msgid "Configuring"
+msgstr "正在配置"
+
+msgctxt "MainViewTab1"
+msgid "Connecting"
+msgstr "正在连接"
+
+msgctxt "MainViewTab1"
+msgid "USB"
+msgstr "USB"
+
+msgctxt "MainViewTab1"
+msgid "Video"
+msgstr "视频输入"
+
+msgctxt "MainViewTab2"
+msgid "Service disabled"
+msgstr "服务已停用"
+
+msgctxt "MainViewTab2"
+msgid "Tailscale"
+msgstr "Tailscale"
+
+msgctxt "MainViewTab2"
+msgid "Network Sharing"
+msgstr "网络共享"
+
+msgctxt "MainViewTab2"
+msgid "Off"
+msgstr "关闭"
+
+msgctxt "MainViewTab2"
+msgid "Router"
+msgstr "路由器"
+
+msgctxt "MainViewTab2"
+msgid "Pending"
+msgstr "待启动"
+
+msgctxt "MainViewTab2"
+msgid "Active"
+msgstr "已激活"
+
+msgctxt "MainViewTab2"
+msgid "Receiver"
+msgstr "无线接收器"
+
+msgctxt "MainViewTab2"
+msgid "Bridge"
+msgstr "桥接"
+
+msgctxt "MainViewTab2"
+msgid "More connectivity coming soon!"
+msgstr "更多连接功能即将上线！"
+
+msgctxt "MetricsBars"
+msgid "CPU"
+msgstr "CPU"
+
+msgctxt "MetricsBars"
+msgid "TMP"
+msgstr "温度"
+
+msgctxt "MetricsBars"
+msgid "PWR"
+msgstr "电压"
+
+msgctxt "MetricsBars"
+msgid "RAM"
+msgstr "内存"
+
+msgctxt "SharingModePane"
+msgid "Active"
+msgstr "已激活"
+
+msgctxt "SharingModePane"
+msgid "Pending"
+msgstr "待启动"
+
+msgctxt "SharingModePane"
+msgid "Off"
+msgstr "关闭"
+
+msgctxt "SharingModePane"
+msgid "Wireless Router Mode"
+msgstr "无线路由器模式"
+
+msgctxt "SharingModePane"
+msgid "Wireless Receiver Mode"
+msgstr "无线接收器模式"
+
+msgctxt "SharingModePane"
+msgid "Bridge Mode"
+msgstr "桥接模式"
+
+msgctxt "SharingModePane"
+msgid "WAN"
+msgstr "WAN"
+
+msgctxt "SharingModePane"
+msgid "LAN"
+msgstr "LAN"
+
+msgctxt "SharingModePane"
+msgid "Share Ethernet to the WLAN hotspot."
+msgstr "将以太网共享到 WLAN 热点"
+
+msgctxt "SharingModePane"
+msgid "Share WLAN network to Ethernet."
+msgstr "将 WLAN 网络共享到以太网"
+
+msgctxt "SharingModePane"
+msgid "Bridge Ethernet and the WLAN hotspot."
+msgstr "桥接以太网和 WLAN 热点"
+
+msgctxt "SharingModePane"
+msgid "Required"
+msgstr "必需条件"
+
+msgctxt "SharingModePane"
+msgid "WLAN in AP mode"
+msgstr "WLAN 处于 AP 模式"
+
+msgctxt "SharingModePane"
+msgid "WLAN in Station mode"
+msgstr "WLAN 处于客户端模式"
+
+msgctxt "SharingModePane"
+msgid "Enable Ethernet"
+msgstr "启用以太网"
+
+msgctxt "SharingModePane"
+msgid "Set static Ethernet IP"
+msgstr "设置静态以太网 IP"
+
+msgctxt "SharingModePane"
+msgid "Recommended"
+msgstr "推荐配置"
+
+msgctxt "SharingModePane"
+msgid "Enable DHCP server"
+msgstr "启用 DHCP 服务器"
+
+msgctxt "NetworkSharingPage"
+msgid "Network Sharing"
+msgstr "网络共享"
+
+msgctxt "ScreenView"
+msgid "Video Input Mode"
+msgstr "视频输入模式"
+
+msgctxt "ScreenView"
+msgid "Auto"
+msgstr "自动"
+
+msgctxt "ScreenView"
+msgid "HD Video"
+msgstr "HD Video"
+
+msgctxt "ScreenView"
+msgid "VGA"
+msgstr "VGA"
+
+msgctxt "ScreenView"
+msgid "Input Preview"
+msgstr "输入预览"
+
+msgctxt "ScreenView"
+msgid "Mode"
+msgstr "模式"
+
+msgctxt "ScreenView"
+msgid "Drag to pan"
+msgstr "拖动移动画面"
+
+msgctxt "ScreenView"
+msgid "Swipe or pinch to zoom"
+msgstr "滑动或双指捏合缩放"
+
+msgctxt "SysInfoPage"
+msgid "System Information"
+msgstr "系统信息"
+
+msgctxt "SysInfoPage"
+msgid "Time"
+msgstr "时间"
+
+msgctxt "SysInfoPage"
+msgid "Measurements"
+msgstr "测量值"
+
+msgctxt "SysInfoPage"
+msgid "Video input"
+msgstr "视频输入"
+
+msgctxt "SysInfoPage"
+msgid "Video timing"
+msgstr "视频时序"
+
+msgctxt "SysInfoPage"
+msgid "Audio input"
+msgstr "音频输入"
+
+msgctxt "SysInfoPage"
+msgid "Not present"
+msgstr "无音频"
+
+msgctxt "SysInfoPage"
+msgid "USB state"
+msgstr "USB 状态"
+
+msgctxt "SysInfoPage"
+msgid "CPU usage"
+msgstr "CPU 使用率"
+
+msgctxt "SysInfoPage"
+msgid "Load (1/5/15 min)"
+msgstr "负载（1/5/15 分钟）"
+
+msgctxt "SysInfoPage"
+msgid "CPU temperature"
+msgstr "CPU 温度"
+
+msgctxt "SysInfoPage"
+msgid "CPU frequency"
+msgstr "CPU 频率"
+
+msgctxt "SysInfoPage"
+msgid "DDR bandwidth"
+msgstr "DDR 带宽"
+
+msgctxt "SysInfoPage"
+msgid "DDR clock / bus"
+msgstr "DDR 时钟 / 位宽"
+
+msgctxt "SysInfoPage"
+msgid "Memory used"
+msgstr "已用内存"
+
+msgctxt "SysInfoPage"
+msgid "Supply voltage"
+msgstr "供电电压"
+
+msgctxt "SysInfoPage"
+msgid "HD Video 5V"
+msgstr "HD Video 5V"
+
+msgctxt "SysInfoPage"
+msgid "USB 1 input current"
+msgstr "USB 1 输入电流"
+
+msgctxt "SysInfoPage"
+msgid "USB 2 input current"
+msgstr "USB 2 输入电流"
+
+msgctxt "SysInfoPage"
+msgid "OS"
+msgstr "操作系统"
+
+msgctxt "SysInfoPage"
+msgid "Kernel"
+msgstr "内核"
+
+msgctxt "SysInfoPage"
+msgid "Hostname"
+msgstr "主机名"
+
+msgctxt "SysInfoPage"
+msgid "CPU"
+msgstr "CPU"
+
+msgctxt "SysInfoPage"
+msgid "{} ({} cores)"
+msgstr "{}（{} 核）"
+
+msgctxt "SysInfoPage"
+msgid "Memory"
+msgstr "内存"
+
+msgctxt "SysInfoPage"
+msgid "{} total"
+msgstr "共 {}"
+
+msgctxt "SysInfoPage"
+msgid "User storage"
+msgstr "用户存储"
+
+msgctxt "SysInfoPage"
+msgid "{} used\n{} available"
+msgstr "已用 {}\n可用 {}"
+
+msgctxt "SysInfoPage"
+msgid "Software version"
+msgstr "软件版本"
+
+msgctxt "SysInfoPage"
+msgid "Hardware version"
+msgstr "硬件版本"
+
+msgctxt "SysInfoPage"
+msgid "Invalid"
+msgstr "无效"
+
+msgctxt "SysInfoPage"
+msgid "Ethernet MAC"
+msgstr "以太网 MAC"
+
+msgctxt "SysInfoPage"
+msgid "WLAN MAC"
+msgstr "WLAN MAC"
+
+msgctxt "SysInfoPage"
+msgid "1 day, {}"
+msgstr "1 天，{}"
+
+msgctxt "SysInfoPage"
+msgid "{} days, {}"
+msgstr "{} 天，{}"
+
+msgctxt "InfoLine"
+msgid "N/A"
+msgstr "不可用"
+
+msgctxt "SysInfoPage"
+msgid "Uptime"
+msgstr "运行时间"
+
+msgctxt "SysInfoPage"
+msgid "Device ID"
+msgstr "设备 ID"
+
+msgctxt "TailscalePage"
+msgid "Tailscale"
+msgstr "Tailscale"
+
+msgctxt "TailscalePage"
+msgid "Status"
+msgstr "状态"
+
+msgctxt "TailscalePage"
+msgid "Connected"
+msgstr "已连接"
+
+msgctxt "TailscalePage"
+msgid "Daemon inactive"
+msgstr "守护进程未运行"
+
+msgctxt "TailscalePage"
+msgid "Hostname"
+msgstr "主机名"
+
+msgctxt "TailscalePage"
+msgid "User"
+msgstr "用户"
+
+msgctxt "TailscalePage"
+msgid "Service disabled"
+msgstr "服务已停用"
+
+msgctxt "TailscalePage"
+msgid "IP"
+msgstr "IP地址"
+
+msgctxt "TailscalePage"
+msgid "N/A"
+msgstr "无"
+
+msgctxt "TailscalePage"
+msgid "Version {}"
+msgstr "版本 {}"
+
+msgctxt "ResetButton"
+msgid "Reset"
+msgstr "重置"
+
+msgctxt "GestureArea"
+msgid "active"
+msgstr "进行中"
+
+msgctxt "GestureArea"
+msgid "ended"
+msgstr "已结束"
+
+msgctxt "GestureArea"
+msgid "cancelled"
+msgstr "已取消"
+
+msgctxt "InfoPanel"
+msgid "Scale"
+msgstr "缩放"
+
+msgctxt "InfoPanel"
+msgid "Rotation"
+msgstr "旋转"
+
+msgctxt "InfoPanel"
+msgid "State"
+msgstr "状态"
+
+msgctxt "TouchTestWindow"
+msgid "Native Gestures Demo"
+msgstr "原生手势演示"
+
+msgctxt "TouchTestWindow"
+msgid "idle"
+msgstr "空闲"
+
+msgctxt "TouchTestWindow"
+msgid "Demo"
+msgstr "演示"
+
+msgctxt "TouchTestWindow"
+msgid "Pinch • Rotate"
+msgstr "捏合 • 旋转"
+
+msgctxt "TouchTestWindow"
+msgid "Enabled"
+msgstr "启用"
+
+msgctxt "TouchTestWindow"
+msgid "Pinch to zoom  •  Rotate with two fingers"
+msgstr "双指捏合缩放 • 双指旋转"
+
+msgctxt "UsbPage"
+msgid "Virtual Media"
+msgstr "虚拟存储"
+
+msgctxt "UsbPage"
+msgid "Current Mounted"
+msgstr "当前已挂载"
+
+msgctxt "UsbPage"
+msgid "Available Medias"
+msgstr "可用镜像"
+
+msgctxt "UsbPage"
+msgid "Mount Image?"
+msgstr "挂载镜像？"
+
+msgctxt "UsbPage"
+msgid "Keyboard"
+msgstr "键盘"
+
+msgctxt "UsbPage"
+msgid "Absolute Mouse"
+msgstr "绝对鼠标"
+
+msgctxt "UsbPage"
+msgid "Relative Mouse"
+msgstr "相对鼠标"
+
+msgctxt "UsbPage"
+msgid "Mouse Jiggler"
+msgstr "鼠标防休眠"
+
+msgctxt "UsbPage"
+msgid "Mounting images from this screen is not supported on this device."
+msgstr "此设备不支持在屏幕上挂载镜像。"
+
+msgctxt "UsbPage"
+msgid "Replace Image?"
+msgstr "替换镜像？"
+
+msgctxt "UsbPage"
+msgid "Ejects {}"
+msgstr "将弹出 {}"
+
+msgctxt "UsbPage"
+msgid "USB"
+msgstr "USB"
+
+msgctxt "UsbPage"
+msgid "Mouse"
+msgstr "鼠标"
+
+msgctxt "UsbPage"
+msgid "Absolute + Relative"
+msgstr "绝对 + 相对"
+
+msgctxt "UsbPage"
+msgid "Absolute"
+msgstr "绝对"
+
+msgctxt "UsbPage"
+msgid "Relative"
+msgstr "相对"
+
+msgctxt "UsbPage"
+msgid "Off"
+msgstr "关闭"
+
+msgctxt "UsbPage"
+msgid "No image"
+msgstr "无镜像"
+
+msgctxt "UsbPage"
+msgid "Mounted"
+msgstr "已挂载"
+
+msgctxt "UsbPage"
+msgid "Ejecting…"
+msgstr "正在弹出…"
+
+msgctxt "UsbPage"
+msgid "Changing a USB function briefly disconnects the virtual media."
+msgstr "修改USB功能会导致虚拟存储短暂断开"
+
+msgctxt "UsbPage"
+msgid "Mass Storage"
+msgstr "大容量存储"
+
+msgctxt "UsbPage"
+msgid "Turn on Mass Storage to mount an image."
+msgstr "开启大容量存储后即可挂载镜像。"
+
+msgctxt "WlanPage"
+msgid "Mode"
+msgstr "模式"
+
+msgctxt "WlanPage"
+msgid "Client (Station)"
+msgstr "客户端（Station）"
+
+msgctxt "WlanPage"
+msgid "Hotspot (AP)"
+msgstr "热点（AP）"
+
+msgctxt "WlanPage"
+msgid "Station"
+msgstr "客户端"
+
+msgctxt "WlanPage"
+msgid "AP"
+msgstr "热点"
+
+msgctxt "WlanPage"
+msgid "Disabled"
+msgstr "禁用"
+
+msgctxt "WlanPage"
+msgid "Password"
+msgstr "密码"
+
+msgctxt "WlanPage"
+msgid "Cannot be empty"
+msgstr "不能为空"
+
+msgctxt "WlanPage"
+msgid "Too short"
+msgstr "太短"
+
+msgctxt "WlanPage"
+msgid "AP Band"
+msgstr "AP 频段"
+
+msgctxt "WlanPage"
+msgid "2.4GHz"
+msgstr "2.4GHz"
+
+msgctxt "WlanPage"
+msgid "5GHz"
+msgstr "5GHz"
+
+msgctxt "WlanPage"
+msgid "Scan to connect"
+msgstr "扫码连接"
+
+msgctxt "WlanPage"
+msgid "Access Point"
+msgstr "接入点"
+
+msgctxt "WlanPage"
+msgid "Connect to WLAN"
+msgstr "连接 WLAN"
+
+msgctxt "WlanPage"
+msgid "Connected Network"
+msgstr "当前连接网络"
+
+msgctxt "WlanPage"
+msgid "Saved Networks"
+msgstr "已保存网络"
+
+msgctxt "WlanPage"
+msgid "Available Networks"
+msgstr "可用网络"
+
+msgctxt "WlanPage"
+msgid "SSID"
+msgstr "SSID"
+
+msgctxt "WlanPage"
+msgid "Not set"
+msgstr "未设置"
+
+msgctxt "WlanPage"
+msgid "PSK"
+msgstr "PSK"
+
+msgctxt "WlanPage"
+msgid "Band"
+msgstr "频段"
+
+msgctxt "WlanPage"
+msgid "2.4GHz / 5GHz"
+msgstr "2.4GHz / 5GHz"
+
+msgctxt "WlanPage"
+msgid "N/A"
+msgstr "无"
+
+msgctxt "WlanPage"
+msgid "QR Code"
+msgstr "二维码"
+
+msgctxt "WlanPage"
+msgid "Click to show"
+msgstr "点按显示"
+
+msgctxt "WlanPage"
+msgid "Tap right-top corner to configure"
+msgstr "点按右上角配置"
+
+msgctxt "WlanPage"
+msgid "Authentication"
+msgstr "认证方式"
+
+msgctxt "WlanPage"
+msgid "Key"
+msgstr "密钥"
+
+msgctxt "WlanPage"
+msgid "Username"
+msgstr "用户名"
+
+msgctxt "WlanProgress"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Backend disconnected"
+msgstr "后端连接已断开"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Waiting for the service to reconnect..."
+msgstr "正在等待服务重新连接..."
+
+msgctxt "BackendDisconnectedPage"
+msgid "Reboot"
+msgstr "重启"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Loader mode"
+msgstr "Loader 模式"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Reboot?"
+msgstr "重启"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Enter loader mode?"
+msgstr "进入 Loader 模式"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Emergency mode"
+msgstr "应急模式"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Service failed to start"
+msgstr "后端服务启动失败"
+
+msgctxt "BackendDisconnectedPage"
+msgid "System startup failed. Reboot or reset the device."
+msgstr "系统启动失败，请重启或恢复出厂设置。"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Clear config or factory reset to recover."
+msgstr "可尝试清除配置或恢复出厂设置。"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Clear config"
+msgstr "清除配置"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Factory reset"
+msgstr "恢复出厂"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Clear configuration?"
+msgstr "清除配置？"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Resets device config and tokens. User files are kept."
+msgstr "将重置设备配置和登录令牌，保留用户文件。"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Factory reset?"
+msgstr "恢复出厂设置？"
+
+msgctxt "BackendDisconnectedPage"
+msgid "Erases all user data and reboots."
+msgstr "将清空所有用户数据并重启设备。"
+
+msgctxt "VideoStatus"
+msgid "Not connected"
+msgstr "未连接"
+
+msgctxt "VideoStatus"
+msgid "No EDID"
+msgstr "未设置 EDID"
+
+msgctxt "VideoStatus"
+msgid "No signal"
+msgstr "无信号"
+
+msgctxt "VideoStatus"
+msgid "Detecting"
+msgstr "正在检测"
+
+msgctxt "VideoStatus"
+msgid "Unstable signal"
+msgstr "信号不稳定"
+
+msgctxt "VideoStatus"
+msgid "Unsupported mode"
+msgstr "不支持的模式"
+
+msgctxt "SysInfoPage"
+msgid "Loader Mode"
+msgstr "Loader 模式"
+
+msgctxt "SysInfoPage"
+msgid "Enter Loader Mode?"
+msgstr "进入 Loader 模式？"
+
+msgctxt "SysInfoPage"
+msgid "Reboot?"
+msgstr "重启？"
+
+msgctxt "SysInfoPage"
+msgid "Reboot"
+msgstr "重启"
+
+msgctxt "ConfirmPopup"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "ConfirmPopup"
+msgid "Confirm"
+msgstr "确认"
+
+msgctxt "WlanProgress"
+msgid "Back"
+msgstr "返回"
+
+msgctxt "WlanPage"
+msgid "Too long"
+msgstr "太长"
+
+msgctxt "WlanPage"
+msgid "Tap to Edit"
+msgstr "点击编辑"
+
+msgctxt "WlanProgress"
+msgid "Connecting..."
+msgstr "连接中…"
+
+msgctxt "WlanProgress"
+msgid "Wrong Key"
+msgstr "密钥错误"
+
+msgctxt "WlanProgress"
+msgid "Wrong Password"
+msgstr "密码错误"
+
+msgctxt "WlanProgress"
+msgid "Timed Out"
+msgstr "连接超时"
+
+msgctxt "WlanProgress"
+msgid "Failed to Connect"
+msgstr "连接失败"
+
+msgctxt "UsbStatus"
+msgid "Not attached"
+msgstr "未连接"
+
+msgctxt "UsbStatus"
+msgid "Attached"
+msgstr "已连接"
+
+msgctxt "UsbStatus"
+msgid "Powered"
+msgstr "已供电"
+
+msgctxt "UsbStatus"
+msgid "Reconnecting"
+msgstr "正在重新连接"
+
+msgctxt "UsbStatus"
+msgid "Unauthenticated"
+msgstr "未认证"
+
+msgctxt "UsbStatus"
+msgid "Default"
+msgstr "默认"
+
+msgctxt "UsbStatus"
+msgid "Addressed"
+msgstr "已分配地址"
+
+msgctxt "UsbStatus"
+msgid "Configured"
+msgstr "已配置"
+
+msgctxt "UsbStatus"
+msgid "Suspended"
+msgstr "已挂起"
+
+msgctxt "UsbStatus"
+msgid "Closed"
+msgstr "已关闭"
+
+msgctxt "MacrosPanel"
+msgid "Close"
+msgstr "关闭"
+
+msgctxt "MacrosPanel"
+msgid "Keyboard activity"
+msgstr "键盘操作"
+
+msgctxt "MacrosPanel"
+msgid "Run macro"
+msgstr "运行宏"
+
+msgctxt "MacrosPanel"
+msgid "Pause"
+msgstr "暂停"
+
+msgctxt "MacrosPanel"
+msgid "Resume"
+msgstr "继续"
+
+msgctxt "MacrosPanel"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "ScreenView"
+msgid "Close"
+msgstr "关闭"
+
+msgctxt "ScreenView"
+msgid "Keyboard activity"
+msgstr "键盘操作"
+
+msgctxt "ScreenView"
+msgid "Run macro"
+msgstr "运行宏"
+
+msgctxt "ScreenView"
+msgid "Pause"
+msgstr "暂停"
+
+msgctxt "ScreenView"
+msgid "Resume"
+msgstr "继续"
+
+msgctxt "ScreenView"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "MacroStatus"
+msgid "Completed"
+msgstr "已完成"
+
+msgctxt "MacroStatus"
+msgid "Failed"
+msgstr "失败"
+
+msgctxt "MacroStatus"
+msgid "Paused"
+msgstr "已暂停"
+
+msgctxt "MacroStatus"
+msgid "Running"
+msgstr "运行中"
+
+msgctxt "ScreenView"
+msgid "Loading macros…"
+msgstr "正在加载宏…"
+
+msgctxt "ScreenView"
+msgid "Load failed"
+msgstr "加载失败"
+
+msgctxt "ScreenView"
+msgid "No saved macros"
+msgstr "暂无已保存的宏"
+
+msgctxt "TailscalePage"
+msgid "Download Source"
+msgstr "下载源"
+
+msgctxt "TailscalePage"
+msgid "Official"
+msgstr "官方源"
+
+msgctxt "TailscalePage"
+msgid "China Accelerated"
+msgstr "国内加速源"
+
+msgctxt "TailscalePage"
+msgid "Log out of Tailscale?"
+msgstr "确定注销 Tailscale？"
+
+msgctxt "TailscalePage"
+msgid "You will need to log in again to reconnect."
+msgstr "注销后需要重新登录才能连接。"
+
+msgctxt "TailscalePage"
+msgid "Tailscale Settings"
+msgstr "Tailscale 设置"
+
+msgctxt "TailscalePage"
+msgid "Action"
+msgstr "操作"
+
+msgctxt "TailscalePage"
+msgid "Install"
+msgstr "安装"
+
+msgctxt "TailscalePage"
+msgid "Manage"
+msgstr "管理"
+
+msgctxt "TailscalePage"
+msgid "Settings"
+msgstr "设置"
+
+msgctxt "TailscalePage"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "TailscalePage"
+msgid "Downloading Tailscale..."
+msgstr "正在下载 Tailscale..."
+
+msgctxt "TailscalePage"
+msgid "Extracting..."
+msgstr "正在解压..."
+
+msgctxt "TailscalePage"
+msgid "Installing..."
+msgstr "正在安装..."
+
+msgctxt "TailscalePage"
+msgid "Installation failed"
+msgstr "安装失败"
+
+msgctxt "TailscalePage"
+msgid "Tailscale not installed"
+msgstr "Tailscale 未安装"
+
+msgctxt "TailscalePage"
+msgid "Tap Install in the top-right corner"
+msgstr "点击右上角安装按钮进行安装"
+
+msgctxt "TailscalePage"
+msgid "Accept Routes"
+msgstr "接受子网路由"
+
+msgctxt "TailscalePage"
+msgid "Accept DNS"
+msgstr "接受 DNS"
+
+msgctxt "TailscalePage"
+msgid "Reinstall / Update"
+msgstr "重装 / 更新"
+
+msgctxt "TailscalePage"
+msgid "Disconnected"
+msgstr "已断开"
+
+msgctxt "TailscalePage"
+msgid "Service"
+msgstr "服务"
+
+msgctxt "TailscalePage"
+msgid "Enable"
+msgstr "启用"
+
+msgctxt "TailscalePage"
+msgid "Tap Enable in the top-right corner"
+msgstr "点击右上角启用按钮开启服务"
+
+msgctxt "TailscalePage"
+msgid "Tap to log in"
+msgstr "点击登录"
+
+msgctxt "TailscaleLoginPopup"
+msgid "Operation failed"
+msgstr "操作失败"
+
+msgctxt "TailscaleLoginPopup"
+msgid "Scan to log in"
+msgstr "扫码登录"
+
+msgctxt "TailscaleLoginPopup"
+msgid "OK"
+msgstr "确定"
+
+msgctxt "TailscaleLoginPopup"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "TailscalePage"
+msgid "Start"
+msgstr "启动"
+
+msgctxt "TailscalePage"
+msgid "Tap Start in the top-right corner"
+msgstr "点击右上角启动按钮运行服务"
+
+msgctxt "RemoteAccessStatus"
+msgid "Connected"
+msgstr "已连接"
+
+msgctxt "RemoteAccessStatus"
+msgid "Disconnected"
+msgstr "已断开"
+
+msgctxt "RemoteAccessStatus"
+msgid "Needs login"
+msgstr "需要登录"
+
+msgctxt "RemoteAccessStatus"
+msgid "Needs approval"
+msgstr "需要授权"
+
+msgctxt "RemoteAccessStatus"
+msgid "Starting"
+msgstr "正在启动"
+
+msgctxt "RemoteAccessStatus"
+msgid "Initializing"
+msgstr "正在初始化"
+
+msgctxt "RemoteAccessStatus"
+msgid "Daemon inactive"
+msgstr "守护进程未运行"
+
+msgctxt "RemoteAccessStatus"
+msgid "Not installed"
+msgstr "未安装"
+
+msgctxt "RemoteAccessStatus"
+msgid "Unknown"
+msgstr "未知"
+
+msgctxt "SysInfoPage"
+msgid "Open-Source Licenses"
+msgstr "开源许可"
+
+msgctxt "LicensesPage"
+msgid "Open-Source Licenses"
+msgstr "开源许可"
+
+msgctxt "StartingPage"
+msgid "System is starting..."
+msgstr "系统正在启动..."

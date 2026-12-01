@@ -1,0 +1,43 @@
+[package]
+name = "leafkvm-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio = { workspace = true, features = ["full"] }
+slint = { workspace = true, features = ["compat-1-2", "renderer-software", "software-renderer-systemfonts", "std"], default-features=false }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+color-eyre.workspace = true
+slint-drm = { workspace = true, optional = true }
+i-slint-backend-testing = { workspace = true, optional = true, features = ["mcp"] }
+log.workspace = true
+env_logger.workspace = true
+qrcode.workspace = true
+leafkvm-common = { workspace = true, features = ["proto"] }
+libc.workspace = true
+prost = "0.14.6"
+tokio-tungstenite = "0.28"
+flate2 = "1"
+futures-util = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+
+[build-dependencies]
+bindgen.workspace = true
+pkg-config.workspace = true
+slint-build.workspace = true
+
+[features]
+winit = ["slint/backend-winit", "slint/renderer-skia"]
+default = ["slint-drm"]
+# Embed Slint's MCP server for GUI debugging (element introspection,
+# screenshots, synthetic clicks). Runtime-gated on SLINT_MCP_PORT; the
+# server binds 127.0.0.1 on the device, so reach it via
+# `ssh -L <port>:127.0.0.1:<port> <device>`.
+mcp = ["dep:i-slint-backend-testing", "slint/mcp"]
+# The media page's file-store source (src/virtual_media/onboard.rs).
+onboard_storage_emulation = []
+
+[dev-dependencies]
+husky-rs.workspace = true

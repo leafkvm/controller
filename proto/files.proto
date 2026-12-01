@@ -1,0 +1,198 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "common.proto";
+
+// Device file store: one rooted tree on the data partition holding
+// user-managed files.
+//
+// Paths are relative to the store root, '/'-separated, UTF-8,
+// case-sensitive. "" names the store root (valid only for directories).
+// Components must be non-empty, not "." or "..", free of NUL/control
+// characters, and at most 255 bytes; names ending in ".partial" are
+// reserved for upload staging and rejected. Symbolic links are omitted from
+// listings and refused by read, rename, and upload, though delete_file may
+// remove a link itself.
+//
+// Well-known directories:
+//   edid/          EDID entries referenced by EdidConfig (video.proto):
+//                  .hex (hexadecimal bytes) and .json (generator settings).
+//                  Filename stem is the display name. Validated on apply.
+//   edid/builtin/  read-only built-in EDIDs synced from firmware at startup.
+//   media/         virtual-media images (storage.proto).
+//   macros/        Rhai macro scripts (`<name>.rhai`).
+//
+// Referenced files (mounted as virtual media or selected in edid_config)
+// cannot be renamed or deleted until unreferenced.
+//
+// Tiers: listing and reading (list_files, read_file, HTTP download, the
+// file_store_space property, Event.files_changed) need control; renaming,
+// deleting, uploading and URL downloads need full.
+//
+// Transfer planes:
+//   - Inline: read_file / upload_file_chunk over the RPC session, capped at
+//     960 KiB of data per message.
+//   - HTTP download: GET /api/file/download?path=<url-encoded path>
+//     (supports Range / If-Range; Authorization: Bearer <token>, or for
+//     browser links the path-scoped `leafkvm_dl` cookie; control tier).
+//   - HTTP upload: begin_file_upload creates/resumes the session; bytes can
+//     be appended via upload_file_chunk and/or HEAD + PATCH
+//     /api/file/upload/{upload_id} using the Upload-Offset header (full
+//     tier). Reaching the declared size atomically finalizes the file and
+//     emits Event.files_changed.
+
+// ---------------------------------------------------------------------------
+// Properties
+// ---------------------------------------------------------------------------
+
+message FileStoreSpace {
+    uint64 bytes_used = 1;
+    uint64 bytes_free = 2;
+}
+
+message UrlDownloadState {
+    optional UrlDownload download = 1;
+}
+
+message UrlDownload {
+    string url = 1;
+    string path = 2;
+    TransferProgress progress = 3;
+    optional string error = 4; // when set, download stopped; partial file is kept
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+enum FileKind {
+    FILE_KIND_REGULAR = 0;
+    FILE_KIND_DIRECTORY = 1;
+    // Unfinished begin_file_upload session; deletable via delete_file with
+    // partial_upload = true, but not readable or renamable.
+    FILE_KIND_PARTIAL_UPLOAD = 2;
+}
+
+// Content summary of a disc or partitioned disk image.
+message ImageSummary {
+    // Disc: "iso9660" or "udf". Partitioned disk: first active partition's
+    // filesystem ("fat12", "fat16", "fat32", "exfat", "ntfs", "ext2",
+    // "ext3", "ext4", "unformatted", or "unknown").
+    string fs_type = 1;
+    string label = 2;
+    // True if last mounted as DISK_RW (or newly created via create_disk_image).
+    bool last_mounted_rw = 3;
+}
+
+// Parsed metadata from an `edid/*.{hex,json}` entry.
+message EdidSummary {
+    uint32 preferred_width = 1;
+    uint32 preferred_height = 2;
+    uint32 preferred_fps = 3;
+    bool audio = 4;
+    bool analog = 5; // true = VGA (analog), false = HDMI (digital)
+    uint32 byte_count = 6; // decoded byte length for .hex entries; 0 otherwise
+    string error = 7; // non-empty when the entry is invalid and cannot be applied
+}
+
+// Keyed within a directory by (name, kind): an overwriting upload coexists
+// as PARTIAL_UPLOAD alongside the existing REGULAR file until finalized.
+message FileEntry {
+    string name = 1;
+    FileKind kind = 2;
+    // REGULAR: file size. PARTIAL_UPLOAD: committed bytes. DIRECTORY: 0.
+    uint64 size = 3;
+    int64 modified_at_unix_ms = 4;
+    // PARTIAL_UPLOAD only: total size declared in begin_file_upload.
+    uint64 expected_size = 5;
+    bool writable = 6;
+    oneof summary {
+        EdidSummary edid = 7;
+        ImageSummary image = 8;
+    }
+    // PARTIAL_UPLOAD created by start_url_download: source URL for resumption.
+    optional string download_url = 9;
+}
+
+message ListFilesRequest {
+    string path = 1; // "" = store root
+}
+
+message ListFilesResponse {
+    repeated FileEntry entries = 1; // sorted bytewise by name
+}
+
+message ReadFileRequest {
+    string path = 1;
+    uint64 offset = 2;
+    uint32 length = 3; // 0 returns metadata only
+}
+
+message ReadFileResponse {
+    // Clamped to 960 KiB per response. Complete when offset + len(data) == file_size.
+    bytes data = 1;
+    uint64 file_size = 2;
+    int64 modified_at_unix_ms = 3;
+}
+
+message RenameFileRequest {
+    string from = 1;
+    string to = 2;
+    bool overwrite = 3; // only replaces an existing regular file with a regular file
+}
+
+message DeleteFileRequest {
+    string path = 1;
+    bool recursive = 2;
+    // Delete the PARTIAL_UPLOAD at `path` instead of the regular file/directory.
+    bool partial_upload = 3;
+}
+
+// Creates or resumes an upload session. Resumes if a partial upload at `path`
+// has the same declared `size`; otherwise discards the old partial. Preallocates
+// `size` on disk; size 0 finalizes an empty file immediately.
+message BeginFileUploadRequest {
+    string path = 1;
+    uint64 size = 2;
+    bool overwrite = 3;
+}
+
+message BeginFileUploadResponse {
+    string upload_id = 1;
+    uint64 offset = 2; // committed bytes already present (0 when fresh)
+}
+
+message UploadFileChunkRequest {
+    string upload_id = 1;
+    uint64 offset = 2; // must equal the session's current committed offset
+    bytes data = 3;    // at most 960 KiB
+}
+
+message UploadFileChunkResponse {
+    uint64 offset = 1;
+}
+
+message StartUrlDownloadRequest {
+    string url = 1;
+    string path = 2;
+    bool overwrite = 3;
+}
+
+message CancelUrlDownloadRequest {
+    bool keep_partial = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+// Broadcast after store mutations (including external filesystem changes).
+// `paths` lists affected entries or parent directories ("" for store root);
+// clients re-list any displayed directory that matches.
+message FilesChanged {
+    repeated string paths = 1;
+}

@@ -1,0 +1,13 @@
+LeafKVM Controller licensing
+
+The following licenses apply to the LeafKVM components:
+
+  crates/slint-drm/       GPL-3.0-only   (see crates/slint-drm/LICENSE)
+  Other crates in crates/ AGPL-3.0-only  (see crates/LICENSE)
+  proto/                  0BSD           (see proto/LICENSE)
+  ui/                     GPL-2.0-only   (see ui/LICENSE)
+
+Bundled third-party code carries its own license notices.
+
+See CONTRIBUTING.md for the additional relicensing permission requested
+from contributors for new work outside ui/.
