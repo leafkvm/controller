@@ -12,3 +12,75 @@
 include!(concat!(env!("OUT_DIR"), "/leafkvm.rs"));
 include!(concat!(env!("OUT_DIR"), "/leafkvm.serde.rs"));
 include!(concat!(env!("OUT_DIR"), "/leafkvm.numbers.rs"));
+
+/// The compiled `FileDescriptorSet` of every `.proto` file, imports and
+/// source info included, with custom options such as `(leafkvm.tier)`
+/// intact. Lets clients introspect the protocol at run time (message
+/// schemas, option values) without shipping the `.proto` sources.
+pub const FILE_DESCRIPTOR_SET: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/descriptor.bin"));
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn property_option_lookups_follow_proto_annotations() {
+        let number = |name| property::Prop::number_of(name).expect("known property");
+        // Writable, pushed.
+        assert_eq!(
+            property::Prop::read_only_of(number("network_config")),
+            Some(false)
+        );
+        assert_eq!(
+            property::Prop::lazy_of(number("network_config")),
+            Some(false)
+        );
+        // Read-only, pushed.
+        assert_eq!(
+            property::Prop::read_only_of(number("device_info")),
+            Some(true)
+        );
+        assert_eq!(property::Prop::lazy_of(number("device_info")), Some(false));
+        // Read-only and lazy.
+        assert_eq!(
+            property::Prop::read_only_of(number("system_metrics")),
+            Some(true)
+        );
+        assert_eq!(
+            property::Prop::lazy_of(number("system_metrics")),
+            Some(true)
+        );
+        // Not a property.
+        assert_eq!(property::Prop::read_only_of(0), None);
+        assert_eq!(property::Prop::lazy_of(0), None);
+    }
+
+    #[test]
+    fn descriptor_set_holds_every_proto_file() {
+        use prost::Message as _;
+        // Just enough of FileDescriptorSet / FileDescriptorProto to read the
+        // file names, without depending on prost-types.
+        #[derive(Clone, PartialEq, prost::Message)]
+        struct File {
+            #[prost(string, tag = "1")]
+            name: String,
+        }
+        #[derive(Clone, PartialEq, prost::Message)]
+        struct Set {
+            #[prost(message, repeated, tag = "1")]
+            file: Vec<File>,
+        }
+        let set = Set::decode(FILE_DESCRIPTOR_SET).expect("valid FileDescriptorSet");
+        let names: Vec<&str> = set.file.iter().map(|f| f.name.as_str()).collect();
+        for expected in [
+            "proto.proto",
+            "options.proto",
+            "google/protobuf/descriptor.proto",
+        ] {
+            assert!(
+                names.contains(&expected),
+                "{expected} missing from {names:?}"
+            );
+        }
+    }
+}

@@ -133,6 +133,35 @@ fn generate_lookups(
     let events = arms("leafkvm.Event", "event")?;
     let reqs = arms("leafkvm.Request", "req")?;
 
+    // The boolean `(leafkvm.read_only)` and `(leafkvm.lazy)` options of every
+    // `Property.prop` arm, as (field number, option set) pairs; absent = false.
+    let property_flag = |option: &str| -> Result<Vec<(u32, bool)>, String> {
+        let extension = pool
+            .get_extension_by_name(option)
+            .ok_or(format!("{option} option not found in descriptor set"))?;
+        let message = pool
+            .get_message_by_name("leafkvm.Property")
+            .ok_or("leafkvm.Property not found in descriptor set")?;
+        let oneof = message
+            .oneofs()
+            .find(|o| o.name() == "prop")
+            .ok_or("leafkvm.Property has no oneof prop")?;
+        oneof
+            .fields()
+            .map(|field| {
+                let options = field.options();
+                let set = options.has_extension(&extension)
+                    && options
+                        .get_extension(&extension)
+                        .as_bool()
+                        .ok_or(format!("{option} is not a bool"))?;
+                Ok((field.number(), set))
+            })
+            .collect()
+    };
+    let read_only = property_flag("leafkvm.read_only")?;
+    let lazy = property_flag("leafkvm.lazy")?;
+
     let mut out = String::from(
         "impl property::Prop {\n\
          \x20   /// Field number of this variant in `Property.prop`.\n\
@@ -175,9 +204,33 @@ fn generate_lookups(
     for (_, number, tier) in &props {
         out.push_str(&format!("            {number} => Some(Tier::{tier}),\n"));
     }
+    out.push_str("            _ => None,\n        }\n    }\n\n");
+    for (fn_name, doc, flags) in [
+        (
+            "read_only_of",
+            "Whether the `Property.prop` arm with this field number is\n\
+             \x20   /// server-owned (`(leafkvm.read_only)`): `set_property` rejects it.",
+            &read_only,
+        ),
+        (
+            "lazy_of",
+            "Whether the `Property.prop` arm with this field number is\n\
+             \x20   /// fetched on demand only (`(leafkvm.lazy)`): never pushed unasked.",
+            &lazy,
+        ),
+    ] {
+        out.push_str(&format!(
+            "    /// {doc}\n\
+             \x20   pub fn {fn_name}(number: u32) -> Option<bool> {{\n\
+             \x20       match number {{\n"
+        ));
+        for (number, set) in flags.iter() {
+            out.push_str(&format!("            {number} => Some({set}),\n"));
+        }
+        out.push_str("            _ => None,\n        }\n    }\n\n");
+    }
     out.push_str(
-        "            _ => None,\n        }\n    }\n\n\
-         \x20   /// Minimum tier that receives this property (`(leafkvm.tier)`).\n\
+        "    /// Minimum tier that receives this property (`(leafkvm.tier)`).\n\
          \x20   pub fn tier(&self) -> Tier {\n\
          \x20       match self {\n",
     );
