@@ -32,16 +32,20 @@
 
 use std::fs::{File, OpenOptions};
 use std::io::{Read as _, Write as _};
+use std::os::fd::AsRawFd as _;
 use std::os::unix::fs::OpenOptionsExt as _;
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use color_eyre::eyre;
 use leafkvm_common::proto;
 use libc::ESHUTDOWN;
+use prost::Message as _;
 use tokio::io::unix::AsyncFd;
-use tokio::sync::watch;
+use tokio::io::Interest;
+use tokio::sync::{mpsc, watch};
 use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, info, trace, warn};
@@ -50,7 +54,7 @@ mod configfs;
 mod hid;
 mod scroll;
 
-use configfs::Gadget;
+use configfs::{Gadget, RuntimeHid};
 
 use crate::config;
 use crate::properties::{Bus, PropertySource, Registry};
@@ -158,10 +162,21 @@ pub struct HidReports {
     abs_mouse: Option<Arc<File>>,
     rel_mouse: Option<Arc<scroll::RelativeMouse>>,
     scroll: Option<Arc<scroll::ScrollDevice>>,
+    runtime: Vec<(u64, Arc<File>)>,
 }
 
 static HID_REPORTS: LazyLock<watch::Sender<HidReports>> =
     LazyLock::new(|| watch::channel(HidReports::default()).0);
+
+static RUNTIME_HIDS: LazyLock<std::sync::Mutex<Vec<RuntimeHid>>> = LazyLock::new(Default::default);
+static NEXT_RUNTIME_ID: AtomicU64 = AtomicU64::new(1);
+
+/// Largest report a redirect function may move. f_hid copies `report_length`
+/// into the endpoint's `wMaxPacketSize`, so this is also the ceiling for a
+/// High-Speed interrupt packet (USB 2.0 allows at most 1024). The kernel's
+/// `report_length` attribute accepts up to 65535, so the bound is ours: a
+/// descriptor that needs more than this is not something a host will poll.
+pub(super) const MAX_REDIRECT_REPORT: usize = 1024;
 
 pub fn hid_reports() -> HidReports {
     HID_REPORTS.borrow().clone()
@@ -236,6 +251,60 @@ impl HidReports {
         self.write_rel_mouse(dx, dy, 0);
         Ok(())
     }
+
+    fn runtime_file(&self, id: u64) -> Option<&File> {
+        self.runtime
+            .iter()
+            .find_map(|(rid, f)| (*rid == id).then_some(f.as_ref()))
+    }
+}
+
+#[repr(C)]
+struct CachedHidReport {
+    id: u8,
+    userspace_req: u8,
+    length: u16,
+    data: [u8; 64],
+    padding: [u8; 4],
+}
+
+fn cache_hid_report(file: &File, report_id: u32, payload: &[u8]) {
+    let mut data = [0u8; 64];
+    let len = if report_id != 0 && payload.first().copied() != Some(report_id as u8) {
+        let n = payload.len().min(63);
+        data[0] = report_id as u8;
+        data[1..1 + n].copy_from_slice(&payload[..n]);
+        1 + n
+    } else {
+        let n = payload.len().min(64);
+        data[..n].copy_from_slice(&payload[..n]);
+        n
+    };
+    if len == 0 {
+        return;
+    }
+    let report = CachedHidReport {
+        id: data[0],
+        userspace_req: 1,
+        length: len as u16,
+        data,
+        padding: [0; 4],
+    };
+    const WRITE_GET_REPORT: libc::c_ulong = (1 << 30)
+        | ((size_of::<CachedHidReport>() as libc::c_ulong) << 16)
+        | (b'g' as libc::c_ulong) << 8
+        | 0x42;
+    unsafe {
+        libc::ioctl(file.as_raw_fd(), WRITE_GET_REPORT, &report);
+    }
+}
+
+fn read_get_report_id(file: &File) -> Option<u8> {
+    let mut id = 0u8;
+    const READ_GET_REPORT_ID: libc::c_ulong =
+        (2 << 30) | (1 << 16) | ((b'g' as libc::c_ulong) << 8) | 0x41;
+    let res = unsafe { libc::ioctl(file.as_raw_fd(), READ_GET_REPORT_ID, &mut id) };
+    (res >= 0).then_some(id)
 }
 
 /// One report to one function. Never blocks (module docs); the outcomes
@@ -356,6 +425,7 @@ impl UsbManager {
         USB_STATE.send_replace("closed".to_string());
         if let Some(gadget) = self.gadget.take() {
             tokio::task::spawn_blocking(move || gadget.remove()).await??;
+            sleep(Duration::from_millis(300)).await;
         }
         Ok(())
     }
@@ -373,9 +443,20 @@ impl UsbManager {
         self.generation += 1;
         self.close().await?;
         let cfg = cfg.clone();
+        let runtime_hids = RUNTIME_HIDS.lock().unwrap().clone();
         let prepared = tokio::task::spawn_blocking(move || -> eyre::Result<_> {
-            let Some(gadget) = Gadget::rebuild(&cfg, lun_mode)? else { return Ok(None) };
+            let Some(gadget) = Gadget::rebuild(&cfg, lun_mode, &runtime_hids)? else {
+                return Ok(None);
+            };
             let paths = gadget.hid_devices()?;
+            let mut runtime = Vec::with_capacity(paths.runtime.len());
+            for (id, path) in paths.runtime {
+                info!(
+                    "bound runtime HID function hid.redirect{id} at {}",
+                    path.display()
+                );
+                runtime.push((id, open_report_file(&path)?));
+            }
             let mut reports = HidReports {
                 keyboard: paths
                     .keyboard
@@ -394,6 +475,7 @@ impl UsbManager {
                     .transpose()?
                     .map(scroll::RelativeMouse::new),
                 scroll: None,
+                runtime,
             };
             reports.scroll = reports
                 .abs_mouse
@@ -631,6 +713,9 @@ pub async fn run(bus: Bus, shutdown: CancellationToken) -> eyre::Result<()> {
 }
 
 async fn apply(cfg: &proto::UsbConfig) {
+    if !cfg.gamepad.unwrap_or(true) {
+        RUNTIME_HIDS.lock().unwrap().clear();
+    }
     let lun_mode = crate::storage::persisted_lun_mode();
     if let Err(e) = manager().await.apply_config(cfg, lun_mode).await {
         warn!("failed to apply USB gadget config: {e:#}");
@@ -639,4 +724,316 @@ async fn apply(cfg: &proto::UsbConfig) {
     // subsystem reconcile (stop stale HTTP sessions, re-attach the
     // persisted storage image).
     crate::storage::gadget_applied().await;
+}
+
+async fn reapply() {
+    let cfg = config::read().usb.clone().unwrap_or_default();
+    apply(&cfg).await;
+}
+
+/// Bidirectional runtime HID redirect session for one WebHID device.
+/// Frames between byte-activity summaries (see the diagnostic in
+/// [`run_hid_channel`]).
+const ACTIVITY_FRAMES: u32 = 240;
+
+struct ByteActivity {
+    min: u8,
+    max: u8,
+    changes: u32,
+    last: u8,
+}
+
+/// `0:03-03(0) 1:00-0f(2) …` — per payload byte: min-max(changes).
+fn describe_activity(stats: &[ByteActivity]) -> String {
+    stats
+        .iter()
+        .enumerate()
+        .map(|(i, s)| format!("{i}:{:02x}-{:02x}({})", s.min, s.max, s.changes))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+pub async fn run_hid_channel(
+    mut incoming: mpsc::Receiver<Vec<u8>>,
+    outgoing: mpsc::Sender<Vec<u8>>,
+    cancel: CancellationToken,
+) {
+    use proto::hid_client_message::Msg as ClientMsg;
+    use proto::hid_server_message::Msg as ServerMsg;
+
+    let mut id: Option<u64> = None;
+    let mut use_report_ids = false;
+    let mut logged_reports = 0u32;
+    let mut activity: Vec<ByteActivity> = Vec::new();
+    let mut activity_frames = 0u32;
+    let mut reports_rx = HID_REPORTS.subscribe();
+    let mut async_file: Option<AsyncFd<File>> = None;
+
+    info!("hid redirect channel connected");
+
+    let update_fd =
+        |id: Option<u64>, rx: &mut watch::Receiver<HidReports>| -> Option<AsyncFd<File>> {
+            let id = id?;
+            let file = rx.borrow_and_update().runtime_file(id)?.try_clone().ok()?;
+            AsyncFd::with_interest(file, Interest::READABLE | Interest::PRIORITY).ok()
+        };
+
+    loop {
+        tokio::select! {
+            _ = cancel.cancelled() => break,
+            changed = reports_rx.changed(), if id.is_some() => {
+                if changed.is_err() {
+                    break;
+                }
+                async_file = update_fd(id, &mut reports_rx);
+                if async_file.is_none() {
+                    break;
+                }
+            }
+            frame = incoming.recv() => {
+                let Some(frame) = frame else { break };
+                let Ok(msg) = proto::HidClientMessage::decode(&*frame) else { continue };
+                match msg.msg {
+                    Some(ClientMsg::Open(open)) if id.is_none() => {
+                        let gamepad_enabled = config::read()
+                            .usb
+                            .as_ref()
+                            .and_then(|u| u.gamepad)
+                            .unwrap_or(true);
+                        if !gamepad_enabled || open.report_desc.is_empty() || open.report_desc.len() > 4096 {
+                            warn!(
+                                "rejecting hid.redirect open: enabled={gamepad_enabled}, desc_len={}",
+                                open.report_desc.len()
+                            );
+                            break;
+                        }
+                        use_report_ids = descriptor_uses_report_ids(&open.report_desc);
+                        let new_id = NEXT_RUNTIME_ID.fetch_add(1, Ordering::Relaxed);
+                        let desc_hex: String = open
+                            .report_desc
+                            .iter()
+                            .map(|b| format!("{b:02x}"))
+                            .collect();
+                        info!(
+                            "opening hid.redirect{new_id}: vid=0x{:04x} pid=0x{:04x} report_len={} no_out_ep={} use_report_ids={use_report_ids} desc=({}B) {desc_hex}",
+                            open.vendor_id,
+                            open.product_id,
+                            open.report_length,
+                            open.no_out_endpoint,
+                            open.report_desc.len()
+                        );
+                        {
+                            let mut list = RUNTIME_HIDS.lock().unwrap();
+                            // Kernel f_hid has 4 minors total (1 keyboard + up to 3 redirect).
+                            if list.len() >= 3 {
+                                warn!("hid.redirect limit reached (3 active)");
+                                break;
+                            }
+                            list.push(RuntimeHid {
+                                id: new_id,
+                                vendor_id: (open.vendor_id & 0xffff) as u16,
+                                product_id: (open.product_id & 0xffff) as u16,
+                                report_desc: open.report_desc,
+                                report_length: (open.report_length as u16)
+                                    .clamp(1, MAX_REDIRECT_REPORT as u16),
+                                no_out_endpoint: open.no_out_endpoint,
+                            });
+                        }
+                        id = Some(new_id);
+                        reapply().await;
+                        async_file = update_fd(id, &mut reports_rx);
+                        info!(
+                            "hid.redirect{new_id} ready: fd_open={}",
+                            async_file.is_some()
+                        );
+                    }
+                    Some(ClientMsg::InputReport(r)) => {
+                        let Some(rid) = id else { continue };
+                        crate::input::record_activity();
+                        let reports = hid_reports();
+                        let Some(file) = reports.runtime_file(rid) else {
+                            if logged_reports < 5 {
+                                warn!("hid.redirect{rid} input report dropped: no runtime_file");
+                                logged_reports += 1;
+                            }
+                            continue;
+                        };
+                        // A gamepad report can be larger than 64 bytes (a
+                        // DualShock in Bluetooth mode is 78), so the buffer
+                        // follows the function's own report length, not the
+                        // old fixed 64-byte ceiling.
+                        let mut buf = vec![0u8; MAX_REDIRECT_REPORT];
+                        let len = if r.report_id != 0 {
+                            let n = r.data.len().min(MAX_REDIRECT_REPORT - 1);
+                            buf[0] = r.report_id as u8;
+                            buf[1..1 + n].copy_from_slice(&r.data[..n]);
+                            1 + n
+                        } else {
+                            let n = r.data.len().min(MAX_REDIRECT_REPORT);
+                            buf[..n].copy_from_slice(&r.data[..n]);
+                            n
+                        };
+                        if len > 0 {
+                            if logged_reports < 5 {
+                                let hex: String =
+                                    buf[..len].iter().map(|b| format!("{b:02x}")).collect();
+                                info!(
+                                    "hid.redirect{rid} write input report_id={} len={len} data={hex}",
+                                    r.report_id
+                                );
+                                logged_reports += 1;
+                            }
+                            // The report descriptor is rebuilt from WebHID's
+                            // collection tree, which carries no bit offsets, so
+                            // when a field lands on the wrong byte there is no
+                            // other way to tell which declared field is which
+                            // than watching the bytes move. Summarize the first
+                            // frames per session: min/max and change count per
+                            // payload byte says which byte follows which
+                            // control. Four summaries, then it goes quiet.
+                            if activity_frames < ACTIVITY_FRAMES * 4 {
+                                if activity.len() < len {
+                                    for i in activity.len()..len {
+                                        activity.push(ByteActivity {
+                                            min: buf[i],
+                                            max: buf[i],
+                                            changes: 0,
+                                            last: buf[i],
+                                        });
+                                    }
+                                }
+                                for (i, byte) in buf[..len].iter().enumerate() {
+                                    let stat = &mut activity[i];
+                                    if *byte != stat.last {
+                                        stat.changes += 1;
+                                        stat.last = *byte;
+                                    }
+                                    stat.min = stat.min.min(*byte);
+                                    stat.max = stat.max.max(*byte);
+                                }
+                                activity_frames += 1;
+                                if activity_frames % ACTIVITY_FRAMES == 0 {
+                                    info!(
+                                        "hid.redirect{rid} byte activity after {activity_frames} frames ({len} bytes): {}",
+                                        describe_activity(&activity[..len])
+                                    );
+                                }
+                            }
+                            write_report(Some(file), "hid.redirect", &buf[..len]);
+                        }
+                    }
+                    Some(ClientMsg::FeatureReport(r)) => {
+                        let Some(rid) = id else { continue };
+                        let reports = hid_reports();
+                        if let Some(file) = reports.runtime_file(rid) {
+                            cache_hid_report(file, r.report_id, &r.data);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            ev = wait_hid_fd(&mut async_file) => match ev {
+                Some(HidFdEvent::Output(buf, n)) => {
+                    // Forwarded verbatim: the host writes its own protocol (a
+                    // Switch rumble packet, a DualShock lightbar command) and the
+                    // physical pad is the only thing that can interpret it. The
+                    // trade is that a pad whose protocol differs sees those bytes
+                    // as a motor command and can be parked in a rumble.
+                    let (report_id, data) = if use_report_ids {
+                        (buf[0] as u32, buf[1..n].to_vec())
+                    } else {
+                        (0, buf[..n].to_vec())
+                    };
+                    let msg = proto::HidServerMessage {
+                        msg: Some(ServerMsg::OutputReport(proto::HidReportData {
+                            report_id,
+                            data,
+                        })),
+                    };
+                    let _ = outgoing.try_send(msg.encode_to_vec());
+                }
+                Some(HidFdEvent::GetFeature(report_id)) => {
+                    let msg = proto::HidServerMessage {
+                        msg: Some(ServerMsg::GetFeatureReport(report_id as u32)),
+                    };
+                    let _ = outgoing.try_send(msg.encode_to_vec());
+                }
+                None => {
+                    async_file = None;
+                }
+            }
+        }
+    }
+
+    if let Some(rid) = id {
+        info!("closing hid.redirect{rid}");
+        RUNTIME_HIDS.lock().unwrap().retain(|r| r.id != rid);
+        reapply().await;
+    }
+}
+
+enum HidFdEvent {
+    Output(Vec<u8>, usize),
+    GetFeature(u8),
+}
+
+async fn wait_hid_fd(fd: &mut Option<AsyncFd<File>>) -> Option<HidFdEvent> {
+    let Some(file) = fd.as_ref() else {
+        return std::future::pending().await;
+    };
+    loop {
+        let mut guard = file
+            .ready(Interest::READABLE | Interest::PRIORITY)
+            .await
+            .ok()?;
+        let ready = guard.ready();
+        if ready.is_priority() {
+            guard.clear_ready_matching(tokio::io::Ready::PRIORITY);
+            if let Some(id) = read_get_report_id(file.get_ref()) {
+                return Some(HidFdEvent::GetFeature(id));
+            }
+        }
+        if ready.is_readable() {
+            let mut buf = vec![0u8; MAX_REDIRECT_REPORT];
+            match guard.try_io(|inner| inner.get_ref().read(&mut buf)) {
+                Ok(Ok(n)) if n > 0 => return Some(HidFdEvent::Output(buf, n)),
+                Ok(Ok(_)) => {
+                    sleep(Duration::from_millis(50)).await;
+                }
+                Ok(Err(e)) if matches!(e.raw_os_error(), Some(libc::ESHUTDOWN | libc::ENOMEM)) => {
+                    sleep(Duration::from_millis(100)).await;
+                }
+                Ok(Err(e)) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Ok(Err(_)) => return None,
+                Err(_would_block) => {}
+            }
+        }
+    }
+}
+
+fn descriptor_uses_report_ids(desc: &[u8]) -> bool {
+    let mut i = 0;
+    while i < desc.len() {
+        let prefix = desc[i];
+        i += 1;
+        if prefix == 0xfe {
+            if i >= desc.len() {
+                break;
+            }
+            i += 2 + desc[i] as usize;
+            continue;
+        }
+        let size = match prefix & 0x03 {
+            3 => 4,
+            s => s as usize,
+        };
+        if i + size > desc.len() {
+            break;
+        }
+        if (prefix & 0xfc) == 0x84 && size == 1 {
+            return true;
+        }
+        i += size;
+    }
+    false
 }

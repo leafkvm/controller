@@ -34,7 +34,7 @@ export interface WebRtcConnection {
    * ready to attach — frames start once the server's encoder feeds them. */
   media: MediaSession | null;
   /** Opens the dedicated input* data channels (see openInputChannels). */
-  openChannel(label: "terminal", signal?: AbortSignal): Promise<MessageChannel>;
+  openChannel(label: "terminal" | "hid", signal?: AbortSignal): Promise<MessageChannel>;
   openInput(onClose?: (reason: string) => void): Promise<InputSender>;
 }
 
@@ -258,7 +258,7 @@ async function openInputChannels(
  * close RPC, input or media. Attach the adapter before waiting for open. */
 async function openMessageChannel(
   pc: RTCPeerConnection,
-  label: "terminal",
+  label: "terminal" | "hid",
   signal?: AbortSignal,
 ): Promise<MessageChannel> {
   signal?.throwIfAborted();

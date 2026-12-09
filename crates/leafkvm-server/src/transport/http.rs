@@ -1080,6 +1080,11 @@ async fn ws_upgrade(
         );
     }
     if !kind.allowed(&caller) {
+        warn!(
+            channel = ?kind,
+            tier = ?caller.tier,
+            "refusing websocket channel: caller tier is too low"
+        );
         return ws.on_upgrade(|mut socket| async move {
             let _ = socket
                 .send(ws::Message::Close(Some(ws::CloseFrame {

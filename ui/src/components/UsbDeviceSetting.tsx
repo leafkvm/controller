@@ -25,7 +25,10 @@ import Fieldset from "./Fieldset";
 // items in the hardware page's USB section; the jiggler that drives the
 // relative mouse lives on the mouse page.
 
-type UsbFunctions = Pick<UsbConfig, "keyboard" | "absoluteMouse" | "relativeMouse" | "massStorage">;
+type UsbFunctions = Pick<
+  UsbConfig,
+  "keyboard" | "absoluteMouse" | "relativeMouse" | "gamepad" | "massStorage"
+>;
 
 // The title says it all for the HID functions; mass storage alone has a
 // description.
@@ -33,6 +36,7 @@ const functionKeys = [
   ["keyboard", "Keyboard", false],
   ["absoluteMouse", "AbsoluteMouse", false],
   ["relativeMouse", "RelativeMouse", false],
+  ["gamepad", "Gamepad", false],
   ["massStorage", "MassStorage", true],
 ] as const;
 
@@ -98,7 +102,7 @@ export function UsbDeviceSetting() {
           description={described ? t(`UsbDeviceSetting.${name}.Description`) : undefined}
         >
           <Checkbox
-            checked={usbConfig?.[key] ?? false}
+            checked={usbConfig?.[key] ?? key === "gamepad"}
             onChange={e => toggle(key, e.target.checked)}
           />
         </SettingsItem>

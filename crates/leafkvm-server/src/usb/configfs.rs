@@ -34,6 +34,12 @@ const STORAGE_LUN: &str = "lun.0";
 /// Endpoint bInterval at every speed: 4 ms at full speed, 1 ms at high speed.
 const HID_INTERVAL: u8 = 4;
 
+/// bInterval for a redirected device. bInterval is in frames at full speed
+/// and in 2^(n-1) microframes at high speed, so 1 is the fastest either bus
+/// allows (1 ms / 125 us). A keyboard does not care, but a gamepad polled at
+/// 1 kHz does: 4 would cap it at 1 kHz on high speed and 250 Hz on full speed.
+const REDIRECT_INTERVAL: u8 = 1;
+
 #[derive(Clone)]
 pub(super) struct Udc {
     name: OsString,
@@ -59,11 +65,22 @@ impl Udc {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct RuntimeHid {
+    pub id: u64,
+    pub vendor_id: u16,
+    pub product_id: u16,
+    pub report_desc: Vec<u8>,
+    pub report_length: u16,
+    pub no_out_endpoint: bool,
+}
+
 #[derive(Default)]
 pub(super) struct HidDevices {
     pub keyboard: Option<PathBuf>,
     pub abs_mouse: Option<PathBuf>,
     pub rel_mouse: Option<PathBuf>,
+    pub runtime: Vec<(u64, PathBuf)>,
 }
 
 /// Owns the tree as soon as its root directory is created, including during
@@ -73,6 +90,7 @@ pub(super) struct Gadget {
     dir: PathBuf,
     udc: Udc,
     hids: [bool; 3],
+    runtime_ids: Vec<u64>,
     mass_storage: bool,
     /// What the LUN presents; only changed while it has no backing file.
     lun_mode: Mutex<LunMode>,
@@ -80,8 +98,21 @@ pub(super) struct Gadget {
 }
 
 impl Gadget {
-    pub fn rebuild(cfg: &UsbConfig, lun_mode: LunMode) -> eyre::Result<Option<Self>> {
-        let enabled = cfg.keyboard || cfg.absolute_mouse || cfg.relative_mouse || cfg.mass_storage;
+    pub fn rebuild(
+        cfg: &UsbConfig,
+        lun_mode: LunMode,
+        runtime_hids: &[RuntimeHid],
+    ) -> eyre::Result<Option<Self>> {
+        let runtime_hids = if cfg.gamepad.unwrap_or(true) {
+            runtime_hids
+        } else {
+            &[]
+        };
+        let has_runtime = !runtime_hids.is_empty();
+        let enabled = cfg.keyboard
+            || (!has_runtime && (cfg.absolute_mouse || cfg.relative_mouse))
+            || has_runtime
+            || cfg.mass_storage;
         let dir = Path::new(GADGET_ROOT).join(GADGET_NAME);
         // An unclean exit leaves the kernel's gadget tree behind. Always
         // remove our reserved tree first, including partially built trees
@@ -90,15 +121,27 @@ impl Gadget {
         if !enabled {
             return Ok(None);
         }
-        Self::create_at(dir, Udc::discover()?, cfg, lun_mode).map(Some)
+        Self::create_at(dir, Udc::discover()?, cfg, lun_mode, runtime_hids).map(Some)
     }
 
-    fn create_at(dir: PathBuf, udc: Udc, cfg: &UsbConfig, lun_mode: LunMode) -> eyre::Result<Self> {
+    fn create_at(
+        dir: PathBuf,
+        udc: Udc,
+        cfg: &UsbConfig,
+        lun_mode: LunMode,
+        runtime_hids: &[RuntimeHid],
+    ) -> eyre::Result<Self> {
         fs::create_dir(&dir).wrap_err_with(|| format!("cannot create {}", dir.display()))?;
+        let has_runtime = !runtime_hids.is_empty();
+        let hids = HidKind::ALL.map(|kind| match kind {
+            HidKind::Keyboard => kind.enabled(cfg),
+            HidKind::AbsoluteMouse | HidKind::RelativeMouse => !has_runtime && kind.enabled(cfg),
+        });
         let gadget = Self {
             dir,
             udc,
-            hids: HidKind::ALL.map(|kind| kind.enabled(cfg)),
+            hids,
+            runtime_ids: runtime_hids.iter().map(|r| r.id).collect(),
             mass_storage: cfg.mass_storage,
             lun_mode: Mutex::new(lun_mode),
             removed: false,
@@ -114,14 +157,18 @@ impl Gadget {
         ] {
             write(&gadget.dir.join(attr), value)?;
         }
-        write(
-            &gadget.dir.join("idVendor"),
-            format!("0x{:04x}", cfg.vendor_id as u16),
-        )?;
-        write(
-            &gadget.dir.join("idProduct"),
-            format!("0x{:04x}", cfg.product_id as u16),
-        )?;
+        // Present the redirected device's own identity. Hosts pick drivers by
+        // VID/PID, and so does Chrome's gamepad mapping on macOS, so a pad has
+        // to look like itself rather than like LeafKVM; a device that reports
+        // no product id keeps the configured identity.
+        let (vendor_id, product_id) = runtime_hids
+            .iter()
+            .find(|r| r.product_id != 0)
+            .map_or((cfg.vendor_id as u16, cfg.product_id as u16), |r| {
+                (r.vendor_id, r.product_id)
+            });
+        write(&gadget.dir.join("idVendor"), format!("0x{vendor_id:04x}"))?;
+        write(&gadget.dir.join("idProduct"), format!("0x{product_id:04x}"))?;
         let strings = gadget.dir.join(STRINGS);
         fs::create_dir(&strings)?;
         write(&strings.join("manufacturer"), &cfg.manufacturer)?;
@@ -134,8 +181,8 @@ impl Gadget {
         // option stores (including interval and overwrite) then return EBUSY,
         // even before UDC binding. Moving these writes after linking is wrong.
         let mut functions = Vec::new();
-        for kind in HidKind::ALL {
-            if !kind.enabled(cfg) {
+        for (kind, enabled) in HidKind::ALL.into_iter().zip(gadget.hids) {
+            if !enabled {
                 continue;
             }
             let dir = gadget.dir.join("functions").join(kind.name());
@@ -152,6 +199,24 @@ impl Gadget {
             write(&dir.join("interval"), HID_INTERVAL.to_string())?;
             // Required kernel extension: silently ignoring its absence would
             // break the input subsystem's newest-state delivery contract.
+            write(&dir.join("overwrite"), "1")?;
+            functions.push(dir);
+        }
+        for rh in runtime_hids {
+            let dir = gadget
+                .dir
+                .join("functions")
+                .join(format!("hid.redirect{}", rh.id));
+            fs::create_dir(&dir)?;
+            write(&dir.join("subclass"), "0")?;
+            write(&dir.join("protocol"), "0")?;
+            write(&dir.join("report_desc"), &rh.report_desc)?;
+            write(&dir.join("report_length"), rh.report_length.to_string())?;
+            write(
+                &dir.join("no_out_endpoint"),
+                if rh.no_out_endpoint { "1" } else { "0" },
+            )?;
+            write(&dir.join("interval"), REDIRECT_INTERVAL.to_string())?;
             write(&dir.join("overwrite"), "1")?;
             functions.push(dir);
         }
@@ -212,6 +277,26 @@ impl Gadget {
                 HidKind::AbsoluteMouse => devices.abs_mouse = Some(path),
                 HidKind::RelativeMouse => devices.rel_mouse = Some(path),
             }
+        }
+        for &id in &self.runtime_ids {
+            let dev = self
+                .dir
+                .join("functions")
+                .join(format!("hid.redirect{id}"))
+                .join("dev");
+            let (major, minor) = device_numbers(&fs::read_to_string(&dev)?)?;
+            let path = loop {
+                match device_path(major, minor) {
+                    Ok(path) => break path,
+                    Err(e) if e.kind() == ErrorKind::NotFound && Instant::now() < deadline => {
+                        std::thread::sleep(Duration::from_millis(20));
+                    }
+                    Err(e) => {
+                        return Err(e).wrap_err_with(|| format!("waiting for {}", dev.display()));
+                    }
+                }
+            };
+            devices.runtime.push((id, path));
         }
         Ok(devices)
     }

@@ -353,7 +353,7 @@ fn fill_defaults(config: &mut DeviceConfig) {
         schedule_crontab: "0 * * * * *".to_string(),
     });
 
-    config.usb.get_or_insert_with(|| proto::UsbConfig {
+    let usb = config.usb.get_or_insert_with(|| proto::UsbConfig {
         absolute_mouse: true,
         relative_mouse: true,
         keyboard: true,
@@ -363,7 +363,9 @@ fn fill_defaults(config: &mut DeviceConfig) {
         serial_number: default_usb_serial(),
         manufacturer: "LeafKVM".to_string(),
         product: "USB Device".to_string(),
+        gamepad: Some(true),
     });
+    usb.gamepad.get_or_insert(true);
 
     normalize_device_names(config);
 }

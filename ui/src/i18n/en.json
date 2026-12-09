@@ -183,6 +183,9 @@
         "RelativeMouse": {
             "Title": "Enable relative mouse"
         },
+        "Gamepad": {
+            "Title": "Enable gamepad"
+        },
         "MassStorage": {
             "Title": "Enable USB mass storage",
             "Description": "Sometimes it might need to be disabled to prevent issues with certain devices"
@@ -1639,5 +1642,14 @@
         "ViewButton": "View",
         "SourceCodeTitle": "Source Code",
         "Loading": "Loading..."
+    },
+    "GamepadPopover": {
+        "Title": "Gamepad",
+        "Device": "Device",
+        "VidPid": "VID:PID",
+        "Unsupported": "WebHID is not supported in this browser",
+        "UnknownDevice": "HID Controller",
+        "Connect": "Connect",
+        "Disconnect": "Disconnect"
     }
 }

@@ -13,7 +13,7 @@ function protocols(token: string): string[] {
 }
 
 export interface WsOptions {
-  channel?: "rpc" | "input" | "terminal";
+  channel?: "rpc" | "input" | "hid" | "terminal";
   subscribe?: boolean;
   signal?: AbortSignal;
 }

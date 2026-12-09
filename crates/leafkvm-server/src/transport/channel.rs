@@ -7,6 +7,7 @@ use leafkvm_common::proto::{self, client_message::Msg};
 use prost::Message as _;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use tracing::warn;
 
 use crate::{
     auth::Tier,
@@ -29,6 +30,7 @@ pub enum OverflowPolicy {
 pub enum Kind {
     Rpc { subscribe: bool },
     Input,
+    Hid,
     Terminal,
 }
 impl Kind {
@@ -36,6 +38,7 @@ impl Kind {
         match label {
             "rpc" => Some(Self::Rpc { subscribe: true }),
             "input" | "input-reliable" | "input-abs" => Some(Self::Input),
+            "hid" => Some(Self::Hid),
             "terminal" => Some(Self::Terminal),
             _ => None,
         }
@@ -43,7 +46,7 @@ impl Kind {
     pub fn allowed(self, caller: &Caller) -> bool {
         caller.tier.allows(match self {
             Self::Rpc { .. } => Tier::ReadOnly,
-            Self::Input => Tier::Control,
+            Self::Input | Self::Hid => Tier::Control,
             Self::Terminal => Tier::Full,
         })
     }
@@ -54,7 +57,7 @@ impl Kind {
     /// client, but a terminal byte stream must not lose bytes.
     pub fn overflow(self) -> OverflowPolicy {
         match self {
-            Self::Rpc { .. } | Self::Input => OverflowPolicy::Drop,
+            Self::Rpc { .. } | Self::Input | Self::Hid => OverflowPolicy::Drop,
             Self::Terminal => OverflowPolicy::Close,
         }
     }
@@ -62,7 +65,7 @@ impl Kind {
     /// pipelined requests wait here behind a slow one.
     pub fn queue_capacity(self) -> usize {
         match self {
-            Self::Rpc { .. } => 64,
+            Self::Rpc { .. } | Self::Hid => 64,
             _ => QUEUE_CAPACITY,
         }
     }
@@ -86,6 +89,14 @@ pub fn open(
     local_gui: bool,
 ) -> Result<Endpoint, &'static str> {
     if !kind.allowed(&caller) {
+        // Both transports refuse silently on the wire (a close frame or a
+        // closed data channel): without this line "the gamepad does nothing"
+        // has nothing in the log to point at.
+        warn!(
+            channel = ?kind,
+            tier = ?caller.tier,
+            "refusing channel: caller tier is too low"
+        );
         return Err("channel requires a higher access tier");
     }
     let (incoming, in_rx) = mpsc::channel(kind.queue_capacity());
@@ -102,6 +113,9 @@ pub fn open(
         match kind {
             Kind::Terminal => {
                 crate::terminal::run(in_rx, out_tx, lifetime.clone()).await;
+            }
+            Kind::Hid => {
+                crate::usb::run_hid_channel(in_rx, out_tx, lifetime.clone()).await;
             }
             _ => tokio::select! {
                 _ = lifetime.cancelled() => {},

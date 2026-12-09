@@ -731,12 +731,16 @@ fn handle_event(
         }
         Event::ChannelOpen(cid, label) => {
             let Some(kind) = channel::Kind::from_label(&label) else {
+                // Only the client knows which label it meant to open; a typo
+                // or a UI older than the server shows up here and nowhere else.
+                warn!("webrtc {id} channel opened with unknown label {label:?}");
                 rtc.direct_api().close_data_channel(cid);
                 return;
             };
             // Bound resources per peer: every channel runs its own handler,
             // and several may share a label.
             if bridges.len() >= 32 {
+                warn!("webrtc {id} channel {label:?} refused: peer is at the 32-channel limit");
                 rtc.direct_api().close_data_channel(cid);
                 return;
             }
@@ -757,6 +761,7 @@ fn handle_event(
                 ..caller.clone()
             };
             let Ok(endpoint) = channel::open(kind, state.clone(), caller, false) else {
+                warn!("webrtc {id} channel {label:?} could not be opened");
                 rtc.direct_api().close_data_channel(cid);
                 return;
             };

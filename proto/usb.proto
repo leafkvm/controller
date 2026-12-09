@@ -20,6 +20,8 @@ message UsbConfig {
     string serial_number = 7;
     string manufacturer = 8;
     string product = 9;
+
+    optional bool gamepad = 10;
 }
 
 // Kernel UDC state string ("configured", "not attached", ...).

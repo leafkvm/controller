@@ -1,9 +1,10 @@
 import { Popover, PopoverButton, PopoverPanel, useClose } from "@headlessui/react";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuSettings } from "react-icons/lu";
-import { RiKeyboardBoxLine, RiMouseLine, RiUDiskLine } from "react-icons/ri";
+import { RiGamepadLine, RiKeyboardBoxLine, RiMouseLine, RiUDiskLine } from "react-icons/ri";
 
+import { getWebHid, useWebHidStore } from "@/api/hid";
 import { Button } from "@components/Button";
 import { GridCard } from "@components/Card";
 import { PopoverHeader } from "@components/popovers/PopoverHeader";
@@ -11,7 +12,12 @@ import { Ipv4Mode } from "@/api/gen/network_pb";
 import { WlanMode } from "@/api/gen/wlan_pb";
 import { cx } from "@/tv";
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
-import { useKvmAccess, useConnectionState } from "@/hooks/useKvmClient";
+import {
+  reportFailure,
+  useKvmAccess,
+  useConnectionState,
+  useKvmConnection,
+} from "@/hooks/useKvmClient";
 import { useHidStore, useUiStore } from "@/hooks/stores";
 import { useCanReadProperty, useProperty } from "@/hooks/useProperty";
 import { driveStatus } from "@/hooks/useVirtualMedia";
@@ -34,6 +40,7 @@ const STATE_TEXT: Record<LinkState, string> = {
 function UsbRoles() {
   const { t } = useTranslation();
   const config = useProperty("usbConfig");
+  const hasGamepad = useWebHidStore(state => state.sessions.length > 0);
   const inserted = driveStatus(useProperty("virtualMediaState")) === "inserted";
   const iconClass = "size-6 text-slate-900 dark:text-white";
   return (
@@ -43,10 +50,16 @@ function UsbRoles() {
           <RiKeyboardBoxLine className={iconClass} />
         </span>
       )}
-      {(config?.absoluteMouse || config?.relativeMouse) && (
-        <span title={t("Mouse")}>
-          <RiMouseLine className={iconClass} />
+      {hasGamepad ? (
+        <span title={t("GamepadPopover.Title")}>
+          <RiGamepadLine className={iconClass} />
         </span>
+      ) : (
+        (config?.absoluteMouse || config?.relativeMouse) && (
+          <span title={t("Mouse")}>
+            <RiMouseLine className={iconClass} />
+          </span>
+        )
       )}
       {config?.massStorage && (
         <span title={t("Virtual Media")}>
@@ -288,7 +301,7 @@ function useUsbStatus(): { value: string; state: LinkState; configured: boolean 
   }
 }
 
-/** LAN, WLAN and USB at a glance, as segments of the info bar. */
+/** LAN, WLAN, USB and Gamepad at a glance, as segments of the info bar. */
 export default function ConnectionStatus({
   onOpenChange,
 }: {
@@ -298,6 +311,13 @@ export default function ConnectionStatus({
   // These properties keep their last value when the session drops: do not
   // present a lost device's links as up.
   const live = useConnectionState() === "connected";
+  const client = useKvmConnection(state => state.client);
+  const { canControl } = useKvmAccess();
+  const usbConfig = useProperty("usbConfig");
+  const gamepadEnabled = usbConfig?.gamepad ?? true;
+  const { sessions, inReports, addSession, removeDevice } = useWebHidStore();
+  const [connectingGamepad, setConnectingGamepad] = useState(false);
+  const hid = getWebHid();
   const lan = useEthernetStatus();
   const wlan = useWlanStatus();
   const usb = useUsbStatus();
@@ -307,10 +327,59 @@ export default function ConnectionStatus({
   const showWlan = useCanReadProperty("wlanState");
   const showUsb = useCanReadProperty("usbState");
 
+  useEffect(() => {
+    if (!client || !gamepadEnabled) {
+      for (const s of useWebHidStore.getState().sessions) s.close();
+    }
+  }, [client, gamepadEnabled]);
+
+  const handleConnectGamepad = async () => {
+    if (!hid || !client || !gamepadEnabled) return;
+    setConnectingGamepad(true);
+    try {
+      const devices = await hid.requestDevice({
+        filters: [
+          { usagePage: 0x01, usage: 0x05 },
+          { usagePage: 0x01, usage: 0x04 },
+        ],
+      });
+      const gamepads = devices.filter(d =>
+        d.collections.some(c => c.usagePage === 0x01 && (c.usage === 0x05 || c.usage === 0x04)),
+      );
+      const targets = gamepads.length > 0 ? [gamepads[0]] : devices.slice(0, 1);
+      for (const device of targets) {
+        if (sessions.some(s => s.device === device)) continue;
+        if (!device.opened) await device.open();
+        const session = await client.openHid(device, () => {
+          useWebHidStore.setState(state => ({
+            sessions: state.sessions.filter(s => s.device !== device),
+          }));
+        });
+        addSession(session);
+      }
+    } catch (error) {
+      reportFailure(error);
+    } finally {
+      setConnectingGamepad(false);
+    }
+  };
+
   const tooltip = (name: string, value?: string) => (value ? `${name}: ${value}` : name);
   const lanName = t("StatusPopover.Ethernet");
   const wlanName = t("WLAN");
   const usbName = t("USBStateStatus.USB");
+  const gamepadName = t("GamepadPopover.Title");
+  const activeGamepad = sessions[0]?.device;
+  const gamepadHex = activeGamepad
+    ? `${activeGamepad.vendorId.toString(16).padStart(4, "0")}:${activeGamepad.productId.toString(16).padStart(4, "0")}`
+    : undefined;
+  const gamepadValue = !gamepadEnabled
+    ? t("StatusPopover.Disabled")
+    : !hid
+      ? t("GamepadPopover.Unsupported")
+      : activeGamepad
+        ? undefined
+        : t("StatusPopover.NotConnected");
 
   return (
     <>
@@ -387,6 +456,69 @@ export default function ConnectionStatus({
           }
         />
       )}
+      <StatusItem
+        name="status-gamepad"
+        title={tooltip(
+          gamepadName,
+          activeGamepad
+            ? activeGamepad.productName || t("GamepadPopover.UnknownDevice")
+            : gamepadValue,
+        )}
+        state={live && gamepadEnabled && activeGamepad ? "up" : "off"}
+        label={gamepadName}
+        onOpenChange={onOpenChange}
+        panel={
+          <StatusPanel
+            title={gamepadName}
+            value={gamepadValue}
+            extra={
+              live &&
+              canControl &&
+              gamepadEnabled &&
+              hid &&
+              !activeGamepad && (
+                <Button
+                  size="XS"
+                  theme="primary"
+                  loading={connectingGamepad}
+                  text={t("GamepadPopover.Connect")}
+                  onClick={() => void handleConnectGamepad()}
+                />
+              )
+            }
+            rows={
+              activeGamepad
+                ? [
+                    {
+                      name: t("GamepadPopover.Device"),
+                      value: activeGamepad.productName || t("GamepadPopover.UnknownDevice"),
+                    },
+                    ...(gamepadHex
+                      ? [{ name: t("GamepadPopover.VidPid"), value: gamepadHex }]
+                      : []),
+                    { name: "Reports", value: String(inReports) },
+                    ...(canControl
+                      ? [
+                          {
+                            name: "",
+                            value: (
+                              <Button
+                                size="XS"
+                                theme="light"
+                                text={t("GamepadPopover.Disconnect")}
+                                onClick={() => removeDevice(activeGamepad)}
+                              />
+                            ),
+                          },
+                        ]
+                      : []),
+                  ]
+                : undefined
+            }
+            settingsPath="/settings/hardware#usb"
+          />
+        }
+      />
     </>
   );
 }

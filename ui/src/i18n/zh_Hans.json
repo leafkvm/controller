@@ -182,6 +182,9 @@
         "RelativeMouse": {
             "Title": "启用相对鼠标"
         },
+        "Gamepad": {
+            "Title": "启用手柄"
+        },
         "MassStorage": {
             "Title": "启用 USB 大容量存储",
             "Description": "有时可能需要禁用它，以避免某些设备上的兼容性问题"
@@ -1636,5 +1639,14 @@
         "ViewButton": "查看",
         "SourceCodeTitle": "源代码仓库",
         "Loading": "正在加载…"
+    },
+    "GamepadPopover": {
+        "Title": "手柄",
+        "Device": "设备",
+        "VidPid": "VID:PID",
+        "Unsupported": "当前浏览器不支持 WebHID",
+        "UnknownDevice": "HID 手柄",
+        "Connect": "连接",
+        "Disconnect": "断开"
     }
 }

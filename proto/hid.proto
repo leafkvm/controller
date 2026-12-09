@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+package leafkvm;
+
+// Bidirectional raw HID redirect channel (WebSocket /api/ws?channel=hid
+// or WebRTC "hid" data channel). Requires `control` tier.
+// Each channel owns one runtime USB HID function on the gadget.
+message HidOpen {
+    bytes report_desc = 1;
+    uint32 report_length = 2;
+    bool no_out_endpoint = 3;
+    uint32 vendor_id = 4;
+    uint32 product_id = 5;
+}
+
+message HidReportData {
+    uint32 report_id = 1; // 0 if no report ID, else 1..255
+    bytes data = 2;       // report payload (without report_id prefix)
+}
+
+message HidClientMessage {
+    oneof msg {
+        HidOpen open = 1;
+        HidReportData input_report = 2;
+        HidReportData feature_report = 3;
+    }
+}
+
+message HidServerMessage {
+    oneof msg {
+        HidReportData output_report = 1;
+        uint32 get_feature_report = 2;
+    }
+}

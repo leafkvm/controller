@@ -177,7 +177,7 @@ pub fn last_activity() -> Instant {
     *LAST_ACTIVITY.lock().unwrap()
 }
 
-fn record_activity() {
+pub(crate) fn record_activity() {
     *LAST_ACTIVITY.lock().unwrap() = Instant::now();
 }
 

@@ -5,6 +5,7 @@ import {
   type TerminalHandlers,
   type TerminalOptions,
 } from "./terminal";
+import { startHidRedirect, type HidRedirectSession, type WebHidDevice } from "./hid";
 import { connectInputWebSocket, type InputSender } from "./input";
 import { connectRtMedia } from "./rt-media";
 import { RpcSession, type SessionHandlers } from "./session";
@@ -34,6 +35,7 @@ export interface KvmClient {
     signal?: AbortSignal,
   ): Promise<TerminalChannel>;
   openInput(onClose?: (reason: string) => void): Promise<InputSender>;
+  openHid(device: WebHidDevice, onClose?: () => void): Promise<HidRedirectSession>;
   close(): void;
 }
 
@@ -47,9 +49,10 @@ export async function connect(options: ConnectOptions): Promise<KvmClient> {
   let peerConnection: RTCPeerConnection | null = null;
   let rtcOpenInput: ((onClose?: (reason: string) => void) => Promise<InputSender>) | null = null;
   let rtcOpenChannel:
-    ((label: "terminal", signal?: AbortSignal) => Promise<MessageChannel>) | null = null;
+    ((label: "terminal" | "hid", signal?: AbortSignal) => Promise<MessageChannel>) | null = null;
   const terminals = new Set<TerminalChannel>();
   const inputs = new Set<InputSender>();
+  const hids = new Set<HidRedirectSession>();
   let ready = false;
   let closed = false;
   let failure = "";
@@ -59,6 +62,8 @@ export async function connect(options: ConnectOptions): Promise<KvmClient> {
     clearTimeout(connectTimer);
     options.signal?.removeEventListener("abort", abort);
     lifetime.abort();
+    for (const hid of hids) hid.close();
+    hids.clear();
     for (const input of inputs) input.close();
     inputs.clear();
     for (const terminal of terminals) terminal.close();
@@ -135,6 +140,26 @@ export async function connect(options: ConnectOptions): Promise<KvmClient> {
         }
         inputs.add(sender);
         return sender;
+      },
+      openHid: async (device, onClose) => {
+        if (closed) throw new Error("connection closed");
+        const transport = rtcOpenChannel
+          ? await rtcOpenChannel("hid", lifetime.signal)
+          : await connectWebSocket(baseUrl, token, { channel: "hid", signal: lifetime.signal });
+        if (closed) {
+          transport.close();
+          throw new Error("connection closed");
+        }
+        const session = await startHidRedirect(device, transport, () => {
+          hids.delete(session);
+          onClose?.();
+        });
+        if (closed) {
+          session.close();
+          throw new Error("connection closed");
+        }
+        hids.add(session);
+        return session;
       },
       close,
     };
