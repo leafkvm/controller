@@ -9,6 +9,7 @@
 pub mod channel;
 mod frontend;
 pub mod http;
+pub mod moonlight;
 pub mod realtime;
 pub mod session;
 pub mod webrtc;

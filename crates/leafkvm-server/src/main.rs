@@ -86,6 +86,9 @@ struct Cli {
     worker_threads: usize,
     #[arg(long, default_value_t = 128)]
     blocking_threads: usize,
+    /// Moonlight video FEC parity percentage (0..=100).
+    #[arg(long, env = "LEAFKVM_MOONLIGHT_FEC_PERCENTAGE", default_value_t = 20)]
+    moonlight_fec_percentage: u8,
 }
 
 fn main() -> eyre::Result<()> {
@@ -198,6 +201,17 @@ async fn run(cli: Cli) -> eyre::Result<()> {
         OnExit::Fatal,
         transport::webrtc::recv_loop(supervisor.shutdown_token()),
     );
+    {
+        let ml_cfg = transport::moonlight::MoonlightConfig {
+            fec_percentage: cli.moonlight_fec_percentage,
+            ..Default::default()
+        };
+        supervisor.spawn(
+            "moonlight",
+            OnExit::Ignore,
+            transport::moonlight::run(ml_cfg, supervisor.shutdown_token()),
+        );
+    }
     supervisor.spawn(
         "file-store-space",
         OnExit::Fatal,

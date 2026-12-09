@@ -53,6 +53,15 @@ clap = { workspace = true, features = ["derive", "env"] }
 color-eyre.workspace = true
 enum_stringify = "0.6"
 leafkvm-evdev = { workspace = true, optional = true, features = ["tokio"] }
+fec-rs = "0.1.0"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "http1"] }
+rtsp-types = "0.1.3"
+sdp-types = "0.1.8"
+tokio-enet = "0.1.0"
+tokio-openssl = "0.6.5"
+tower = "0.5"
+url = "2"
 flate2 = "1"
 futures-util.workspace = true
 hex.workspace = true

@@ -120,6 +120,10 @@ pub fn wlan_networks_dir() -> PathBuf {
     store().dir.join(WLAN_NETWORKS_DIR)
 }
 
+pub fn moonlight_dir() -> PathBuf {
+    store().dir.join("moonlight")
+}
+
 /// Recently mounted HTTP image URLs (`storage::http_history`), kept
 /// apart from config.json.
 pub fn http_media_history_path() -> PathBuf {
