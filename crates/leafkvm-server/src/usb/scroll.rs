@@ -19,6 +19,9 @@ pub(super) const COUNTS_PER_NOTCH: u8 = 12;
 pub(super) const PHYSICAL_MIN: i8 = -117;
 pub(super) const PHYSICAL_MAX: i8 = 118;
 const MAX_REPORT: i32 = 6;
+/// Twice the full-speed endpoint interval (configfs `HID_INTERVAL`), so the
+/// host has polled each wheel report before the next one is written.
+const REPORT_SPACING: std::time::Duration = std::time::Duration::from_millis(8);
 
 // AxisRay's physical range yields macOS resolution 108 (12 * default 9)
 // while Windows' integer physical scaling preserves every emitted count.
@@ -122,6 +125,8 @@ impl Source {
 struct State {
     resolution: u8,
     sources: HashMap<u64, Source>,
+    /// Converted counts not yet reported, X then Y. See [`ScrollDevice::pace_reports`].
+    pending: [i32; 2],
 }
 
 impl Default for State {
@@ -130,6 +135,7 @@ impl Default for State {
         Self {
             resolution: COUNTS_PER_NOTCH,
             sources: HashMap::new(),
+            pending: [0; 2],
         }
     }
 }
@@ -152,6 +158,8 @@ impl State {
 pub(super) struct ScrollDevice {
     file: Arc<File>,
     state: Mutex<State>,
+    /// Wakes [`ScrollDevice::pace_reports`] when counts become pending.
+    wake: tokio::sync::Notify,
 }
 
 impl ScrollDevice {
@@ -159,6 +167,7 @@ impl ScrollDevice {
         let device = Arc::new(Self {
             file,
             state: Mutex::new(State::default()),
+            wake: tokio::sync::Notify::new(),
         });
         device.publish_feature(COUNTS_PER_NOTCH)?;
         // GET_REPORT must never replay relative scroll movement.
@@ -182,9 +191,44 @@ impl ScrollDevice {
                 .entry(source)
                 .or_default()
                 .convert(x, y, high_precision, resolution);
-        for report in reports(counts) {
-            super::write_report(Some(&self.file), "wheel", &report);
-        }
+        state.pending[0] += counts[0];
+        state.pending[1] += counts[1];
+        drop(state);
+        self.wake.notify_one();
+    }
+
+    /// Reports pending counts one report per [`REPORT_SPACING`].
+    ///
+    /// The endpoint runs in overwrite mode: it holds one unsent report and
+    /// a new write replaces it. Absolute reports lose nothing that way, but
+    /// wheel reports carry deltas, and one notch is two reports at most
+    /// [`MAX_REPORT`] counts each — written back to back, a burst reached the
+    /// host as its last report or two (a 5-notch macro scroll moved the
+    /// page about one notch). Spacing reports beyond the polling interval
+    /// delivers every count; small browser wheel events still go out at
+    /// once, as a single report.
+    pub(super) async fn pace_reports(self: Arc<Self>, cancel: CancellationToken) {
+        cancel
+            .run_until_cancelled(async {
+                loop {
+                    self.wake.notified().await;
+                    loop {
+                        let report = {
+                            let mut state = self.state.lock().unwrap();
+                            let report = reports(state.pending).next();
+                            if let Some([_, dy, dx]) = report {
+                                state.pending[0] -= i32::from(dx as i8);
+                                state.pending[1] -= i32::from(dy as i8);
+                            }
+                            report
+                        };
+                        let Some(report) = report else { break };
+                        super::write_report(Some(&self.file), "wheel", &report);
+                        tokio::time::sleep(REPORT_SPACING).await;
+                    }
+                }
+            })
+            .await;
     }
 
     pub(super) fn forget_source(&self, source: u64) {
@@ -343,6 +387,41 @@ mod tests {
                 assert!(source.remainder[1].abs() < 1.0);
             }
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn paced_reports_deliver_every_count() {
+        let path = std::env::temp_dir().join(format!("leafkvm-wheel-test-{}", std::process::id()));
+        let file = Arc::new(File::create(&path).unwrap());
+        let device = Arc::new(ScrollDevice {
+            file,
+            state: Mutex::new(State::default()),
+            wake: tokio::sync::Notify::new(),
+        });
+        let cancel = CancellationToken::new();
+        let pacer = tokio::spawn(device.clone().pace_reports(cancel.clone()));
+        // Five macro notches, then a fractional browser delta while the
+        // first burst is still being paced.
+        device.write(1, 0.0, 5.0, false);
+        tokio::time::sleep(REPORT_SPACING).await;
+        device.write(2, -1.5, 0.25, true);
+        tokio::time::sleep(REPORT_SPACING * 20).await;
+        cancel.cancel();
+        pacer.await.unwrap();
+
+        let written = std::fs::read(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let mut sum = [0, 0];
+        for report in written.chunks(3) {
+            let [id, y, x] = report else { panic!("partial report") };
+            assert_eq!(*id, 2);
+            sum[0] += i32::from(*x as i8);
+            sum[1] += i32::from(*y as i8);
+        }
+        // One report carries both axes: 63 counts of Y need 11.
+        assert_eq!(written.len() / 3, 11);
+        assert_eq!(sum, [-18, 5 * 12 + 3]);
+        assert_eq!(device.state.lock().unwrap().pending, [0, 0]);
     }
 
     #[test]

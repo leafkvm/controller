@@ -416,6 +416,8 @@ impl UsbManager {
         if let Some(scroll) = &reports.scroll {
             self.tasks
                 .push(tokio::spawn(scroll.clone().read_features(cancel.clone())));
+            self.tasks
+                .push(tokio::spawn(scroll.clone().pace_reports(cancel.clone())));
         }
         HID_REPORTS.send_replace(reports);
 

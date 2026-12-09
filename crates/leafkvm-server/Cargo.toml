@@ -110,3 +110,7 @@ dbus-tokio = { version = "0.7.6", optional = true }
 # same way.
 [target.'cfg(not(target_env = "msvc"))'.dependencies]
 tikv-jemallocator = "0.6"
+
+[dev-dependencies]
+# Paused clock for the wheel pacing test (usb/scroll.rs).
+tokio = { workspace = true, features = ["test-util"] }
