@@ -234,8 +234,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      # Pull requests only read the caches. Pushes save them when the key
-      # missed, which is at most once per Cargo.lock/SDK/image combination.
+      # Pull requests only read the caches. A push saves them when its key
+      # missed: once per branch and Cargo.lock/SDK/image combination. Every
+      # branch can also restore the caches that master saved.
       - name: Save cargo registry cache
         if: ${{ !cancelled() && github.event_name != 'pull_request' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') && steps.cargo-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
