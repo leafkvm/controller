@@ -366,7 +366,9 @@ pub async fn run_tailscale_command(args: Vec<String>) -> eyre::Result<u32> {
     .await?
     {
         Some(Resp::RunTailscaleCommand(resp)) => Ok(resp.pid),
-        other => eyre::bail!("unexpected run_tailscale_command response: {other:?}"),
+        other => Err(eyre::eyre!(
+            "unexpected run_tailscale_command response: {other:?}"
+        )),
     }
 }
 
