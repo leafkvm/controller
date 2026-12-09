@@ -499,6 +499,11 @@ pub async fn handle(
             Ok(()) => ok(id),
             Err(e) => failed(id, "failed to terminate the tailscale command", &e),
         },
+        Req::RustdeskCmAction(r) => acked(
+            id,
+            "failed to send RustDesk CM action",
+            crate::transport::rustdesk::cm_action(r.conn_id, r.approve),
+        ),
         _ => error(
             id,
             Code::NotImplemented,

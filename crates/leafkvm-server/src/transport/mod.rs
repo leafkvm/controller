@@ -10,6 +10,7 @@ pub mod channel;
 mod frontend;
 pub mod http;
 pub mod realtime;
+pub mod rustdesk;
 pub mod session;
 pub mod webrtc;
 pub mod ws_bwe;

@@ -107,6 +107,18 @@ impl StreamHandle {
         SHARED.keyframe.store(true, Ordering::Relaxed);
     }
 
+    /// Replace this client's decode requirements in place and re-resolve the
+    /// shared encoder settings (e.g. when a downstream bridge's peer set changes).
+    pub fn update_requirements(&self, requirements: StreamRequirements) {
+        let mut table = SHARED.clients.lock().unwrap();
+        if let Some(slot) = table.clients.get_mut(&self.id) {
+            if *slot != requirements {
+                *slot = requirements;
+                resolve_and_publish(&table);
+            }
+        }
+    }
+
     /// While set, the encoder skips its input frames: this client's queue
     /// still holds earlier frames (the WebSocket transport's input
     /// backpressure). Skipping before the encoder keeps every client's

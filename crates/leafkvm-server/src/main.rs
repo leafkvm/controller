@@ -76,6 +76,13 @@ struct Cli {
     /// UDP port shared by all WebRTC connections.
     #[arg(long, env = "LEAFKVM_WEBRTC_UDP_PORT", default_value_t = 58000)]
     webrtc_udp_port: u16,
+    /// UNIX SOCK_SEQPACKET path for the RustDesk external media/input backend.
+    #[arg(
+        long,
+        env = "LEAFKVM_RUSTDESK_SOCKET",
+        default_value = "/tmp/leafkvm_rustdesk_socket"
+    )]
+    rustdesk_socket: std::path::PathBuf,
     /// Wired network interface name.
     #[arg(long, env = "LEAFKVM_ETHERNET_INTERFACE", default_value = "end0")]
     ethernet_interface: String,
@@ -125,6 +132,7 @@ async fn run(cli: Cli) -> eyre::Result<()> {
     storage::init(&mut registry);
     net::init(&mut registry);
     ota::init(&mut registry);
+    transport::rustdesk::init(&mut registry);
     sys::init(&mut registry);
     // Before any consumer is spawned, so none computes with the UTC
     // placeholder and the OS symlink is right from the first second.
@@ -197,6 +205,16 @@ async fn run(cli: Cli) -> eyre::Result<()> {
         "webrtc-udp",
         OnExit::Fatal,
         transport::webrtc::recv_loop(supervisor.shutdown_token()),
+    );
+    supervisor.spawn(
+        "rustdesk-cm",
+        OnExit::Ignore,
+        transport::rustdesk::run_cm(bus.clone(), supervisor.shutdown_token()),
+    );
+    supervisor.spawn(
+        "rustdesk-backend",
+        OnExit::Ignore,
+        transport::rustdesk::run_backend(cli.rustdesk_socket, supervisor.shutdown_token()),
     );
     supervisor.spawn(
         "file-store-space",

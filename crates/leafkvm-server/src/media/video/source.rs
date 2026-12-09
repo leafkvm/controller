@@ -214,6 +214,10 @@ pub fn input_state() -> proto::VideoInputState {
     INPUT_STATE.borrow().clone()
 }
 
+pub fn subscribe_input_state() -> watch::Receiver<proto::VideoInputState> {
+    INPUT_STATE.subscribe()
+}
+
 /// `video_input_state` for the property registry (read-only, runtime).
 pub struct InputStateSource;
 

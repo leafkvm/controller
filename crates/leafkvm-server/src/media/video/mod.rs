@@ -70,6 +70,7 @@ mod real {
     use crate::properties::{Bus, PropertySource, Registry};
 
     pub use super::encoder::{open_stream, EncodedPacket, StreamHandle, StreamRequirements, View};
+    pub use super::source::{input_state, subscribe_input_state};
 
     /// One-time setup; must run before spawning video tasks or handling requests.
     pub fn init(registry: &mut Registry) {
@@ -262,6 +263,15 @@ mod stub {
         0
     }
 
+    pub fn input_state() -> proto::VideoInputState {
+        proto::VideoInputState::default()
+    }
+
+    pub fn subscribe_input_state() -> tokio::sync::watch::Receiver<proto::VideoInputState> {
+        let (_tx, rx) = tokio::sync::watch::channel(proto::VideoInputState::default());
+        rx
+    }
+
     // Mirrors of the real stream-client API so the WebRTC / WebSocket
     // media paths compile unchanged; `open_stream` always fails, so the
     // handle types are never constructed.
@@ -303,6 +313,7 @@ mod stub {
             std::future::pending().await
         }
         pub fn request_keyframe(&self) {}
+        pub fn update_requirements(&self, _requirements: StreamRequirements) {}
         pub fn set_backlogged(&mut self, _on: bool) {}
     }
 
