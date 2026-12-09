@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# Explicit bash runs steps with -o pipefail, so a failing build piped into
+# tee still fails its step.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
