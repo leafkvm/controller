@@ -50,6 +50,31 @@ const completions = completeFromList([
   }),
   snippetCompletion("keyboard::tap([${keys}]);", { label: "keyboard::tap", type: "function" }),
   { label: "keyboard::release_all();", type: "function", apply: "keyboard::release_all();" },
+  snippetCompletion('keyboard::type("${text}");', {
+    label: "keyboard::type",
+    type: "function",
+    detail: "type text with the guest's keyboard layout",
+  }),
+  snippetCompletion('keyboard::shortcut("${ctrl+c}");', {
+    label: "keyboard::shortcut",
+    type: "function",
+    detail: 'e.g. "ctrl+shift+t", "alt+f4", "enter"',
+  }),
+  snippetCompletion('keyboard::unsupported("${text}")', {
+    label: "keyboard::unsupported",
+    type: "function",
+    detail: "characters the layout cannot type",
+  }),
+  snippetCompletion('keyboard::set_layout("${layout}");', {
+    label: "keyboard::set_layout",
+    type: "function",
+    detail: 'guest layout for this macro, e.g. "de-DE"',
+  }),
+  snippetCompletion("keyboard::set_type_delay(${milliseconds});", {
+    label: "keyboard::set_type_delay",
+    type: "function",
+    detail: "wait after each key of keyboard::type (default 50)",
+  }),
   snippetCompletion("wait_ms(${milliseconds});", { label: "wait_ms", type: "function" }),
   snippetCompletion("wait_s(${seconds});", { label: "wait_s", type: "function" }),
   snippetCompletion('print("${message}");', { label: "print", type: "function" }),

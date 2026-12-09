@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCornerDownLeft, LuPause, LuPlay, LuSquare } from "react-icons/lu";
 
+import { canType } from "@/api/index";
 import { cx } from "@/tv";
 import {
   useHidStore,
@@ -14,6 +15,7 @@ import {
 import { useProperty } from "@/hooks/useProperty";
 import useKeyboard from "@/hooks/useKeyboard";
 import useKeyboardLayout from "@/hooks/useKeyboardLayout";
+import useKeyboardLayoutTable from "@/hooks/useKeyboardLayoutTable";
 import { reportFailure } from "@/hooks/useKvmClient";
 import { Button } from "@components/Button";
 import { GridCard } from "@components/Card";
@@ -57,10 +59,17 @@ export default function PasteModal() {
   const delayClassName = useMemo(() => (debugMode ? "" : "hidden"), [debugMode]);
 
   const { setKeyboardLayout } = useSettingsStore();
-  const { selectedKeyboard } = useKeyboardLayout();
+  const { selectedKeyboard, layoutId } = useKeyboardLayout();
+  // The device's table for the layout: what keyboard::type can type. Until it
+  // loads nothing is flagged (and pasting waits); without it (older firmware,
+  // request failed) the server refuses a paste it cannot type.
+  const layoutTable = useKeyboardLayoutTable(layoutId);
   const invalidChars = useMemo(
-    () => [...new Set(Array.from(pasteText).filter(char => !selectedKeyboard.chars[char]))],
-    [pasteText, selectedKeyboard],
+    () =>
+      layoutTable
+        ? [...new Set(Array.from(pasteText).filter(char => !canType(layoutTable, char)))]
+        : [],
+    [pasteText, layoutTable],
   );
 
   useEffect(() => {
@@ -78,9 +87,11 @@ export default function PasteModal() {
     };
   }, [isPasteInProgress, startedAt, pausedAt, pausedMs]);
 
-  // Device-wide layout. `Property.keyboard_layout` is a Phase A TODO
-  // addition the server does not implement yet, so this stays undefined
-  // and the store keeps whatever the keyboard settings page last chose.
+  // Device-wide guest layout: `Property.keyboard_layout` is config-backed
+  // on the server (arrives in the on-connect burst). Empty means unset, and
+  // the store keeps whatever the keyboard settings page last chose. The
+  // paste script names this layout (keyboard::set_layout), so the server
+  // types with the layout shown here.
   const keyboardLayoutProperty = useProperty("keyboardLayout");
   useEffect(() => {
     const layout = keyboardLayoutProperty?.layout;
@@ -92,14 +103,14 @@ export default function PasteModal() {
   }, [setDisableVideoFocusTrap]);
 
   const onConfirmPaste = useCallback(async () => {
-    if (isPasteInProgress || isStarting || !selectedKeyboard) return;
+    if (isPasteInProgress || isStarting || layoutTable === undefined) return;
 
     try {
-      await executePaste(pasteText, selectedKeyboard, delay);
+      await executePaste(pasteText, layoutId, layoutTable, delay);
     } catch (error) {
       reportFailure(error);
     }
-  }, [isPasteInProgress, isStarting, pasteText, selectedKeyboard, executePaste, delay]);
+  }, [isPasteInProgress, isStarting, layoutTable, pasteText, layoutId, executePaste, delay]);
 
   useEffect(() => {
     if (TextAreaRef.current) {
@@ -193,7 +204,7 @@ export default function PasteModal() {
                 <div className="space-y-4">
                   <p className="text-xs text-slate-600 dark:text-slate-400">
                     {t("PasteModal.SendingTextUsing", {
-                      layout: `${selectedKeyboard.isoCode}-${selectedKeyboard.name}`,
+                      layout: `${layoutId}-${selectedKeyboard.name}`,
                     })}
                   </p>
                 </div>
@@ -261,7 +272,7 @@ export default function PasteModal() {
               text={t("PasteModal.ConfirmPaste")}
               onClick={onConfirmPaste}
               LeadingIcon={LuCornerDownLeft}
-              disabled={isStarting}
+              disabled={isStarting || layoutTable === undefined}
               loading={isStarting}
             />
           )}

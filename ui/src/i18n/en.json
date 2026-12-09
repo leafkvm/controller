@@ -666,6 +666,10 @@
             "Description": "Keyboard layout of target operating system",
             "Help": "Pasting text sends individual key strokes to the target device. The keyboard layout determines which key codes are being sent. Ensure that the keyboard layout in the device matches the settings in the operating system."
         },
+        "TargetSystem": {
+            "Title": "Target system",
+            "Description": "Operating system of the target; the same layout types some characters (AltGr/Option, dead keys) differently on each"
+        },
         "LayoutSetSuccess": "Keyboard layout set successfully",
         "ShowPressedKeys": {
             "Title": "Show pressed keys",

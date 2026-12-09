@@ -59,6 +59,23 @@ export default defineConfig(({ command }) => {
         ["slint-drm (GPL-3.0-only)", fs.readFileSync("../crates/slint-drm/LICENSE", "utf8")],
         ["LeafKVM Web UI (GPL-2.0-only)", fs.readFileSync("./LICENSE", "utf8")],
         ["edid-decode (MIT)", fs.readFileSync("./public/edid-decode/LICENSE", "utf8")],
+        // Data the server's keyboard layout tables are generated from
+        // (crates/leafkvm-server/src/input/layouts/data.rs).
+        [
+          "Keyboard layout data: Unicode CLDR (Unicode License Agreement - Data Files and Software)",
+          fs.readFileSync("../crates/leafkvm-server/src/input/layouts/LICENSE-CLDR.txt", "utf8"),
+        ],
+        [
+          "Keyboard layout data: xkeyboard-config (MIT/X11)",
+          fs.readFileSync(
+            "../crates/leafkvm-server/src/input/layouts/LICENSE-xkeyboard-config.txt",
+            "utf8",
+          ),
+        ],
+        [
+          "Keyboard layout data: libX11 Compose tables (MIT/X11)",
+          fs.readFileSync("../crates/leafkvm-server/src/input/layouts/LICENSE-libX11.txt", "utf8"),
+        ],
         ["Web UI Third-Party Dependencies", uiThirdParty],
       ];
       const header =

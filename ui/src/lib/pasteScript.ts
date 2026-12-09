@@ -1,45 +1,48 @@
-import type { KeyboardLayout, KeyCombo, KeyInfo } from "../keyboardLayouts";
-import { keys } from "../keyboardMappings";
+import { canType, type KeyboardLayoutTable } from "@/api/index";
 
 const MAX_SOURCE_BYTES = 16 * 1024;
 const MAX_STRING_BYTES = 4096;
 const encoder = new TextEncoder();
 
-function tap(info: KeyInfo): string {
-  const names = [
-    ...(info.shift ? ["ShiftLeft"] : []),
-    ...(info.altRight ? ["AltRight"] : []),
-    String(info.key),
-  ];
-  const usages = names
-    .map(name => (keys as Record<string, number>)[name])
-    .filter((usage): usage is number => usage !== undefined);
-  return usages.length ? `keyboard::tap([${usages.join(",")}]);` : "";
+/**
+ * A Rhai string literal. Rhai knows `\"`, `\\`, `\n`, `\r`, `\t`, `\xHH`,
+ * `\uHHHH` and `\UHHHHHHHH`, not JSON's `\b`, `\f` or `\/`, and a raw line
+ * break ends the string, so `JSON.stringify` is not a safe substitute.
+ */
+function rhaiString(text: string): string {
+  let literal = '"';
+  for (const character of text) {
+    const code = character.codePointAt(0)!;
+    if (code >= 0xd800 && code <= 0xdfff) throw new Error("Paste text has a lone surrogate.");
+    if (character === '"' || character === "\\") literal += `\\${character}`;
+    else if (character === "\n") literal += "\\n";
+    else if (code < 0x20 || code === 0x7f) literal += `\\u${code.toString(16).padStart(4, "0")}`;
+    else literal += character;
+  }
+  return `${literal}"`;
 }
 
-function characterSteps(info: KeyCombo, delay: number): string {
-  const steps = [];
-  if (info.accentKey) steps.push(tap(info.accentKey));
-  steps.push(tap(info));
-  if (info.deadKey) steps.push(tap({ key: "Space" }));
-  return steps.map(step => `${step}wait_ms(${delay});`).join("");
-}
-
-/** Generate a layout-specific Rhai function, then pass the text as string literals. */
-export function pasteScript(text: string, layout: KeyboardLayout, delay: number): string {
+/**
+ * The server types the text with layout `layoutId` (`keyboard::type`). Characters the
+ * layout's table (from the device) lacks are left out, as PasteModal warns; without a
+ * table the server refuses the paste if it has any. Rhai strings hold at most 4096 bytes,
+ * so the text goes as an array of chunks.
+ */
+export function pasteScript(
+  text: string,
+  layoutId: string,
+  table: KeyboardLayoutTable | null,
+  delay: number,
+): string {
   if (!Number.isInteger(delay) || delay < 50 || delay > 65534) {
     throw new Error("Paste delay must be between 50 and 65534 milliseconds.");
   }
-  const mappings = new Map<string, string>();
   const chunks: string[] = [];
   let chunk = "";
   let chunkBytes = 0;
   let textBytes = 0;
-  let total = 0;
   for (const character of text) {
-    const info = layout.chars[character];
-    if (!info?.key) continue;
-    total++;
+    if (table && !canType(table, character)) continue;
     const size = encoder.encode(character).length;
     textBytes += size;
     if (textBytes > MAX_SOURCE_BYTES) {
@@ -52,22 +55,15 @@ export function pasteScript(text: string, layout: KeyboardLayout, delay: number)
     }
     chunk += character;
     chunkBytes += size;
-    if (!mappings.has(character)) mappings.set(character, characterSteps(info, delay));
   }
   if (chunk) chunks.push(chunk);
   if (!chunks.length) return "";
 
-  // Numeric Unicode cases avoid a second escaping scheme for Rhai character literals.
-  const cases = [...mappings].map(
-    ([character, steps]) => `${character.codePointAt(0)} => {${steps}},`,
-  );
   const source = [
     "keyboard::set_tap_speed(20, 20);",
-    "fn paste(text, current, total) { for character in text { switch character.to_int() {",
-    ...cases,
-    '} current += 1; if current % 10 == 0 || current == total { print("Paste text", current, total); } } current }',
-    "let current = 0;",
-    ...chunks.map(value => `current = paste(${JSON.stringify(value)}, current, ${total});`),
+    `keyboard::set_layout(${rhaiString(layoutId)});`,
+    `keyboard::set_type_delay(${delay});`,
+    `keyboard::type([${chunks.map(rhaiString).join(", ")}]);`,
   ].join("\n");
   if (encoder.encode(source).length > MAX_SOURCE_BYTES) {
     throw new Error("Paste script exceeds the 16 KiB limit.");

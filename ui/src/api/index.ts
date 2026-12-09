@@ -27,6 +27,8 @@
 //                ranged HTTP download, cookie-authenticated download URLs
 //   auth.ts      POST /api/auth/password, POST /api/auth/manual,
 //                GET /api/status (no token: liveness + which grants work)
+//   keyboardLayouts.ts  GET /api/keyboard-layouts/<id>: the characters a
+//                layout can type (the server's keyboard::type table)
 //
 // Media must be chosen at connect time: WebRTC m-lines are only negotiated
 // in the initial offer and the server never renegotiates.
@@ -47,6 +49,12 @@ export {
   type Progress,
   type TransferResult,
 } from "./files";
+export {
+  canType,
+  keyboardLayoutTable,
+  type KeyboardLayoutTable,
+  type KeyTap,
+} from "./keyboardLayouts";
 export type { InputReportInit, InputSender } from "./input";
 export { RpcSession, type RequestArm, type SessionHandlers } from "./session";
 export type { MediaSession, MessageChannel, TransportKind } from "./transport";

@@ -24,7 +24,7 @@ import { keyboardTracker } from "@/hooks/keyboardTracker";
 import { useSettingsStore, useUiStore } from "@/hooks/stores";
 import { canSendInput, request } from "@/hooks/useKvmClient";
 import { keys as keyCodes } from "@/keyboardMappings";
-import type { KeyboardLayout } from "@/keyboardLayouts";
+import type { KeyboardLayoutTable } from "@/api/index";
 import { pasteScript } from "@/lib/pasteScript";
 
 export interface MacroStep {
@@ -115,22 +115,25 @@ export default function useKeyboard() {
     });
   }, []);
 
-  const executePaste = useCallback(async (text: string, layout: KeyboardLayout, delay: number) => {
-    if (!canSendInput()) return;
-    const script = pasteScript(text, layout, delay);
-    if (!script) return;
-    keyboardTracker.releaseAll();
-    await request(
-      {
-        case: "runMacro",
-        value: {
-          source: { case: "script", value: new TextEncoder().encode(script) },
-          paste: true,
+  const executePaste = useCallback(
+    async (text: string, layoutId: string, table: KeyboardLayoutTable | null, delay: number) => {
+      if (!canSendInput()) return;
+      const script = pasteScript(text, layoutId, table, delay);
+      if (!script) return;
+      keyboardTracker.releaseAll();
+      await request(
+        {
+          case: "runMacro",
+          value: {
+            source: { case: "script", value: new TextEncoder().encode(script) },
+            paste: true,
+          },
         },
-      },
-      { activity: { kind: "paste" } },
-    );
-  }, []);
+        { activity: { kind: "paste" } },
+      );
+    },
+    [],
+  );
 
   const cancelExecuteMacro = useCallback(async () => {
     if (!canSendInput()) return;

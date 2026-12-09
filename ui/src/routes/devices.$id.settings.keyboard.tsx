@@ -2,7 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useSettingsStore } from "@/hooks/stores";
-import useKeyboardLayout from "@/hooks/useKeyboardLayout";
+import useKeyboardLayout, { joinLayoutId } from "@/hooks/useKeyboardLayout";
 import { request } from "@/hooks/useKvmClient";
 import { useProperty } from "@/hooks/useProperty";
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
@@ -26,7 +26,12 @@ export default function SettingsKeyboardRoute() {
   const { t } = useTranslation();
   const { setKeyboardLayout } = useSettingsStore();
   const { showPressedKeys, setShowPressedKeys } = useSettingsStore();
-  const { selectedKeyboard, keyboardOptions } = useKeyboardLayout();
+  const {
+    selectedKeyboard,
+    platform: targetSystem,
+    keyboardOptions,
+    platformOptions,
+  } = useKeyboardLayout();
   const { navigateTo } = useDeviceUiNavigation();
   const keyRemap = normalizeKeyRemap(useSettingsStore(state => state.keyRemap));
   const setKeyRemap = useSettingsStore(state => state.setKeyRemap);
@@ -81,23 +86,24 @@ export default function SettingsKeyboardRoute() {
     if (isoCode && isoCode.length > 0) setKeyboardLayout(isoCode);
   }, [keyboardLayout, setKeyboardLayout]);
 
-  const onKeyboardLayoutChange = useCallback(
-    async (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const isoCode = e.target.value;
+  // The layout (locale) and the target system are one device property:
+  // `de-DE` (Windows), `de-DE-linux`, `de-DE-mac`.
+  const applyKeyboardLayout = useCallback(
+    async (id: string) => {
       // A direct `set_property` rather than `setProperty`'s read-modify-
       // write: `KeyboardLayout` has a single field, so the message is
       // whole either way, and this also works against a server that has
       // never pushed the property.
       const outcome = await request({
         case: "setProperty",
-        value: { prop: { case: "keyboardLayout", value: { layout: isoCode } } },
+        value: { prop: { case: "keyboardLayout", value: { layout: id } } },
       });
       if (outcome.ok) {
         notifications.success(t("SettingsKeyboard.LayoutSetSuccess"));
       }
       // The layout also drives this browser's paste/typing table, so it
       // is applied locally regardless of whether the device stored it.
-      setKeyboardLayout(isoCode);
+      setKeyboardLayout(id);
     },
     [setKeyboardLayout, t],
   );
@@ -119,8 +125,23 @@ export default function SettingsKeyboardRoute() {
             label=""
             fullWidth
             value={selectedKeyboard.isoCode}
-            onChange={e => void onKeyboardLayoutChange(e)}
+            onChange={e => void applyKeyboardLayout(joinLayoutId(e.target.value, targetSystem))}
             options={keyboardOptions}
+          />
+        </SettingsItem>
+        <SettingsItem
+          title={t("SettingsKeyboard.TargetSystem.Title")}
+          description={t("SettingsKeyboard.TargetSystem.Description")}
+        >
+          <SelectMenuBasic
+            size="SM"
+            label=""
+            ariaLabel={t("SettingsKeyboard.TargetSystem.Title")}
+            value={targetSystem}
+            onChange={e =>
+              void applyKeyboardLayout(joinLayoutId(selectedKeyboard.isoCode, e.target.value))
+            }
+            options={platformOptions}
           />
         </SettingsItem>
         <p className="text-xs text-slate-600 dark:text-slate-400">

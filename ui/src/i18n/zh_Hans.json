@@ -664,6 +664,10 @@
             "Description": "目标操作系统的键盘布局",
             "Help": "粘贴文本会向目标设备发送单个按键。键盘布局决定发送的键码。请确保设备上的键盘布局与操作系统中的设置一致。"
         },
+        "TargetSystem": {
+            "Title": "目标系统",
+            "Description": "目标设备的操作系统；同一布局在不同系统上，部分字符（AltGr/Option、死键）的按法不同"
+        },
         "LayoutSetSuccess": "键盘布局设置成功",
         "ShowPressedKeys": {
             "Title": "显示按下的键",

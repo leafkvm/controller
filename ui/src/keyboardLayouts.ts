@@ -2,19 +2,11 @@ export interface KeyStroke {
   modifier: number;
   keys: number[];
 }
-export interface KeyInfo {
-  key: string | number;
-  shift?: boolean;
-  altRight?: boolean;
-}
-export interface KeyCombo extends KeyInfo {
-  deadKey?: boolean;
-  accentKey?: KeyInfo;
-}
 export interface KeyboardLayout {
   isoCode: string;
   name: string;
-  chars: Record<string, KeyCombo>;
+  // The characters a layout can type come from the device
+  // (GET /api/keyboard-layouts/<isoCode>, useKeyboardLayoutTable).
   modifierDisplayMap: Record<string, string>;
   keyDisplayMap: Record<string, string>;
   virtualKeyboard: {
@@ -38,17 +30,40 @@ import { it_IT } from "@/keyboardLayouts/it_IT";
 import { nb_NO } from "@/keyboardLayouts/nb_NO";
 import { sv_SE } from "@/keyboardLayouts/sv_SE";
 
+/** A layout without display data of its own yet: the on-screen keyboard
+ * shows US key labels. Typing uses the device's table either way. */
+function withUsLabels(isoCode: string, name: string): KeyboardLayout {
+  return {
+    isoCode,
+    name,
+    keyDisplayMap: en_US.keyDisplayMap,
+    modifierDisplayMap: en_US.modifierDisplayMap,
+    virtualKeyboard: en_US.virtualKeyboard,
+  };
+}
+
 export const keyboards: KeyboardLayout[] = [
   cs_CZ,
+  withUsLabels("da-DK", "Dansk"),
   de_CH,
   de_DE,
   en_UK,
   en_US,
   es_ES,
+  withUsLabels("et-EE", "Eesti"),
+  withUsLabels("fi-FI", "Suomi"),
   fr_BE,
   fr_CH,
   fr_FR,
+  withUsLabels("hr-HR", "Hrvatski"),
+  withUsLabels("hu-HU", "Magyar"),
+  withUsLabels("is-IS", "Íslenska"),
   it_IT,
+  withUsLabels("lt-LT", "Lietuvių"),
   nb_NO,
+  withUsLabels("pt-PT", "Português (Portugal)"),
+  withUsLabels("sk-SK", "Slovenčina"),
+  withUsLabels("sl-SI", "Slovenščina"),
   sv_SE,
+  withUsLabels("tr-TR", "Türkçe"),
 ];
