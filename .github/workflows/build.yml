@@ -1,0 +1,310 @@
+name: Build
+
+# Compile check for the controller. The Rust job cross-builds leafkvm-server
+# and leafkvm-gui for aarch64 against the newest SDK that br-external has
+# published to its GitHub Releases, twice: default features, and with
+# on-board storage emulation (br-external's se variant). The binaries are kept
+# as short-lived workflow artifacts. Nothing is published to a release.
+# The UI job builds the web UI. Both run inside leafkvm/leafkvm:dev.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: leafkvm/leafkvm:dev
+  SDK_REPO: leafkvm/br-external
+
+jobs:
+  rust:
+    name: Rust (aarch64)
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'push' || !github.event.deleted
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Host side of the container mounts: the SDK (2.3 GiB unpacked), the
+      # cargo home and the target dir (about 2.5 GiB). The cache paths
+      # include BUILD_DIR, so keep it fixed.
+      - name: Prepare build directory
+        run: |
+          echo "BUILD_DIR=$RUNNER_TEMP/build" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP"/build/{sdk,cargo,target,dist,logs}
+          df -h / "$RUNNER_TEMP"
+
+      - name: Resolve latest SDK release
+        id: sdk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Newest published release whose dev-sdk.tar.zstd (or all of its
+          # .part-* pieces) has finished uploading. ($sdk is a jq variable.)
+          # shellcheck disable=SC2016
+          tag=$(gh api --paginate "repos/$SDK_REPO/releases?per_page=100" --jq '
+            .[] | select(.draft | not)
+            | [.assets[] | select(.name | test("^dev-sdk\\.tar\\.zstd(\\.part-[a-z]+)?$"))] as $sdk
+            | select(($sdk | length) > 0 and all($sdk[]; .state == "uploaded"))
+            | [.published_at, .tag_name] | @tsv' \
+            | sort -r | awk -F '\t' 'NR == 1 { print $2 }')
+          if [ -z "$tag" ]; then
+            echo "::error::No release of $SDK_REPO has a dev-sdk.tar.zstd asset"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "SDK release: $tag"
+
+      - name: Download and unpack SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK_TAG: ${{ steps.sdk.outputs.tag }}
+        run: |
+          dl="$RUNNER_TEMP/sdk-download"
+          mkdir -p "$dl"
+          gh release download "$SDK_TAG" --repo "$SDK_REPO" --dir "$dl" \
+            --pattern 'dev-sdk.tar.zstd*'
+          ls -l "$dl"
+          # A tarball over 2 GiB is published as .part-* pieces.
+          if [ -e "$dl/dev-sdk.tar.zstd" ]; then
+            zstd -dc "$dl/dev-sdk.tar.zstd"
+          else
+            cat "$dl"/dev-sdk.tar.zstd.part-* | zstd -dc
+          fi | tar -C "$BUILD_DIR/sdk" -xf -
+          rm -rf "$dl"
+          ls -l "$BUILD_DIR/sdk/output"
+          du -sh "$BUILD_DIR/sdk/output/host"
+
+      - name: Check SDK gcc against .envrc
+        env:
+          SDK_TAG: ${{ steps.sdk.outputs.tag }}
+        run: |
+          gcc_dir="$BUILD_DIR/sdk/output/host/opt/ext-toolchain/lib/gcc/aarch64-buildroot-linux-gnu"
+          sdk_gcc=$(find "$gcc_dir" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | paste -sd ' ')
+          envrc_gcc=$(sed -n 's|.*--gcc-install-dir=[^ "]*/lib/gcc/aarch64-buildroot-linux-gnu/\([^/ "]*\).*|\1|p' .envrc)
+          {
+            echo '### SDK'
+            echo
+            echo '| | |'
+            echo '|---|---|'
+            echo "| Release | [\`$SDK_TAG\`](https://github.com/$SDK_REPO/releases/tag/$SDK_TAG) |"
+            echo "| gcc (SDK) | \`${sdk_gcc:-not found}\` |"
+            echo "| gcc (.envrc) | \`${envrc_gcc:-not found}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # .envrc points bindgen at this gcc's headers. A mismatch would
+          # silently generate bindings against the wrong (or no) headers.
+          if [ -z "$sdk_gcc" ] || [ "$sdk_gcc" != "$envrc_gcc" ]; then
+            msg="SDK $SDK_TAG ships gcc '${sdk_gcc:-none}' under host/opt/ext-toolchain/lib/gcc/aarch64-buildroot-linux-gnu/, but .envrc hardcodes --gcc-install-dir=.../${envrc_gcc:-?} in BINDGEN_EXTRA_CLANG_ARGS. Update .envrc to match the SDK."
+            echo "::error file=.envrc::$msg"
+            echo "**Error:** $msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Pull build image
+        id: image
+        run: |
+          docker pull "$IMAGE"
+          echo "id=$(docker image inspect --format '{{.Id}}' "$IMAGE" | cut -d: -f2)" >> "$GITHUB_OUTPUT"
+          {
+            echo "| Image | \`$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")\` |"
+            echo "| rustc | \`$(docker run --rm --entrypoint rustc "$IMAGE" --version)\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Restore cargo registry cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.BUILD_DIR }}/cargo/registry/index
+            ${{ env.BUILD_DIR }}/cargo/registry/cache
+            ${{ env.BUILD_DIR }}/cargo/git/db
+          key: cargo-home-v1-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-home-v1-
+
+      # Dependencies only: the workspace crates are dropped before saving
+      # (see "Prune target dir"). A different SDK or image starts fresh.
+      - name: Restore target dir cache
+        id: target-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.BUILD_DIR }}/target
+          key: target-v1-${{ steps.sdk.outputs.tag }}-${{ steps.image.outputs.id }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.envrc') }}
+          restore-keys: target-v1-${{ steps.sdk.outputs.tag }}-${{ steps.image.outputs.id }}-
+
+      - name: Build leafkvm-server and leafkvm-gui
+        id: build
+        run: |
+          # build <variant> [cargo args...]: build both binaries, then strip
+          # copies of them into $BUILD_DIR/dist/<variant>.
+          build() {
+            local variant=$1
+            shift
+            local start=$SECONDS
+            echo "::group::Build $variant"
+            mkdir -p "$BUILD_DIR/dist/$variant"
+            # The image's entrypoint creates a user as root; bypass it and run
+            # as the runner's user so every file written stays the runner's.
+            docker run --rm \
+              --entrypoint bash \
+              --user "$(id -u):$(id -g)" \
+              -e HOME=/tmp \
+              -e CARGO_HOME=/work/cargo \
+              -e RUSTUP_HOME=/opt/rustup \
+              -e CARGO_TARGET_DIR=/work/target \
+              -e BUILDROOT_OUTPUT=/work/output \
+              -e VARIANT="$variant" \
+              -v "$BUILD_DIR/sdk/output":/work/output:ro \
+              -v "$BUILD_DIR/cargo":/work/cargo \
+              -v "$BUILD_DIR/target":/work/target \
+              -v "$BUILD_DIR/dist":/work/dist \
+              -v "$GITHUB_WORKSPACE":/work/controller \
+              -w /work/controller \
+              "$IMAGE" \
+              -euo pipefail -c '
+                direnv allow .
+                # .envrc turns on incremental builds, which only bloat the
+                # cache here; buildroot builds without them as well.
+                direnv exec . env CARGO_INCREMENTAL=0 \
+                  cargo build --release -p leafkvm-server -p leafkvm-gui "$@"
+                for bin in leafkvm-server leafkvm-gui; do
+                  /work/output/host/bin/aarch64-linux-strip \
+                    -o "/work/dist/$VARIANT/$bin" \
+                    "/work/target/aarch64-unknown-linux-gnu/release/$bin"
+                done
+                ls -l "/work/dist/$VARIANT"
+              ' bash "$@" 2>&1 | tee "$BUILD_DIR/logs/build-$variant.log"
+            echo "::endgroup::"
+            echo "| $variant | $(( (SECONDS - start) / 60 ))m$(( (SECONDS - start) % 60 ))s |" >> "$GITHUB_STEP_SUMMARY"
+          }
+          {
+            echo '### Rust builds'
+            echo
+            echo '| Variant | Time |'
+            echo '|---|---|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          build default
+          build storage-emulation \
+            --features leafkvm-server/onboard_storage_emulation,leafkvm-gui/onboard_storage_emulation
+          ls -l "$BUILD_DIR"/dist/*
+          df -hT / "$BUILD_DIR"
+          du -sh "$BUILD_DIR"/*
+
+      - name: Name artifacts
+        id: names
+        run: echo "prefix=controller-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload default binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.names.outputs.prefix }}-default
+          path: ${{ env.BUILD_DIR }}/dist/default/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload storage-emulation binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.names.outputs.prefix }}-storage-emulation
+          path: ${{ env.BUILD_DIR }}/dist/storage-emulation/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-build-logs
+          path: ${{ env.BUILD_DIR }}/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Pull requests only read the caches. Pushes save them when the key
+      # missed, which is at most once per Cargo.lock/SDK/image combination.
+      - name: Save cargo registry cache
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') && steps.cargo-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.BUILD_DIR }}/cargo/registry/index
+            ${{ env.BUILD_DIR }}/cargo/registry/cache
+            ${{ env.BUILD_DIR }}/cargo/git/db
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+
+      - name: Prune target dir
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') && steps.target-cache.outputs.cache-hit != 'true' }}
+        run: |
+          # Workspace crates rebuild on almost every push anyway.
+          t="$BUILD_DIR/target/aarch64-unknown-linux-gnu/release"
+          rm -rf "$t"/incremental "$t"/leafkvm-server "$t"/leafkvm-gui "$t"/*.d
+          for dir in crates/*/; do
+            crate=$(basename "$dir")
+            crate=${crate//-/_}
+            rm -f "$t"/deps/"$crate"-* "$t"/deps/lib"$crate"-*
+          done
+          du -sh "$BUILD_DIR/target"
+
+      - name: Save target dir cache
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') && steps.target-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.BUILD_DIR }}/target
+          key: ${{ steps.target-cache.outputs.cache-primary-key }}
+
+  ui:
+    name: Web UI
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'push' || !github.event.deleted
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pull build image
+        run: docker pull "$IMAGE"
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: npm-v1-${{ hashFiles('ui/package-lock.json') }}
+          restore-keys: npm-v1-
+
+      - name: Build web UI
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-cache" "$RUNNER_TEMP/logs"
+          docker run --rm \
+            --entrypoint bash \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e npm_config_cache=/work/npm-cache \
+            -v "$RUNNER_TEMP/npm-cache":/work/npm-cache \
+            -v "$GITHUB_WORKSPACE":/work/controller \
+            -w /work/controller/ui \
+            "$IMAGE" \
+            -euo pipefail -c '
+              node -v
+              npm -v
+              npm ci --no-audit --no-fund --progress=false
+              npm run build
+            ' 2>&1 | tee "$RUNNER_TEMP/logs/build-ui.log"
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-build-log
+          path: ${{ runner.temp }}/logs/
+          if-no-files-found: ignore
+          retention-days: 7
