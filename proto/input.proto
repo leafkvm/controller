@@ -110,8 +110,12 @@ message MacroEvent {
 // Properties
 // ---------------------------------------------------------------------------
 
-// Opaque frontend keyboard layout identifier (ASCII letters, digits, '-'
-// and '_', at most 32 bytes; "" = client default).
+// The keyboard layout the target's OS uses, by id ("de-DE"; the tables are
+// crates/leafkvm-server/src/input/layouts/data.rs, generated from Windows'
+// layouts; GET /api/keyboard-layouts/<id> serves one as JSON). ASCII
+// letters, digits, '-' and '_', at most 32 bytes. "" and the legacy "en_US"
+// mean en-US. keyboard::type and keyboard::shortcut type through it; other
+// values are stored but cannot be typed with.
 message KeyboardLayout {
     string layout = 1;
 }

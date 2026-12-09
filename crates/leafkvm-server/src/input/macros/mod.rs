@@ -20,7 +20,7 @@ use rhai::{
 use tokio::sync::{mpsc, watch};
 use tokio_util::sync::CancellationToken;
 
-use super::{keymap, KeysDown};
+use super::{keymap, layouts, KeysDown};
 use crate::properties::Bus;
 use keyboard::constant_name;
 
@@ -75,6 +75,9 @@ struct State {
     held: KeysDown,
     tap_down_ms: u32,
     tap_up_ms: u32,
+    /// Guest layout for typing; `None` follows the device setting.
+    layout: Option<&'static layouts::Layout>,
+    type_delay_ms: u32,
     mouse: mouse::State,
     print_times: VecDeque<Instant>,
     progress_print_times: VecDeque<Instant>,
@@ -105,6 +108,8 @@ impl Actions {
                 held: KeysDown::RELEASED,
                 tap_down_ms: 40,
                 tap_up_ms: 50,
+                layout: None,
+                type_delay_ms: keyboard::DEFAULT_TYPE_DELAY_MS,
                 mouse: mouse::State::default(),
                 print_times: VecDeque::new(),
                 progress_print_times: VecDeque::new(),

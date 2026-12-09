@@ -243,10 +243,50 @@ pub(super) static KEYS: &[(&str, u8)] = &[
     ("ZenkakuHankaku", 0x94),
 ];
 
+/// HID usage for a key name, exactly as spelled in [`KEYS`]. For
+/// compile-time tables: a name [`KEYS`] lacks fails the build (in a
+/// `static` or `const` initializer) or panics.
+pub(super) const fn usage_const(name: &str) -> u8 {
+    let mut i = 0;
+    while i < KEYS.len() {
+        let (key, usage) = KEYS[i];
+        if key.len() == name.len() {
+            let (a, b) = (key.as_bytes(), name.as_bytes());
+            let mut j = 0;
+            while j < a.len() && a[j] == b[j] {
+                j += 1;
+            }
+            if j == a.len() {
+                return usage;
+            }
+        }
+        i += 1;
+    }
+    panic!("unknown key name")
+}
+
+/// Like [`usage`], ignoring ASCII case ("enter", "f5", "keyz").
+pub(super) fn usage_ignore_case(name: &str) -> Option<u8> {
+    KEYS.iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case(name))
+        .map(|&(_, usage)| usage)
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
     fn tables_are_sorted_for_binary_search() {
         assert!(super::KEYS.windows(2).all(|w| w[0].0 < w[1].0));
+    }
+
+    #[test]
+    fn names_resolve_exactly_or_ignoring_case() {
+        assert_eq!(super::usage_const("ZenkakuHankaku"), 0x94);
+        assert_eq!(super::usage_ignore_case("keya"), Some(0x04));
+        assert_eq!(super::usage_ignore_case("PAGEDOWN"), Some(0x4e));
+        assert_eq!(super::usage_ignore_case("Prt Sc"), None);
+        const KEY_A: u8 = super::usage_const("KeyA");
+        assert_eq!(KEY_A, 0x04);
+        assert_eq!(super::usage_const("IntlBackslash"), 0x64);
     }
 }

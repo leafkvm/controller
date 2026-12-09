@@ -319,8 +319,9 @@ static CONFIG_PROPERTIES: &[ConfigProperty] = &[
         }),
     },
     ConfigProperty {
-        // An opaque frontend token (see input.proto): grammar only, no
-        // membership check — the layout table lives in the client.
+        // The guest layout id (see input.proto): grammar only, no
+        // membership check. Typing (input/layouts.rs) reports an id it has
+        // no table for when a macro uses it.
         get: |c| Prop::KeyboardLayout(c.keyboard_layout.clone().unwrap_or_default()),
         set: Some(|c, v| {
             let Prop::KeyboardLayout(v) = v else { return Err(mismatch()) };

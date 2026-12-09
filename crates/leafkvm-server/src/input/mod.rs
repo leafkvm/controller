@@ -29,6 +29,7 @@
 
 pub mod jiggler;
 mod keymap;
+mod layouts;
 pub(crate) mod macros;
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -289,6 +290,12 @@ fn start_macro(
 }
 
 /// Idempotently pause or resume macro playback; takes effect at the next macro step.
+/// One keyboard layout's typing table as JSON, for the web UI (see
+/// [`layouts::Layout::json`]); `None` for an id without a table.
+pub fn layout_json(id: &str) -> Option<&'static str> {
+    layouts::get(id).map(|layout| layout.json())
+}
+
 pub fn set_macro_paused(paused: bool) {
     if let Some(slot) = MACRO.lock().unwrap().as_ref() {
         slot.paused.send_replace(paused);

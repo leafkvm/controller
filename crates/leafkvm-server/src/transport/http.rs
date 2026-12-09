@@ -80,6 +80,7 @@ fn router(state: HttpState) -> Router {
         )
         .route("/api/request", post(handle_request))
         .route("/api/file/download", get(file_download))
+        .route("/api/keyboard-layouts/{id}", get(keyboard_layout))
         .route(
             "/api/file/upload/{upload_id}",
             head(upload_head).patch(upload_patch),
@@ -778,6 +779,28 @@ async fn upload_head(
     match files::upload::committed(&session) {
         Ok(offset) => (StatusCode::OK, [(UPLOAD_OFFSET, offset.to_string())]).into_response(),
         Err(_) => no_such_upload(),
+    }
+}
+
+/// One keyboard layout's typing table (input/layouts.rs) for the web UI:
+/// the characters `keyboard::type` can type with it, and their keys. Static
+/// data, but like everything but /api/status it takes a token (any tier).
+async fn keyboard_layout(
+    State(state): State<HttpState>,
+    UrlPath(id): UrlPath<String>,
+    headers: HeaderMap,
+) -> Response {
+    if let Err(status) = authenticate(&state, &headers, None) {
+        return unauthorized(status);
+    }
+    match crate::input::layout_json(&id) {
+        Some(json) => ([(header::CONTENT_TYPE, "application/json")], json).into_response(),
+        None => api_error(
+            StatusCode::NOT_FOUND,
+            Code::InvalidArgument,
+            "no such keyboard layout",
+            id,
+        ),
     }
 }
 
