@@ -16,6 +16,7 @@ import {
   LuSquareArrowUp,
   LuKeyRound,
   LuInfo,
+  LuScanText,
 } from "react-icons/lu";
 import React, { useEffect, useRef, useState } from "react";
 import { useResizeObserver } from "usehooks-ts";
@@ -31,7 +32,6 @@ import { LinkButton } from "@/components/Button";
 import { FeatureFlag } from "@/components/FeatureFlag";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useUiStore } from "@/hooks/stores";
-
 import { cx } from "@/tv";
 
 import type { DeviceRouteOutletContext } from "./devices.$id";
@@ -188,6 +188,14 @@ export default function SettingsRoute() {
                     <div className="flex items-center gap-x-2 rounded-md px-2.5 py-2.5 text-sm transition-colors hover:bg-slate-100 in-[.active]:bg-blue-50 in-[.active]:text-blue-700! md:in-[.active]:bg-transparent dark:hover:bg-slate-700 dark:in-[.active]:bg-blue-900 dark:in-[.active]:text-blue-200! dark:md:in-[.active]:bg-transparent">
                       <LuGauge className="h-4.5 w-4.5 shrink-0" />
                       <h1>{t("Encoding")}</h1>
+                    </div>
+                  </NavLink>
+                </div>
+                <div className="shrink-0">
+                  <NavLink to="ocr" className={({ isActive }) => (isActive ? "active" : "")}>
+                    <div className="flex items-center gap-x-2 rounded-md px-2.5 py-2.5 text-sm transition-colors hover:bg-slate-100 in-[.active]:bg-blue-50 in-[.active]:text-blue-700! md:in-[.active]:bg-transparent dark:hover:bg-slate-700 dark:in-[.active]:bg-blue-900 dark:in-[.active]:text-blue-200! dark:md:in-[.active]:bg-transparent">
+                      <LuScanText className="h-4.5 w-4.5 shrink-0" />
+                      <h1>{t("SettingsOcr.Title")}</h1>
                     </div>
                   </NavLink>
                 </div>

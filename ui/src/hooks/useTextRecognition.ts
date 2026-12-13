@@ -17,7 +17,13 @@
 import { create } from "zustand";
 
 import type { OcrLine } from "@/api/gen/ocr_pb";
-import { requestValue } from "@/hooks/useKvmClient";
+import { requestValue, type RpcFailure } from "@/hooks/useKvmClient";
+import {
+  OCR_UNAVAILABLE_CODES,
+  ocrUnavailableNow,
+  promptOcrInstall,
+  unavailableReason,
+} from "@/hooks/useOcrInstall";
 import { useSettingsStore, type TextRecognitionMode } from "@/hooks/stores";
 import { bitmapCanvas, type FrameSource } from "@/lib/videoFrames";
 
@@ -228,16 +234,25 @@ async function copyFrameOnScreen(source: FrameSource | null): Promise<HTMLCanvas
   }
 }
 
-/** Fetches the snapshot's JPEG and shows it; a failure is reported and
- * leaves the live video. */
+/** Back to the live video after a failure. One because the models are
+ * missing or being installed is not reported: the install prompt says so. */
+function leaveOnFailure(failure: RpcFailure): void {
+  exitTextRecognition();
+  const reason = unavailableReason(failure);
+  if (reason) promptOcrInstall(reason);
+}
+
+/** Fetches the snapshot's JPEG and shows it; a failure leaves the live
+ * video. */
 async function showSnapshotImage(current: number, snapshot: OcrSnapshot): Promise<void> {
   const outcome = await requestValue(
     { case: "ocrSnapshotImage", value: { snapshotId: snapshot.id } },
     "ocrSnapshotImage",
+    { handles: OCR_UNAVAILABLE_CODES },
   );
   if (current !== session) return;
   if (!outcome.ok) {
-    exitTextRecognition();
+    leaveOnFailure(outcome);
     return;
   }
   const url = URL.createObjectURL(
@@ -259,10 +274,15 @@ async function showSnapshotImage(current: number, snapshot: OcrSnapshot): Promis
 }
 
 /** Freezes the picture: at once on the frame on screen, then on the
- * snapshot's own frame. A failed snapshot is reported and leaves the live
- * video. */
+ * snapshot's own frame. A failed snapshot leaves the live video. Models
+ * known to be missing or being installed prompt to install them instead. */
 export async function startTextRecognition(): Promise<void> {
   if (useTextRecognition.getState().phase !== "off") return;
+  const unavailable = ocrUnavailableNow();
+  if (unavailable) {
+    promptOcrInstall(unavailable);
+    return;
+  }
   const current = ++session;
   const mode = useSettingsStore.getState().textRecognitionMode;
   // Overlay mode reads the whole frame as soon as the snapshot is there.
@@ -271,7 +291,9 @@ export async function startTextRecognition(): Promise<void> {
   const frames = new FrameCache(source);
   cache = frames;
   // Not waiting for the copy (on WebSocket up to the next frame decoded).
-  const answer = requestValue({ case: "ocrSnapshot", value: {} }, "ocrSnapshot");
+  const answer = requestValue({ case: "ocrSnapshot", value: {} }, "ocrSnapshot", {
+    handles: OCR_UNAVAILABLE_CODES,
+  });
   void copyFrameOnScreen(source).then(canvas => {
     // The snapshot's frame may already be there.
     if (canvas && current === session && !useTextRecognition.getState().picture) {
@@ -282,7 +304,7 @@ export async function startTextRecognition(): Promise<void> {
   const outcome = await answer;
   if (current !== session) return;
   if (!outcome.ok) {
-    exitTextRecognition();
+    leaveOnFailure(outcome);
     return;
   }
   const { snapshotId: id, frameId, width, height } = outcome.value;
@@ -331,8 +353,11 @@ async function readRegion(): Promise<void> {
       },
     },
     "ocr",
+    { handles: OCR_UNAVAILABLE_CODES },
   );
   if (current !== session || read !== reads) return;
+  // Other failures are reported; the picture stays, to try another region.
+  if (!outcome.ok && unavailableReason(outcome)) return leaveOnFailure(outcome);
   useTextRecognition.setState({
     busy: false,
     result: outcome.ok

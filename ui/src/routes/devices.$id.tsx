@@ -33,6 +33,7 @@ import Terminal from "@components/Terminal";
 import Modal from "@/components/Modal";
 import KvmAuthOverlay from "@/components/KvmAuthOverlay";
 import MediaBusyConfirm from "@/components/MediaBusyConfirm";
+import OcrInstallPrompt from "@/components/OcrInstallPrompt";
 import {
   ConnectionFailedOverlay,
   LoadingConnectionOverlay,
@@ -478,6 +479,7 @@ function DeviceSession() {
           )}
         </Modal>
         {canControl && <MediaBusyConfirm />}
+        <OcrInstallPrompt />
       </div>
     </FeatureFlagProvider>
   );

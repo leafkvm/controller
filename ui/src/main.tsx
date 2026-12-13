@@ -31,6 +31,7 @@ import SettingsHardwareRoute from "@routes/devices.$id.settings.hardware";
 import SettingsVideoRoute from "@routes/devices.$id.settings.video";
 import SettingsVideoEdidAddRoute from "@routes/devices.$id.settings.video.edid.add";
 import SettingsEncodingRoute from "@routes/devices.$id.settings.encoding";
+import SettingsOcrRoute from "@routes/devices.$id.settings.ocr";
 import SettingsVpnRoute from "@routes/devices.$id.vpn";
 import SettingsVpnInstallerRoute from "@routes/devices.$id.vpn.installer";
 import SettingsGeneralIndexRoute from "@routes/devices.$id.settings.general._index";
@@ -140,6 +141,10 @@ const router = createBrowserRouter([
           {
             path: "hardware",
             element: <SettingsHardwareRoute />,
+          },
+          {
+            path: "ocr",
+            element: <SettingsOcrRoute />,
           },
           {
             path: "network",
