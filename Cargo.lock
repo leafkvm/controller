@@ -5545,8 +5545,9 @@ dependencies = [
 
 [[package]]
 name = "rk-dma-buf-mem"
-version = "0.1.0"
-source = "git+https://github.com/leafkvm/rk-libs-rs?rev=v0.7.0#eb5d1fd94173c7b69ae34184c315785bcf924bba"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1aed23f8ac90b5ac2a74e5910a7a1fa3d644bbb0071bd1b2d2b77f49fdb6e8b8"
 dependencies = [
  "log",
  "nix",
@@ -5555,8 +5556,9 @@ dependencies = [
 
 [[package]]
 name = "rk-kmpp"
-version = "0.1.0"
-source = "git+https://github.com/leafkvm/rk-libs-rs?rev=v0.7.0#eb5d1fd94173c7b69ae34184c315785bcf924bba"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "36b18ba5a87af381cf16f94940f6d2616dfd44cf79f970e29d87a6f819a6a7d2"
 dependencies = [
  "libc",
  "log",
@@ -5565,8 +5567,9 @@ dependencies = [
 
 [[package]]
 name = "rk-rga"
-version = "0.1.0"
-source = "git+https://github.com/leafkvm/rk-libs-rs?rev=v0.7.0#eb5d1fd94173c7b69ae34184c315785bcf924bba"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "971f678c4720500f04244c36aee84715003c28615d622f5686278560c7dad6a1"
 dependencies = [
  "log",
  "rk-dma-buf-mem",
@@ -5576,8 +5579,9 @@ dependencies = [
 
 [[package]]
 name = "rkblob-sys"
-version = "0.1.0"
-source = "git+https://github.com/leafkvm/rk-libs-rs?rev=v0.7.0#eb5d1fd94173c7b69ae34184c315785bcf924bba"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08dba969a3a24dec92ae1a87c8f27d880c96f8bcee08962e75ae22f16764cc1d"
 dependencies = [
  "bindgen 0.71.1",
  "pkg-config",
@@ -5585,8 +5589,9 @@ dependencies = [
 
 [[package]]
 name = "rkcrypto"
-version = "0.1.0"
-source = "git+https://github.com/leafkvm/rk-libs-rs?rev=v0.7.0#eb5d1fd94173c7b69ae34184c315785bcf924bba"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d509f6e86e46da7e02a349e4bb4a43add2ea2a40ba8425d7786e9bdfbcbd6b71"
 dependencies = [
  "int-enum",
  "log",
