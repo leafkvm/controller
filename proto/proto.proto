@@ -122,6 +122,9 @@ message Property {
 
         // auto bitrate
         AutoBitrateStatus auto_bitrate_status = 49 [(leafkvm.read_only) = true, (leafkvm.lazy) = true, (leafkvm.tier) = TIER_READ_ONLY];
+
+        // ocr
+        OcrInstallState ocr_install_state = 50 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
     }
 }
 
@@ -218,6 +221,9 @@ message Request {
         OcrSnapshotRequest ocr_snapshot = 52 [(leafkvm.tier) = TIER_READ_ONLY];
         OcrRequest ocr = 53 [(leafkvm.tier) = TIER_READ_ONLY];
         OcrSnapshotImageRequest ocr_snapshot_image = 54 [(leafkvm.tier) = TIER_READ_ONLY];
+        StartOcrInstallRequest start_ocr_install = 55 [(leafkvm.tier) = TIER_FULL];
+        CancelOcrInstallRequest cancel_ocr_install = 56 [(leafkvm.tier) = TIER_FULL];
+        RemoveOcrModelsRequest remove_ocr_models = 57 [(leafkvm.tier) = TIER_FULL];
     }
 }
 

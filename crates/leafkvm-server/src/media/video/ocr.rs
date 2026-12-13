@@ -35,12 +35,12 @@ use super::{OcrError, OcrSettings as Settings};
 /// Model files in the models directory: the detectors (each picked by
 /// input size), the recognizer and its dictionary. Each .rknn has its
 /// manifest next to it (.json).
-const DETECTORS: [&str; 2] = [
+pub(super) const DETECTORS: [&str; 2] = [
     "PP-OCRv6_small_det_640x640.rknn",
     "PP-OCRv6_small_det_1440x832.rknn",
 ];
-const RECOGNIZER: &str = "PP-OCRv6_small_rec_960.rknn";
-const DICTIONARY: &str = "PP-OCRv6_small_dict.txt";
+pub(super) const RECOGNIZER: &str = "PP-OCRv6_small_rec_960.rknn";
+pub(super) const DICTIONARY: &str = "PP-OCRv6_small_dict.txt";
 
 /// How long a snapshot can be read after it was taken.
 const SNAPSHOT_LIFETIME: Duration = Duration::from_secs(300);
@@ -51,6 +51,8 @@ const MAX_PIXELS: u64 = 3840 * 2160;
 enum Job {
     /// Load the models unless loaded, and say how that went.
     Load(oneshot::Sender<eyre::Result<()>>),
+    /// Drop the models: their files are about to change or go.
+    Unload,
     Read {
         image: Arc<RgbImage>,
         region: Rect,
@@ -77,6 +79,7 @@ static SNAPSHOT: Mutex<Option<Snapshot>> = Mutex::new(None);
 /// Starts the model thread; the models themselves load on first use.
 pub fn init(settings: Settings) {
     let _ = MODELS.set(settings.models.clone());
+    super::ocr_install::init(&settings.models);
     let (sender, jobs) = mpsc::channel();
     let spawned = std::thread::Builder::new()
         .name("ocr".to_owned())
@@ -118,6 +121,12 @@ fn run(settings: Settings, jobs: mpsc::Receiver<Job>) {
                 Err(_) => return,
             }
         };
+        if let Job::Unload = job {
+            if loaded.take().is_some() {
+                info!("unloaded the OCR models");
+            }
+            continue;
+        }
         let models = match loaded.take() {
             Some(models) => models,
             None => {
@@ -132,6 +141,7 @@ fn run(settings: Settings, jobs: mpsc::Receiver<Job>) {
                         match job {
                             Job::Load(reply) => drop(reply.send(Err(e))),
                             Job::Read { reply, .. } => drop(reply.send(Err(e))),
+                            Job::Unload => {}
                         }
                         continue;
                     }
@@ -141,6 +151,7 @@ fn run(settings: Settings, jobs: mpsc::Receiver<Job>) {
         let mut models = Some(models);
         match job {
             Job::Load(reply) => drop(reply.send(Ok(()))),
+            Job::Unload => {}
             Job::Read {
                 image,
                 region,
@@ -176,7 +187,7 @@ fn guarded<T>(what: &str, f: impl FnOnce() -> eyre::Result<T>) -> eyre::Result<T
 }
 
 /// The model files that `dir` lacks.
-fn missing_files(dir: &Path) -> Vec<String> {
+pub(super) fn missing_files(dir: &Path) -> Vec<String> {
     DETECTORS
         .iter()
         .chain([&RECOGNIZER])
@@ -186,8 +197,17 @@ fn missing_files(dir: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Fails with [`OcrError::NotInstalled`] unless every model file is there.
+/// Drops the loaded models, if any (their files are changing).
+pub(super) fn unload() {
+    let _ = queue(Job::Unload);
+}
+
+/// Fails with [`OcrError::Installing`] while an install runs, and with
+/// [`OcrError::NotInstalled`] unless every model file is there.
 fn check_installed() -> Result<(), OcrError> {
+    if super::ocr_install::installing() {
+        return Err(OcrError::Installing);
+    }
     let dir = MODELS
         .get()
         .ok_or_else(|| eyre::eyre!("OCR is not running"))?;

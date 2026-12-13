@@ -326,6 +326,12 @@ async fn run(cli: Cli) -> eyre::Result<()> {
         OnExit::Fatal,
         vpn::run(bus.clone(), supervisor.shutdown_token()),
     );
+    #[cfg(feature = "device")]
+    supervisor.spawn(
+        "ocr-install-state",
+        OnExit::Fatal,
+        media::video::run_ocr_install_state(bus.clone(), supervisor.shutdown_token()),
+    );
 
     sys::sd_notify("READY=1").wrap_err("sd_notify READY=1 failed")?;
     // Arm hardware watchdog only after startup succeeds so startup failures stay out of a reset loop.

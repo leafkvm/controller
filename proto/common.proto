@@ -21,6 +21,11 @@ enum ErrorCode {
     // Client-side code for a request that received no reply (disconnected
     // or timed out); never sent by the server.
     ERROR_CODE_UNAVAILABLE = 6;
+    // An optional feature whose files are not on the device (text
+    // recognition models); it can be installed.
+    ERROR_CODE_NOT_INSTALLED = 7;
+    // The feature's files are being installed; retry when it is done.
+    ERROR_CODE_INSTALLING = 8;
 }
 
 message TransferProgress {

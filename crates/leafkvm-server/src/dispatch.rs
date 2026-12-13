@@ -193,6 +193,22 @@ pub async fn handle(
             ),
             Err(e) => ocr_failed(id, "snapshot image failed", e),
         },
+        // The ack means the install started; progress reaches every client
+        // through the ocr_install_state property.
+        Req::StartOcrInstall(r) => {
+            match crate::media::video::start_ocr_install(&r.base_url).await {
+                Ok(()) => ok(id),
+                Err(e) => ocr_failed(id, "failed to start the OCR model install", e),
+            }
+        }
+        Req::CancelOcrInstall(_) => {
+            crate::media::video::cancel_ocr_install().await;
+            ok(id)
+        }
+        Req::RemoveOcrModels(_) => match crate::media::video::remove_ocr_models().await {
+            Ok(()) => ok(id),
+            Err(e) => failed(id, "failed to remove the OCR models", &e),
+        },
         // Answered inline: a region takes up to about a second, plus loading
         // the models when they were unloaded.
         Req::Ocr(r) => match crate::media::video::ocr(r).await {
@@ -564,10 +580,17 @@ fn ocr_failed(id: u32, message: &str, e: crate::media::video::OcrError) -> proto
         }
         OcrError::NotInstalled(detail) => error(
             id,
-            Code::Unspecified,
+            Code::NotInstalled,
             "text recognition is not installed",
             detail,
         ),
+        OcrError::Installing => error(
+            id,
+            Code::Installing,
+            "text recognition is being installed",
+            String::new(),
+        ),
+        OcrError::Busy(detail) => error(id, Code::Busy, message, detail),
         OcrError::Failed(e) => failed(id, message, &e),
     }
 }
