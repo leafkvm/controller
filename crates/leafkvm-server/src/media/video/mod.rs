@@ -44,6 +44,8 @@ pub(crate) mod edid;
 #[cfg(feature = "device")]
 mod encoder;
 #[cfg(feature = "device")]
+mod ocr;
+#[cfg(feature = "device")]
 mod preview;
 #[cfg(feature = "device")]
 mod repeat;
@@ -55,6 +57,30 @@ mod settings;
 mod source;
 #[cfg(any(feature = "device", test))]
 mod yuv;
+
+/// Where the OCR models are and when they unload (see `ocr.rs`).
+#[cfg_attr(not(feature = "device"), allow(dead_code))]
+pub struct OcrSettings {
+    pub models: std::path::PathBuf,
+    /// Unused this long, the models are unloaded.
+    pub idle_unload: std::time::Duration,
+}
+
+/// Why an OCR request was not answered.
+#[cfg_attr(not(feature = "device"), allow(dead_code))]
+pub enum OcrError {
+    /// The request itself is wrong; the client can fix it.
+    Invalid(String),
+    /// The models are not (all) there; the detail says which are missing.
+    NotInstalled(String),
+    Failed(color_eyre::eyre::Report),
+}
+
+impl From<color_eyre::eyre::Report> for OcrError {
+    fn from(e: color_eyre::eyre::Report) -> Self {
+        Self::Failed(e)
+    }
+}
 
 #[cfg(feature = "device")]
 pub use real::*;
@@ -114,6 +140,28 @@ mod real {
 
     /// Grab the current video input as a PNG (raw frame, CPU convert +
     /// encode).
+    /// Starts the OCR model thread (the models load on first use).
+    pub fn init_ocr(settings: super::OcrSettings) {
+        super::ocr::init(settings);
+    }
+
+    /// Captures the current frame for OCR; see `ocr.rs`.
+    pub async fn ocr_snapshot(
+        quality: Option<u8>,
+    ) -> Result<proto::OcrSnapshotResponse, super::OcrError> {
+        super::ocr::snapshot(quality).await
+    }
+
+    /// The OCR snapshot's frame as JPEG.
+    pub fn ocr_snapshot_image(id: &str) -> Result<Vec<u8>, super::OcrError> {
+        super::ocr::snapshot_image(id)
+    }
+
+    /// Reads the text of a region of a snapshot or of a client's image.
+    pub async fn ocr(request: proto::OcrRequest) -> Result<proto::OcrResponse, super::OcrError> {
+        super::ocr::read(request).await
+    }
+
     pub async fn screenshot_png() -> eyre::Result<Vec<u8>> {
         super::screenshot::capture_png().await
     }
@@ -244,6 +292,22 @@ mod stub {
 
     pub async fn screenshot_jpeg(_quality: Option<u8>) -> eyre::Result<Vec<u8>> {
         Err(eyre::eyre!(UNAVAILABLE))
+    }
+
+    pub fn init_ocr(_settings: super::OcrSettings) {}
+
+    pub async fn ocr_snapshot(
+        _quality: Option<u8>,
+    ) -> Result<proto::OcrSnapshotResponse, super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
+    }
+
+    pub fn ocr_snapshot_image(_id: &str) -> Result<Vec<u8>, super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
+    }
+
+    pub async fn ocr(_request: proto::OcrRequest) -> Result<proto::OcrResponse, super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
     }
 
     pub async fn screenshot_png() -> eyre::Result<Vec<u8>> {

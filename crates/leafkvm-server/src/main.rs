@@ -82,6 +82,13 @@ struct Cli {
     /// Wireless network interface name.
     #[arg(long, env = "LEAFKVM_WLAN_INTERFACE", default_value = "wlan0")]
     wlan_interface: String,
+    /// Directory of the OCR models (leafnn's PP-OCRv6_small build); without
+    /// them OCR requests fail and nothing else changes.
+    #[arg(long, env = "LEAFKVM_OCR_MODELS", default_value = "/userdata/ocr")]
+    ocr_models: std::path::PathBuf,
+    /// Seconds without OCR after which its models are unloaded.
+    #[arg(long, env = "LEAFKVM_OCR_IDLE_UNLOAD", default_value_t = 60)]
+    ocr_idle_unload: u64,
     #[arg(long, default_value_t = 2)]
     worker_threads: usize,
     #[arg(long, default_value_t = 128)]
@@ -120,6 +127,10 @@ async fn run(cli: Cli) -> eyre::Result<()> {
     let mut registry = properties::Registry::new();
     files::init(cli.files_dir, bus.clone(), &mut registry)?;
     media::video::init(&mut registry);
+    media::video::init_ocr(media::video::OcrSettings {
+        models: cli.ocr_models,
+        idle_unload: std::time::Duration::from_secs(cli.ocr_idle_unload),
+    });
     input::init(&mut registry);
     usb::init(&mut registry);
     storage::init(&mut registry);

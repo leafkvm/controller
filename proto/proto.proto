@@ -19,6 +19,7 @@ import "vpn.proto";
 import "rustdesk.proto";
 import "prod.proto";
 import "options.proto";
+import "ocr.proto";
 
 // ============================================================================
 // Wire model
@@ -213,6 +214,10 @@ message Request {
         UploadFileChunkRequest upload_file_chunk = 49 [(leafkvm.tier) = TIER_FULL];
         StartUrlDownloadRequest start_url_download = 50 [(leafkvm.tier) = TIER_FULL];
         CancelUrlDownloadRequest cancel_url_download = 51 [(leafkvm.tier) = TIER_FULL];
+
+        OcrSnapshotRequest ocr_snapshot = 52 [(leafkvm.tier) = TIER_READ_ONLY];
+        OcrRequest ocr = 53 [(leafkvm.tier) = TIER_READ_ONLY];
+        OcrSnapshotImageRequest ocr_snapshot_image = 54 [(leafkvm.tier) = TIER_READ_ONLY];
     }
 }
 
@@ -236,6 +241,9 @@ message Response {
         ReadFileResponse read_file = 14;
         BeginFileUploadResponse begin_file_upload = 15;
         UploadFileChunkResponse upload_file_chunk = 16;
+        OcrSnapshotResponse ocr_snapshot = 17;
+        OcrResponse ocr = 18;
+        OcrSnapshotImageResponse ocr_snapshot_image = 19;
     }
 }
 

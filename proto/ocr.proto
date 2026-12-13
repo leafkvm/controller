@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+// Text recognition (OCR) of the video input, or of an image the client sends.
+//
+// To read part of the screen, a client freezes it first: OcrSnapshotRequest
+// captures the frame that is current when the request arrives and keeps it
+// on the device, and answers with the snapshot's id and the frame's id in
+// the video stream. A client showing the stream freezes on that frame when
+// it is shown (keeping the frames it shows meanwhile, as it may come before
+// the answer). When it cannot (the encoder skipped the frame, it does not
+// come in time, or the client cannot tell frames apart) it gets the frame as
+// JPEG with OcrSnapshotImageRequest. OcrRequest then reads a region of the
+// snapshot. The device keeps one snapshot: the next replaces it, and it is
+// dropped five minutes after it was taken.
+//
+// OCR is optional: its models are files on the device (/userdata/ocr).
+// Without them both requests fail ("text recognition is not installed", the
+// detail naming the missing files), as they do when the models do not load.
+// They load when first needed (a snapshot loads them, and fails if they do
+// not load) and unload after a while unused (leafkvm-server
+// --ocr-idle-unload, default one minute).
+
+message OcrSnapshotRequest {
+    uint32 quality = 1; // of the snapshot's JPEG, 1..=99; 0 = default (90)
+}
+
+message OcrSnapshotResponse {
+    string snapshot_id = 1;
+    // The frame in the video stream: its capture time, CLOCK_MONOTONIC
+    // microseconds. WebRTC carries it as the RTP timestamp,
+    // (frame_id * 9 / 100) mod 2^32 on the 90 kHz clock; the WebSocket media
+    // stream (/api/rt) as it is.
+    int64 frame_id = 2;
+    uint32 width = 3; // of the frame, in pixels
+    uint32 height = 4;
+}
+
+// The snapshot's frame as JPEG (~250 KB at 1080p).
+message OcrSnapshotImageRequest {
+    string snapshot_id = 1;
+}
+
+message OcrSnapshotImageResponse {
+    bytes jpeg = 1;
+}
+
+// A rectangle of image pixels.
+message OcrRect {
+    uint32 x = 1;
+    uint32 y = 2;
+    uint32 width = 3;
+    uint32 height = 4;
+}
+
+message OcrRequest {
+    oneof image {
+        string snapshot_id = 1; // from OcrSnapshotResponse
+        bytes encoded = 2; // PNG or JPEG; the whole request within the message size limit (1 MiB)
+    }
+    // The part of the image to read, clipped to the image; unset = all of it.
+    OcrRect region = 3;
+}
+
+message OcrPoint {
+    float x = 1;
+    float y = 2;
+}
+
+message OcrLine {
+    string text = 1;
+    // Where the text is, in image pixels: four corners, top-left first, clockwise.
+    repeated OcrPoint quad = 2;
+}
+
+message OcrResponse {
+    repeated OcrLine lines = 1; // top to bottom by where each line starts
+    uint32 width = 2; // of the image, in pixels
+    uint32 height = 3;
+    uint32 elapsed_ms = 4; // on the device, model loading included
+}

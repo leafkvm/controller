@@ -3569,6 +3569,9 @@ dependencies = [
  "leafkvm-common",
  "leafkvm-evdev",
  "leafkvm-vicap",
+ "leafnn-ppocr",
+ "leafnn-rt",
+ "leafnn-types",
  "libc",
  "mbrman",
  "nix",
@@ -3603,6 +3606,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "tz-rs",
+ "zune-jpeg 0.5.12",
 ]
 
 [[package]]
@@ -3614,6 +3618,42 @@ dependencies = [
  "nix",
  "rk-dma-buf-mem",
  "rk-kmpp",
+]
+
+[[package]]
+name = "leafnn-ppocr"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d5287c42b8776ab599802bbabb49784124b24355e1b8e2ddd04a6b86004ab5ac"
+dependencies = [
+ "leafnn-rt",
+ "leafnn-types",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tracing",
+]
+
+[[package]]
+name = "leafnn-rt"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "89d28a037453d6e6d787f7596ec5f04980c0dcfe420387fa824cd4148ef96790"
+dependencies = [
+ "bytemuck",
+ "nix",
+ "rk-dma-buf-mem",
+ "thiserror 2.0.18",
+ "tracing",
+]
+
+[[package]]
+name = "leafnn-types"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7105c9a4c0b86fa448c5948525e823c7ae9364c2fbef44293a842785f91a34b8"
+dependencies = [
+ "clap",
+ "serde",
 ]
 
 [[package]]
@@ -5821,9 +5861,9 @@ dependencies = [
 
 [[package]]
 name = "sctp-proto"
-version = "0.10.8"
+version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28aca56f649fa088cbdda778a5121f2227995ed057e77de462112b2e5890d591"
+checksum = "6f052184dccaad4d50eaf4f748a9c732da07a9adbdce584128747fe588009622"
 dependencies = [
  "bytes",
  "crc",
