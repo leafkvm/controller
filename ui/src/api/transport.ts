@@ -32,6 +32,11 @@ export interface VideoCanvasSink {
   ): () => void;
   /** Invoke `cb` once after the next decoded frame (4:2:0 or 4:4:4) presents. */
   onceNextFrame(cb: () => void): () => void;
+  /** Call `cb` with every decoded frame, before it is shown, until the
+   * returned function is called. `carrier`: a double-width Chroma444
+   * carrier, whose left half is the picture. The frame stays the sink's:
+   * copy what is needed at once, do not keep or close it. */
+  onFrame(cb: (frame: VideoFrame, carrier: boolean) => void): () => void;
 }
 
 /** Live media coming out of a transport: WebRTC delivers real RTP tracks in

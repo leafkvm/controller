@@ -39,6 +39,7 @@ import {
   PeerConnectionDisconnectedOverlay,
 } from "@/components/VideoOverlay";
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
+import { useTextRecognition } from "@/hooks/useTextRecognition";
 import { FeatureFlagProvider } from "@/providers/FeatureFlagProvider";
 import { LOCAL_STORAGE_I18N_KEY } from "@/i18n";
 
@@ -64,6 +65,8 @@ export default function KvmIdRoute() {
 
 function DeviceSession() {
   const { sidebarView, setSidebarView, disableVideoFocusTrap, terminalType } = useUiStore();
+  // Its panel's text has to take focus to be selected and copied.
+  const textRecognition = useTextRecognition(state => state.phase !== "off");
   const [queryParams] = useSearchParams();
   const location = useLocation();
   const { navigateTo, getPath } = useDeviceUiNavigation();
@@ -426,7 +429,9 @@ function DeviceSession() {
       )}
       <div className="relative h-full">
         <FocusTrap
-          paused={disableVideoFocusTrap || terminalType !== "none" || !canControl}
+          paused={
+            disableVideoFocusTrap || terminalType !== "none" || !canControl || textRecognition
+          }
           focusTrapOptions={{
             allowOutsideClick: true,
             escapeDeactivates: false,

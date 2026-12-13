@@ -363,7 +363,19 @@ export interface SettingsState {
    */
   uiScale: UiScale;
   setUiScale: (scale: UiScale) => void;
+
+  /** Text recognition reads a region dragged over the frozen picture, or
+   * the whole frame, laid over the picture as selectable text. */
+  textRecognitionMode: TextRecognitionMode;
+  setTextRecognitionMode: (mode: TextRecognitionMode) => void;
+
+  /** How white the tint over the picture is in overlay mode (0..1). */
+  textRecognitionTint: number;
+  setTextRecognitionTint: (tint: number) => void;
 }
+
+export type TextRecognitionMode = "region" | "overlay";
+export const DEFAULT_TEXT_RECOGNITION_TINT = 0.55;
 
 export const UI_SCALES = [75, 100, 125, 150] as const;
 export type UiScale = (typeof UI_SCALES)[number];
@@ -432,6 +444,16 @@ export const useSettingsStore = create(
 
       uiScale: 100,
       setUiScale: (scale: UiScale) => set({ uiScale: scale }),
+
+      textRecognitionMode: "region",
+      setTextRecognitionMode: (mode: TextRecognitionMode) => set({ textRecognitionMode: mode }),
+      textRecognitionTint: DEFAULT_TEXT_RECOGNITION_TINT,
+      setTextRecognitionTint: (tint: number) =>
+        set({
+          textRecognitionTint: Number.isFinite(tint)
+            ? Math.min(Math.max(tint, 0), 1)
+            : DEFAULT_TEXT_RECOGNITION_TINT,
+        }),
     }),
     {
       name: "settings",

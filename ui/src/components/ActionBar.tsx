@@ -15,6 +15,7 @@ import {
   LuCamera,
   LuCopy,
   LuDownload,
+  LuScanText,
 } from "react-icons/lu";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { Fragment, useCallback, useRef } from "react";
@@ -46,6 +47,11 @@ import MountPopopover from "@/components/popovers/MountPopover";
 import KeyTapperPopover from "@/components/popovers/KeyTapperPopover";
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
 import { useKvmClientContext } from "@/providers/KvmClientContext";
+import {
+  exitTextRecognition,
+  startTextRecognition,
+  useTextRecognition,
+} from "@/hooks/useTextRecognition";
 
 const SCREENSHOT_EXT = {
   [ScreenshotFormat.JPEG]: "jpeg",
@@ -116,6 +122,7 @@ export default function Actionbar({
   } = useAudioPlayback(audioPlaybackAllowed);
 
   const signalPresent = useProperty("videoInputState")?.ready ?? false;
+  const textRecognition = useTextRecognition(state => state.phase !== "off");
   const virtualMedia = useProperty("virtualMediaState");
   const virtualMediaStatus = driveStatus(virtualMedia);
   const virtualMediaBusy = useHeldBusy(
@@ -612,6 +619,39 @@ export default function Actionbar({
       </div>
     );
 
+  /** Freezes the picture to read text off part of it; shown while there is
+   * an input signal, and while the picture is frozen, to leave it. */
+  const renderTextRecognitionButton = (
+    fullWidth = false,
+    textAlign: "left" | "center" = "center",
+    onStart?: () => void,
+  ) =>
+    (signalPresent || textRecognition) && (
+      <div title={t("TextRecognition.Title")} className={cx({ "w-full": fullWidth })}>
+        <Button
+          size="BAR"
+          {...labelled(fullWidth, t("TextRecognition.Title"))}
+          fullWidth={fullWidth}
+          textAlign={textAlign}
+          theme={fullWidth ? (textRecognition ? "primary" : "light") : "toolbar"}
+          aria-pressed={textRecognition}
+          LeadingIcon={LuScanText}
+          onClick={e => {
+            // Escape would otherwise go to this focused button, not the picture.
+            e.currentTarget.blur();
+            if (textRecognition) {
+              exitTextRecognition();
+            } else {
+              onStart?.();
+              // Not awaited: the picture freezes at once, and this button
+              // stays the way out.
+              void startTextRecognition();
+            }
+          }}
+        />
+      </div>
+    );
+
   const renderFullscreenButton = () => (
     <div title={t("Fullscreen")}>
       <Button
@@ -666,13 +706,18 @@ export default function Actionbar({
                           "!left-1/2 !-translate-x-1/2",
                         )}
                       >
-                        {canAdmin && renderWebTerminalButton(true)}
-                        {canControl && renderPasteButton(true)}
-                        {canControl && renderVirtualMediaButton(true)}
-                        {canControl && renderWakeOnLanButton(true)}
-                        {canControl && renderKeyTapperButton(true)}
-                        {renderScreenshotButton(true)}
-                        {renderSignOutButton(true)}
+                        {({ close }) => (
+                          <>
+                            {canAdmin && renderWebTerminalButton(true)}
+                            {canControl && renderPasteButton(true)}
+                            {canControl && renderVirtualMediaButton(true)}
+                            {canControl && renderWakeOnLanButton(true)}
+                            {canControl && renderKeyTapperButton(true)}
+                            {renderScreenshotButton(true)}
+                            {renderTextRecognitionButton(true, "center", close)}
+                            {renderSignOutButton(true)}
+                          </>
+                        )}
                       </PopoverPanel>
                     </>
                   );
@@ -703,6 +748,7 @@ export default function Actionbar({
               {renderControlButton()}
               {renderNativeScaleButton()}
               {renderScreenshotButton()}
+              {renderTextRecognitionButton()}
               {renderFullscreenButton()}
             </div>
           </div>
