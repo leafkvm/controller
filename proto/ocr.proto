@@ -1,0 +1,135 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: 0BSD
+
+syntax = "proto3";
+
+package leafkvm;
+
+import "common.proto";
+
+// Text recognition (OCR) of the video input, or of an image the client sends.
+//
+// To read part of the screen, a client freezes it first: OcrSnapshotRequest
+// captures the frame that is current when the request arrives and keeps it
+// on the device, and answers with the snapshot's id and the frame's id in
+// the video stream. A client showing the stream freezes on that frame when
+// it is shown (keeping the frames it shows meanwhile, as it may come before
+// the answer). When it cannot (the encoder skipped the frame, it does not
+// come in time, or the client cannot tell frames apart) it gets the frame as
+// JPEG with OcrSnapshotImageRequest. OcrRequest then reads a region of the
+// snapshot. The device keeps one snapshot: the next replaces it, and it is
+// dropped five minutes after it was taken.
+//
+// OCR is optional: its models are files on the device (/userdata/ocr),
+// downloaded with StartOcrInstallRequest (see ocr_install_state). Without
+// them the requests fail with ERROR_CODE_NOT_INSTALLED (the detail naming
+// the missing files), and with ERROR_CODE_INSTALLING while they are being
+// installed; they also fail when the models do not load.
+// They load when first needed (a snapshot loads them, and fails if they do
+// not load) and unload after a while unused (leafkvm-server
+// --ocr-idle-unload, default one minute).
+
+message OcrSnapshotRequest {
+    uint32 quality = 1; // of the snapshot's JPEG, 1..=99; 0 = default (90)
+}
+
+message OcrSnapshotResponse {
+    string snapshot_id = 1;
+    // The frame in the video stream: its capture time, CLOCK_MONOTONIC
+    // microseconds. WebRTC carries it as the RTP timestamp,
+    // (frame_id * 9 / 100) mod 2^32 on the 90 kHz clock; the WebSocket media
+    // stream (/api/rt) as it is.
+    int64 frame_id = 2;
+    uint32 width = 3; // of the frame, in pixels
+    uint32 height = 4;
+}
+
+// The snapshot's frame as JPEG (~250 KB at 1080p).
+message OcrSnapshotImageRequest {
+    string snapshot_id = 1;
+}
+
+message OcrSnapshotImageResponse {
+    bytes jpeg = 1;
+}
+
+// A rectangle of image pixels.
+message OcrRect {
+    uint32 x = 1;
+    uint32 y = 2;
+    uint32 width = 3;
+    uint32 height = 4;
+}
+
+message OcrRequest {
+    oneof image {
+        string snapshot_id = 1; // from OcrSnapshotResponse
+        bytes encoded = 2; // PNG or JPEG; the whole request within the message size limit (1 MiB)
+    }
+    // The part of the image to read, clipped to the image; unset = all of it.
+    OcrRect region = 3;
+}
+
+message OcrPoint {
+    float x = 1;
+    float y = 2;
+}
+
+message OcrLine {
+    string text = 1;
+    // Where the text is, in image pixels: four corners, top-left first, clockwise.
+    repeated OcrPoint quad = 2;
+}
+
+message OcrResponse {
+    repeated OcrLine lines = 1; // top to bottom by where each line starts
+    uint32 width = 2; // of the image, in pixels
+    uint32 height = 3;
+    uint32 elapsed_ms = 4; // on the device, model loading included
+}
+
+// ---------------------------------------------------------------------------
+// Models: installed by download, from a folder holding the files that
+// leafnn's PP-OCRv6_small recipe builds (its models/ folder).
+// ---------------------------------------------------------------------------
+
+enum OcrInstallPhase {
+    OCR_INSTALL_PHASE_NOT_INSTALLED = 0;
+    OCR_INSTALL_PHASE_DOWNLOADING = 1;
+    OCR_INSTALL_PHASE_INSTALLED = 2;
+    // The last install failed; models installed before it stay in place.
+    OCR_INSTALL_PHASE_FAILED = 3;
+}
+
+message OcrInstallState {
+    OcrInstallPhase phase = 1;
+    // While DOWNLOADING: all files together (total when the server told
+    // every size), and which file is on its way (1-based).
+    TransferProgress download = 2;
+    uint32 file_index = 3;
+    uint32 file_count = 4;
+    string file_name = 5;
+    optional string error = 6; // when FAILED
+    // Where the installing or last installed models come from, as asked.
+    string source_url = 7;
+    // What an install with no URL downloads from.
+    string default_url = 8;
+}
+
+// Downloads the models, checks them (each model against its manifest's
+// SHA-256) and only then replaces what /userdata/ocr holds. Answers at
+// once; progress is ocr_install_state. Fails while an install runs.
+message StartOcrInstallRequest {
+    // The URL the files are directly under: each is fetched from
+    // <base_url>/<file name> (e.g. a raw.githubusercontent.com folder).
+    // Empty: default_url.
+    string base_url = 1;
+}
+
+// Stops a running install and drops what it downloaded; installed models
+// stay. No-op when none runs.
+message CancelOcrInstallRequest {}
+
+// Cancels a running install and deletes the installed models.
+message RemoveOcrModelsRequest {}
+

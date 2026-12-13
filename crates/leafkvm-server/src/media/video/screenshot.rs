@@ -55,6 +55,7 @@ pub async fn capture_jpeg(quality: Option<u8>) -> eyre::Result<Vec<u8>> {
         tx: Some(tx),
         venc: None,
         q_factor: quality.unwrap_or(DEFAULT_Q_FACTOR),
+        raw: None,
     }))?;
 
     tokio::time::timeout(TIMEOUT, async {
@@ -89,6 +90,8 @@ struct OneShotJpeg {
     tx: Option<oneshot::Sender<(Arc<AsyncFd<Venc>>, BufferHold)>>,
     venc: Option<Arc<AsyncFd<Venc>>>,
     q_factor: u8,
+    /// Also copies the frame out, for [`capture_jpeg_and_rgb`].
+    raw: Option<oneshot::Sender<eyre::Result<RawFrame>>>,
 }
 
 impl FrameConsumer for OneShotJpeg {
@@ -97,6 +100,9 @@ impl FrameConsumer for OneShotJpeg {
     }
 
     fn start(&mut self, params: &SourceParams) -> eyre::Result<()> {
+        if self.raw.is_some() {
+            check_rgb_convertible(params.format)?;
+        }
         let kmpp = Kmpp::open()?;
         let venc = Venc::create(
             &kmpp,
@@ -142,6 +148,9 @@ impl FrameConsumer for OneShotJpeg {
         let Some(venc) = self.venc.take() else {
             return Verdict::Detach; // second frame after a submit race; done
         };
+        if let Some(raw) = self.raw.take() {
+            let _ = raw.send(copy_frame(params, frame));
+        }
         let desc = FrameDesc::new(
             params.width,
             params.encoder_height(),
@@ -167,6 +176,14 @@ impl FrameConsumer for OneShotJpeg {
 /// 8-bit RGB (YCbCr per the source's signalled matrix and range; RGB as
 /// captured) and encoded on a blocking thread.
 pub async fn capture_png() -> eyre::Result<Vec<u8>> {
+    let raw = capture_raw().await?;
+    tokio::task::spawn_blocking(move || encode_png(&raw))
+        .await
+        .wrap_err("png encode task")?
+}
+
+/// The next raw frame, copied out of its capture buffer.
+async fn capture_raw() -> eyre::Result<RawFrame> {
     let state = source::input_state();
     if !state.ready {
         eyre::bail!("video input not ready");
@@ -174,18 +191,15 @@ pub async fn capture_png() -> eyre::Result<Vec<u8>> {
 
     let (tx, rx) = oneshot::channel();
     source::attach(Box::new(OneShotRaw { tx: Some(tx) }))?;
-    let raw = tokio::time::timeout(TIMEOUT, rx)
+    tokio::time::timeout(TIMEOUT, rx)
         .await
         .map_err(|_| eyre::eyre!("timed out waiting for screenshot frame"))?
-        .map_err(|_| eyre::eyre!("screenshot consumer dropped"))??;
-
-    tokio::task::spawn_blocking(move || encode_png(&raw))
-        .await
-        .wrap_err("png encode task")?
+        .map_err(|_| eyre::eyre!("screenshot consumer dropped"))?
 }
 
 struct RawFrame {
     data: Vec<u8>,
+    ts_us: i64,
     width: u32,
     height: u32,
     stride: u32,
@@ -206,12 +220,7 @@ impl FrameConsumer for OneShotRaw {
     }
 
     fn start(&mut self, params: &SourceParams) -> eyre::Result<()> {
-        match params.format {
-            PixelFormat::RGB888 | PixelFormat::YUV444 | PixelFormat::NV16 | PixelFormat::NV12 => {
-                Ok(())
-            }
-            other => Err(eyre::eyre!("capture format {other} not PNG-convertible")),
-        }
+        check_rgb_convertible(params.format)
     }
 
     fn frame(&mut self, params: &SourceParams, frame: &Frame<'_>) -> Verdict {
@@ -220,6 +229,67 @@ impl FrameConsumer for OneShotRaw {
         }
         Verdict::Detach
     }
+}
+
+fn check_rgb_convertible(format: PixelFormat) -> eyre::Result<()> {
+    match format {
+        PixelFormat::RGB888 | PixelFormat::YUV444 | PixelFormat::NV16 | PixelFormat::NV12 => Ok(()),
+        other => Err(eyre::eyre!("capture format {other} not RGB-convertible")),
+    }
+}
+
+/// One frame as JPEG and as RGB.
+pub(super) struct CapturedFrame {
+    pub jpeg: Vec<u8>,
+    /// Capture time, CLOCK_MONOTONIC microseconds: the frame's id in the
+    /// encoded stream (its pts, and its RTP timestamp on the 90 kHz clock).
+    pub ts_us: i64,
+    pub width: u32,
+    pub height: u32,
+    /// Tightly packed R,G,B rows.
+    pub rgb: Vec<u8>,
+}
+
+/// The next frame both as a hardware JPEG (`quality` as for
+/// [`capture_jpeg`]) and as RGB (as for [`capture_png`]): OCR snapshots, so
+/// that the client shows exactly the frame that is read.
+pub(super) async fn capture_jpeg_and_rgb(quality: Option<u8>) -> eyre::Result<CapturedFrame> {
+    let state = source::input_state();
+    if !state.ready {
+        eyre::bail!("video input not ready");
+    }
+
+    let (tx, rx) = oneshot::channel();
+    let (raw_tx, raw_rx) = oneshot::channel();
+    source::attach(Box::new(OneShotJpeg {
+        tx: Some(tx),
+        venc: None,
+        q_factor: quality.unwrap_or(DEFAULT_Q_FACTOR),
+        raw: Some(raw_tx),
+    }))?;
+
+    let (jpeg, raw) = tokio::time::timeout(TIMEOUT, async {
+        // The frame is copied out before the encoder gets it.
+        let raw = raw_rx.await.map_err(|_| {
+            eyre::eyre!("snapshot consumer dropped (unsupported capture format?)")
+        })??;
+        let (venc, _hold) = rx
+            .await
+            .map_err(|_| eyre::eyre!("snapshot consumer dropped (encoder setup failed?)"))?;
+        Ok::<_, eyre::Report>((drain_one_packet(&venc).await?, raw))
+    })
+    .await
+    .map_err(|_| eyre::eyre!("timed out waiting for the snapshot frame"))??;
+
+    tokio::task::spawn_blocking(move || CapturedFrame {
+        jpeg,
+        ts_us: raw.ts_us,
+        width: raw.width,
+        height: raw.height,
+        rgb: to_rgb(&raw),
+    })
+    .await
+    .wrap_err("snapshot RGB conversion task")
 }
 
 fn copy_frame(params: &SourceParams, frame: &Frame<'_>) -> eyre::Result<RawFrame> {
@@ -234,6 +304,7 @@ fn copy_frame(params: &SourceParams, frame: &Frame<'_>) -> eyre::Result<RawFrame
     let data = map.read()[..len].to_vec();
     Ok(RawFrame {
         data,
+        ts_us: frame.ts_us,
         width: params.width,
         height: params.height,
         stride: params.stride,

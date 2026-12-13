@@ -44,6 +44,10 @@ pub(crate) mod edid;
 #[cfg(feature = "device")]
 mod encoder;
 #[cfg(feature = "device")]
+mod ocr;
+#[cfg(feature = "device")]
+mod ocr_install;
+#[cfg(feature = "device")]
 mod preview;
 #[cfg(feature = "device")]
 mod repeat;
@@ -55,6 +59,34 @@ mod settings;
 mod source;
 #[cfg(any(feature = "device", test))]
 mod yuv;
+
+/// Where the OCR models are and when they unload (see `ocr.rs`).
+#[cfg_attr(not(feature = "device"), allow(dead_code))]
+pub struct OcrSettings {
+    pub models: std::path::PathBuf,
+    /// Unused this long, the models are unloaded.
+    pub idle_unload: std::time::Duration,
+}
+
+/// Why an OCR request was not answered.
+#[cfg_attr(not(feature = "device"), allow(dead_code))]
+pub enum OcrError {
+    /// The request itself is wrong; the client can fix it.
+    Invalid(String),
+    /// The models are not (all) there; the detail says which are missing.
+    NotInstalled(String),
+    /// The models are being installed.
+    Installing,
+    /// Something else is in the way (an install already running).
+    Busy(String),
+    Failed(color_eyre::eyre::Report),
+}
+
+impl From<color_eyre::eyre::Report> for OcrError {
+    fn from(e: color_eyre::eyre::Report) -> Self {
+        Self::Failed(e)
+    }
+}
 
 #[cfg(feature = "device")]
 pub use real::*;
@@ -78,6 +110,7 @@ mod real {
         super::edid::seed_builtins();
         super::source::init();
         registry.register(Box::new(super::source::InputStateSource));
+        registry.register(Box::new(super::ocr_install::InstallStateSource));
         registry.register(Box::new(super::edid::ActiveInputSource));
         registry.register(Box::new(StreamInfoSource));
         registry.register(Box::new(AutoBitrateStatusSource));
@@ -114,6 +147,46 @@ mod real {
 
     /// Grab the current video input as a PNG (raw frame, CPU convert +
     /// encode).
+    /// Starts the OCR model thread (the models load on first use).
+    pub fn init_ocr(settings: super::OcrSettings) {
+        super::ocr::init(settings);
+    }
+
+    /// Captures the current frame for OCR; see `ocr.rs`.
+    pub async fn ocr_snapshot(
+        quality: Option<u8>,
+    ) -> Result<proto::OcrSnapshotResponse, super::OcrError> {
+        super::ocr::snapshot(quality).await
+    }
+
+    /// The OCR snapshot's frame as JPEG.
+    pub fn ocr_snapshot_image(id: &str) -> Result<Vec<u8>, super::OcrError> {
+        super::ocr::snapshot_image(id)
+    }
+
+    /// Starts downloading the OCR models; see `ocr_install.rs`.
+    pub async fn start_ocr_install(base_url: &str) -> Result<(), super::OcrError> {
+        super::ocr_install::start(base_url).await
+    }
+
+    pub async fn cancel_ocr_install() {
+        super::ocr_install::cancel().await
+    }
+
+    pub async fn remove_ocr_models() -> eyre::Result<()> {
+        super::ocr_install::remove().await
+    }
+
+    /// Mirrors `ocr_install_state` onto the bus.
+    pub async fn run_ocr_install_state(bus: Bus, shutdown: CancellationToken) -> eyre::Result<()> {
+        super::ocr_install::run(bus, shutdown).await
+    }
+
+    /// Reads the text of a region of a snapshot or of a client's image.
+    pub async fn ocr(request: proto::OcrRequest) -> Result<proto::OcrResponse, super::OcrError> {
+        super::ocr::read(request).await
+    }
+
     pub async fn screenshot_png() -> eyre::Result<Vec<u8>> {
         super::screenshot::capture_png().await
     }
@@ -244,6 +317,32 @@ mod stub {
 
     pub async fn screenshot_jpeg(_quality: Option<u8>) -> eyre::Result<Vec<u8>> {
         Err(eyre::eyre!(UNAVAILABLE))
+    }
+
+    pub fn init_ocr(_settings: super::OcrSettings) {}
+
+    pub async fn ocr_snapshot(
+        _quality: Option<u8>,
+    ) -> Result<proto::OcrSnapshotResponse, super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
+    }
+
+    pub fn ocr_snapshot_image(_id: &str) -> Result<Vec<u8>, super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
+    }
+
+    pub async fn start_ocr_install(_base_url: &str) -> Result<(), super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
+    }
+
+    pub async fn cancel_ocr_install() {}
+
+    pub async fn remove_ocr_models() -> eyre::Result<()> {
+        Err(eyre::eyre!(UNAVAILABLE))
+    }
+
+    pub async fn ocr(_request: proto::OcrRequest) -> Result<proto::OcrResponse, super::OcrError> {
+        Err(super::OcrError::Failed(eyre::eyre!(UNAVAILABLE)))
     }
 
     pub async fn screenshot_png() -> eyre::Result<Vec<u8>> {

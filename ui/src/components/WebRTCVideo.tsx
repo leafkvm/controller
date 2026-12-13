@@ -14,6 +14,7 @@ import VirtualKeyboard from "@components/VirtualKeyboard";
 import Actionbar from "@components/ActionBar";
 import MacroBar from "@/components/MacroBar";
 import InfoBar from "@components/InfoBar";
+import TextRecognitionOverlay from "@components/TextRecognitionOverlay";
 import notifications from "@/notifications";
 import useKeyboard from "@/hooks/useKeyboard";
 import { cx } from "@/tv";
@@ -26,6 +27,12 @@ import { useVideoCapability } from "@/hooks/useVideoCapability";
 import useMouse from "@/hooks/useMouse";
 import useTouchpad from "@/hooks/useTouchpad";
 import { useDevicePixelRatio } from "@/hooks/useDevicePixelRatio";
+import {
+  exitTextRecognition,
+  setFrameSource,
+  useTextRecognition,
+} from "@/hooks/useTextRecognition";
+import { canvasFrames, videoElementFrames } from "@/lib/videoFrames";
 
 import {
   HDMIErrorOverlay,
@@ -76,7 +83,10 @@ export default function WebRTCVideo({
   const controlMode = useSettingsStore(state => state.controlMode);
   const flashControlButton = useUiStore(state => state.flashControlButton);
   const canSend = canControl && isConnected;
-  const inputEnabled = canSend && controlMode;
+  // A frozen picture (text recognition) takes the pointer and the keyboard
+  // for itself: nothing reaches the target until it is left.
+  const textRecognition = useTextRecognition(state => state.phase !== "off");
+  const inputEnabled = canSend && controlMode && !textRecognition;
   const [videoElmPlaying, setVideoElmPlaying] = useState(false);
   const [isPointerLockActive, setIsPointerLockActive] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -151,7 +161,7 @@ export default function WebRTCVideo({
   // crosses the video on its way to anywhere.
   useEffect(() => {
     const video = videoElm.current;
-    if (!canSend || controlMode || !video) return;
+    if (!canSend || controlMode || textRecognition || !video) return;
     const abortController = new AbortController();
     const { signal } = abortController;
     const flash = () => flashControlButton();
@@ -165,7 +175,13 @@ export default function WebRTCVideo({
     video.addEventListener("pointerdown", flash, { signal });
     video.addEventListener("wheel", flash, { signal, passive: true });
     return () => abortController.abort();
-  }, [canSend, controlMode, flashControlButton]);
+  }, [canSend, controlMode, textRecognition, flashControlButton]);
+
+  // The snapshot belongs to this session and this view.
+  useEffect(() => {
+    if (!isConnected) return;
+    return exitTextRecognition;
+  }, [isConnected]);
 
   // Mount the direct WebCodecs canvas over <video> (WebSocket transport; handles both 4:2:0 and 4:4:4).
   useEffect(() => {
@@ -267,6 +283,29 @@ export default function WebRTCVideo({
     return () => video.cancelVideoFrameCallback(handle);
   }, [hdmiError, isStale, videoCanvas]);
   const isVideoLoading = !isPlaying || isStale;
+
+  // Text recognition freezes the picture at once on a copy of the frame on
+  // screen, until the device's snapshot is there; none while none is shown.
+  const showsPicture = isConnected && !isVideoLoading && !hdmiError;
+  useEffect(() => {
+    if (!showsPicture) return;
+    const host = videoCanvasHost.current;
+    const video = videoElm.current;
+    // WebSocket: decoded onto a canvas (2D, or WebGL for 4:2:0 and 4:4:4).
+    // WebRTC: the <video>, also while a Chroma444 canvas covers it; it then
+    // plays the double-width carrier.
+    const source = videoCanvas
+      ? canvasFrames(videoCanvas, () => host?.querySelector("canvas") ?? null)
+      : video &&
+        videoElementFrames(video, () => {
+          const input = usePropertyStore.getState().props.videoInputState;
+          return input?.width && input.height
+            ? video.videoWidth * input.height > 1.5 * input.width * video.videoHeight
+            : useVideoStore.getState().chroma444Active;
+        });
+    setFrameSource(source);
+    return () => setFrameSource(null);
+  }, [showsPicture, videoCanvas]);
   // A boolean selector: the other stream_info pushes (bitrate, viewers)
   // leave it unchanged and do not re-render the video view.
   const noCommonCodec = usePropertyStore(
@@ -641,7 +680,9 @@ export default function WebRTCVideo({
   }, [hdmiError, isConnected, isPlaying, videoCanvas, videoHeight, videoWidth]);
 
   const showPointerLockBar = useMemo(() => {
-    if (!inputEnabled) return false;
+    // Kept over a frozen picture: the bar's row going away would move the
+    // video, and the picture over it, from where the user saw it.
+    if (!canSend || !controlMode) return false;
     // Don't show pointer lock bar on touch devices
     if (isTouchDevice) return false;
     if (settings.mouseMode !== "relative") return false;
@@ -652,7 +693,8 @@ export default function WebRTCVideo({
     if (videoHeight === 0 || videoWidth === 0) return false;
     return true;
   }, [
-    inputEnabled,
+    canSend,
+    controlMode,
     isTouchDevice,
     isPlaying,
     isPointerLockActive,
@@ -969,6 +1011,7 @@ export default function WebRTCVideo({
                           />
                         </div>
                       </div>
+                      {textRecognition && <TextRecognitionOverlay bounds={videoOverlayBounds} />}
                       {/* Connection status overlays cover the full video player area */}
                       <div className="pointer-events-none absolute inset-0 z-10">
                         <div className="relative h-full w-full">{connectionStatusOverlay}</div>

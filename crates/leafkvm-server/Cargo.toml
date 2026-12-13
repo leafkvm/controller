@@ -15,6 +15,9 @@ device = [
     "dep:dbus-tokio",
     "dep:leafkvm-evdev",
     "dep:leafkvm-vicap",
+    "dep:leafnn-ppocr",
+    "dep:leafnn-rt",
+    "dep:leafnn-types",
     "dep:opus",
     "dep:png",
     "dep:rayon",
@@ -25,6 +28,7 @@ device = [
     "dep:rubato",
     "dep:sanitize-filename",
     "dep:tempfile",
+    "dep:zune-jpeg",
     "leafkvm-common/rk-kmpp",
     "leafkvm-common/rk-rga",
     "leafkvm-common/sendfd",
@@ -60,6 +64,10 @@ cap-std = "4.0.3"
 inotify = { version = "0.11", default-features = false, features = ["stream"] }
 leafkvm-common = { workspace = true, features = ["proto"] }
 leafkvm-vicap = { path = "../leafkvm-vicap", optional = true }
+# Text recognition on the NPU (media/video/ocr.rs).
+leafnn-ppocr = { version = "0.2", optional = true }
+leafnn-rt = { version = "0.2", optional = true }
+leafnn-types = { version = "0.2", optional = true }
 libc.workspace = true
 nix = { workspace = true, features = ["term", "fs", "user"] }
 mbrman = "0.6.1"
@@ -69,6 +77,8 @@ opus = { workspace = true, optional = true }
 pbkdf2 = "0.12.2"
 # PNG screenshots (CPU encode; JPEG ones use the hardware encoder).
 png = { version = "0.18", optional = true }
+# JPEG images clients send for OCR.
+zune-jpeg = { version = "0.5", optional = true }
 prost = "0.14.6"
 rand.workspace = true
 # "stream" for the installer's progress-reporting download, "json"

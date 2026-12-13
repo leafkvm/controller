@@ -170,6 +170,51 @@ pub async fn handle(
                 Err(e) => failed(id, "screenshot failed", &e),
             }
         }
+        // Answered inline, like request_screenshot.
+        Req::OcrSnapshot(r) => {
+            if r.quality > 99 {
+                return error(
+                    id,
+                    Code::InvalidArgument,
+                    "invalid quality",
+                    "quality must be 0 (default) or 1..=99",
+                );
+            }
+            let quality = (r.quality != 0).then_some(r.quality as u8);
+            match crate::media::video::ocr_snapshot(quality).await {
+                Ok(snapshot) => respond(id, proto::response::Resp::OcrSnapshot(snapshot)),
+                Err(e) => ocr_failed(id, "snapshot failed", e),
+            }
+        }
+        Req::OcrSnapshotImage(r) => match crate::media::video::ocr_snapshot_image(&r.snapshot_id) {
+            Ok(jpeg) => respond(
+                id,
+                proto::response::Resp::OcrSnapshotImage(proto::OcrSnapshotImageResponse { jpeg }),
+            ),
+            Err(e) => ocr_failed(id, "snapshot image failed", e),
+        },
+        // The ack means the install started; progress reaches every client
+        // through the ocr_install_state property.
+        Req::StartOcrInstall(r) => {
+            match crate::media::video::start_ocr_install(&r.base_url).await {
+                Ok(()) => ok(id),
+                Err(e) => ocr_failed(id, "failed to start the OCR model install", e),
+            }
+        }
+        Req::CancelOcrInstall(_) => {
+            crate::media::video::cancel_ocr_install().await;
+            ok(id)
+        }
+        Req::RemoveOcrModels(_) => match crate::media::video::remove_ocr_models().await {
+            Ok(()) => ok(id),
+            Err(e) => failed(id, "failed to remove the OCR models", &e),
+        },
+        // Answered inline: a region takes up to about a second, plus loading
+        // the models when they were unloaded.
+        Req::Ocr(r) => match crate::media::video::ocr(r).await {
+            Ok(result) => respond(id, proto::response::Resp::Ocr(result)),
+            Err(e) => ocr_failed(id, "text recognition failed", e),
+        },
         // Answered inline, like request_screenshot: this session waits
         // for the GUI's file (see gui::screenshot).
         Req::RequestGuiScreenshot(_) => match crate::gui::screenshot().await {
@@ -525,6 +570,29 @@ fn file_error(id: u32, e: crate::files::Error) -> proto::Response {
 
 fn error(id: u32, code: Code, message: &str, detail: impl Into<String>) -> proto::Response {
     fail(id, crate::error::new(code, message, detail))
+}
+
+fn ocr_failed(id: u32, message: &str, e: crate::media::video::OcrError) -> proto::Response {
+    use crate::media::video::OcrError;
+    match e {
+        OcrError::Invalid(reason) => {
+            error(id, Code::InvalidArgument, "invalid OCR request", reason)
+        }
+        OcrError::NotInstalled(detail) => error(
+            id,
+            Code::NotInstalled,
+            "text recognition is not installed",
+            detail,
+        ),
+        OcrError::Installing => error(
+            id,
+            Code::Installing,
+            "text recognition is being installed",
+            String::new(),
+        ),
+        OcrError::Busy(detail) => error(id, Code::Busy, message, detail),
+        OcrError::Failed(e) => failed(id, message, &e),
+    }
 }
 
 fn failed(id: u32, message: &str, e: &color_eyre::Report) -> proto::Response {

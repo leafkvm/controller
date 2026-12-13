@@ -346,6 +346,7 @@ class RtSession implements MediaSession {
   private pendingFrame: VideoFrame | null = null;
   private rafId: number | null = null;
   private nextFrameCallbacks = new Set<() => void>();
+  private frameListeners = new Set<(frame: VideoFrame, carrier: boolean) => void>();
   private decoder: VideoDecoder | null = null;
   private configuredCodec: VideoCodec | null = null;
   private configuredCodecString: string | null = null;
@@ -458,6 +459,10 @@ class RtSession implements MediaSession {
           onceNextFrame: cb => {
             this.nextFrameCallbacks.add(cb);
             return () => this.nextFrameCallbacks.delete(cb);
+          },
+          onFrame: cb => {
+            this.frameListeners.add(cb);
+            return () => this.frameListeners.delete(cb);
           },
         }
       : null;
@@ -1049,6 +1054,13 @@ class RtSession implements MediaSession {
           this.hasDecodeDelay = true;
         }
         const is444 = this.info?.chroma444 === true;
+        for (const listener of this.frameListeners.size ? [...this.frameListeners] : []) {
+          try {
+            listener(frame, is444);
+          } catch (e) {
+            console.warn("video frame listener failed", e);
+          }
+        }
         if (this.canUseChroma444() && is444 && this.glSink) {
           if (!this.isTabVisible()) {
             if (this.stopped || !this.canvasMounted) {
