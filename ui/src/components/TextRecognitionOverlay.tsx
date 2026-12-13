@@ -45,6 +45,11 @@ function spanned(a: Point, b: Point): FrameRect {
 const LAYER_FONT = "sans-serif";
 /** Glyphs of this many line heights: the quads hold some margin. */
 const FONT_FILL = 0.8;
+/** Quads slanted less than this (radians) are laid level. Text on screen
+ * is level; a quad (the smallest rotated rectangle around a text area the
+ * detector found) leans a degree or two where an icon or uneven letters
+ * widen one end. */
+const LEVEL_BELOW = (3 * Math.PI) / 180;
 
 let measuring: CanvasRenderingContext2D | null = null;
 
@@ -61,7 +66,8 @@ function textWidthPerPx(text: string): number {
  * (the layer has its aspect ratio): left/top in %, font size and line height
  * in cqh of the layer. The glyphs are FONT_FILL of the quad's height, and
  * stretched along its top edge to its width, so selections line up with the
- * text in the picture; turned with the edge for a slanted quad.
+ * text in the picture; turned with the edge for a quad slanted LEVEL_BELOW or
+ * more, and laid level on its centre for one slanted less.
  */
 function TextLine({ line, width, height }: { line: OcrLine; width: number; height: number }) {
   const [topLeft, topRight, , bottomLeft] = line.quad;
@@ -71,12 +77,17 @@ function TextLine({ line, width, height }: { line: OcrLine; width: number; heigh
   const fontSize = thickness * FONT_FILL;
   const natural = textWidthPerPx(line.text) * fontSize;
   const stretch = natural > 0 ? length / natural : 1;
-  const angle = Math.atan2(topRight.y - topLeft.y, topRight.x - topLeft.x);
+  const slant = Math.atan2(topRight.y - topLeft.y, topRight.x - topLeft.x);
+  const level = Math.abs(slant) < LEVEL_BELOW;
+  const angle = level ? 0 : slant;
+  // The centre of the rectangle: the middle of a diagonal.
+  const centre = { x: (topRight.x + bottomLeft.x) / 2, y: (topRight.y + bottomLeft.y) / 2 };
+  const origin = level ? { x: centre.x - length / 2, y: centre.y - thickness / 2 } : topLeft;
   return (
     <div
       style={{
-        left: `${(topLeft.x / width) * 100}%`,
-        top: `${(topLeft.y / height) * 100}%`,
+        left: `${(origin.x / width) * 100}%`,
+        top: `${(origin.y / height) * 100}%`,
         fontSize: `${(fontSize / height) * 100}cqh`,
         lineHeight: `${(thickness / height) * 100}cqh`,
         transform: `rotate(${angle}rad) scaleX(${stretch})`,
