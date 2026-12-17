@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import { SettingsPageHeader } from "@components/SettingsPageheader";
 import { Button } from "@/components/Button";
+import { Checkbox } from "@/components/Checkbox";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { SelectMenuBasic } from "@/components/SelectMenuBasic";
 import { SettingsSectionHeader } from "@/components/SettingsSectionHeader";
 import ConnectionTransportSelector from "@/components/ConnectionTransportSelector";
@@ -83,6 +85,11 @@ function validateAdditionalEndpoint(rawValue: string) {
   return null;
 }
 
+/** Why an authentication setting cannot be changed now. */
+function AuthHint({ children }: { children: React.ReactNode }) {
+  return <p className="mt-0.5 text-amber-700 dark:text-amber-400">{children}</p>;
+}
+
 export default function SettingsAccessIndexRoute() {
   const { t } = useTranslation();
   const [kvmrcOpen, setKvmrcOpen] = useState(false);
@@ -92,6 +99,12 @@ export default function SettingsAccessIndexRoute() {
   const tlsConfig = useProperty("tlsConfig");
   const additionalWebrtcEndpoint = useProperty("additionalWebrtcEndpoint");
   const authPasswords = useProperty("authPasswordsState");
+  const authSettings = useProperty("authSettings");
+  const openAccess = authSettings?.openAccess ?? false;
+  const approval = !(authSettings?.approvalOff ?? false);
+  const passwordTiers = authPasswords?.tiersWithPassword ?? [];
+  const [confirmingOpenAccess, setConfirmingOpenAccess] = useState(false);
+  const [enablingOpenAccess, setEnablingOpenAccess] = useState(false);
 
   // "Custom" is a UI mode the user can be in before anything is written,
   // so the select's value is the pushed mode unless the user has opened
@@ -156,6 +169,15 @@ export default function SettingsAccessIndexRoute() {
     setEndpointEdit(undefined);
     notifications.success(t("SettingsAccess.UdpEndpointUpdated"));
   }, [additionalEndpoint, t]);
+
+  // set_property replaces the message: a patch (openAccess, approvalOff) keeps
+  // the rest, the on-screen GUI's first_use_note_shown included.
+  const enableOpenAccess = async () => {
+    setEnablingOpenAccess(true);
+    await setProperty("authSettings", { openAccess: true });
+    setEnablingOpenAccess(false);
+    setConfirmingOpenAccess(false);
+  };
 
   return (
     <div className="space-y-4">
@@ -278,17 +300,103 @@ export default function SettingsAccessIndexRoute() {
           </SettingsItem>
 
           <SettingsSectionHeader
+            title={t("SettingsAccess.Authentication.Title")}
+            description={t("SettingsAccess.Authentication.Description")}
+          />
+
+          <SettingsItem
+            title={t("SettingsAccess.OpenAccess.Title")}
+            description={
+              openAccess ? (
+                <strong className="font-bold">
+                  {t("SettingsAccess.OpenAccess.DescriptionOn")}
+                </strong>
+              ) : (
+                t("SettingsAccess.OpenAccess.DescriptionOff")
+              )
+            }
+          >
+            <Checkbox
+              aria-label={t("SettingsAccess.OpenAccess.Title")}
+              disabled={authSettings === undefined}
+              checked={openAccess}
+              onChange={e => {
+                // On only once confirmed; off at once.
+                if (e.target.checked) setConfirmingOpenAccess(true);
+                else void setProperty("authSettings", { openAccess: false });
+              }}
+            />
+          </SettingsItem>
+          <ConfirmDialog
+            open={confirmingOpenAccess}
+            onClose={() => setConfirmingOpenAccess(false)}
+            variant="danger"
+            title={t("SettingsAccess.OpenAccess.ConfirmTitle")}
+            description={t("SettingsAccess.OpenAccess.ConfirmText")}
+            confirmText={t("SettingsAccess.OpenAccess.Confirm")}
+            isConfirming={enablingOpenAccess}
+            onConfirm={() => void enableOpenAccess()}
+          />
+
+          <SettingsItem
+            title={t("SettingsAccess.Approval.Title")}
+            description={
+              <>
+                {t(
+                  !approval
+                    ? "SettingsAccess.Approval.PasswordsOnly"
+                    : passwordTiers.length > 0
+                      ? "SettingsAccess.Approval.Both"
+                      : "SettingsAccess.Approval.ApprovalOnly",
+                )}
+                {openAccess ? (
+                  <AuthHint>{t("SettingsAccess.Approval.OpenAccessHint")}</AuthHint>
+                ) : (
+                  approval &&
+                  passwordTiers.length === 0 && (
+                    <AuthHint>{t("SettingsAccess.Approval.NoPasswordHint")}</AuthHint>
+                  )
+                )}
+              </>
+            }
+          >
+            <Checkbox
+              aria-label={t("SettingsAccess.Approval.Title")}
+              // Off needs a password to sign in with.
+              disabled={
+                authSettings === undefined || openAccess || (approval && passwordTiers.length === 0)
+              }
+              checked={approval}
+              onChange={e => void setProperty("authSettings", { approvalOff: !e.target.checked })}
+            />
+          </SettingsItem>
+
+          <SettingsItem
             title={t("SettingsAccess.Passwords.Title")}
-            description={t("SettingsAccess.Passwords.Description")}
+            description={
+              <>
+                {t("SettingsAccess.Passwords.Description")}
+                {openAccess && <AuthHint>{t("SettingsAccess.Passwords.OpenAccessHint")}</AuthHint>}
+              </>
+            }
           />
 
           {TIERS.map(tier => {
-            const hasPassword = authPasswords?.tiersWithPassword.includes(tier) ?? false;
+            const hasPassword = passwordTiers.includes(tier);
+            // Without approval the last password is the only way in.
+            const lastPassword = hasPassword && !approval && passwordTiers.length === 1;
             return (
               <SettingsItem
                 key={tier}
                 title={t(`SettingsAccess.Passwords.${tier}.Title`)}
-                description={t(`SettingsAccess.Passwords.${tier}.Description`)}
+                description={
+                  <>
+                    {t(`SettingsAccess.Passwords.${tier}.Description`)}
+                    {lastPassword && !openAccess && (
+                      <AuthHint>{t("SettingsAccess.Passwords.LastPasswordHint")}</AuthHint>
+                    )}
+                  </>
+                }
               >
                 <div className="flex items-center gap-x-2">
                   {hasPassword ? (
@@ -296,6 +404,7 @@ export default function SettingsAccessIndexRoute() {
                       <Button
                         size="SM"
                         theme="light"
+                        disabled={openAccess}
                         text={t("SettingsAccess.Passwords.Change")}
                         onClick={() => {
                           navigateTo("./local-auth", {
@@ -306,6 +415,7 @@ export default function SettingsAccessIndexRoute() {
                       <Button
                         size="SM"
                         theme="light"
+                        disabled={openAccess || lastPassword}
                         text={t("SettingsAccess.Passwords.Remove")}
                         onClick={() => {
                           navigateTo("./local-auth", {
@@ -318,7 +428,7 @@ export default function SettingsAccessIndexRoute() {
                     <Button
                       size="SM"
                       theme="light"
-                      disabled={authPasswords === undefined}
+                      disabled={authPasswords === undefined || openAccess}
                       text={t("SettingsAccess.Passwords.Set")}
                       onClick={() => {
                         navigateTo("./local-auth", {

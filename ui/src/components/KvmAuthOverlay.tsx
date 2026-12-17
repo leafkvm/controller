@@ -2,14 +2,20 @@
 // usable access token.
 //
 // The protobuf server has no cookie session: /api/auth/password trades a
-// password for a persistent bearer token, and /api/auth/manual parks
-// until somebody at the device approves the request on its screen. Both
-// answer with { token, tier }; the provider stores it and dials again.
+// password for a persistent bearer token, and /api/auth/manual asks for one
+// without a password. Both answer with { token, tier }; the provider stores
+// it and dials again.
 //
-// A freshly flashed device has no passwords at all, so the password form
-// could not possibly succeed there. GET /api/status (no token needed)
-// says which of the two paths are open; until it answers we show both,
-// which is what the old behaviour was.
+// A device signs in by approval on its screen, by password, or either of
+// the two, unless Open Access lets everyone in. GET /api/status (no token
+// needed) says which; until it answers we show both:
+// - Open Access: every request is granted at once; only the button that
+//   signs in (on a click, never by itself);
+// - passwords: the password form, which signs in at once;
+// - approval: the request-approval button (while the screen is there to
+//   approve); the request waits, maybe for minutes, with a Cancel;
+// - both: the form, and the button as the other way;
+// - neither: why nobody can sign in from here.
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,11 +25,24 @@ import InputField, { FieldError } from "@components/InputField";
 import FieldLabel from "@components/FieldLabel";
 import { GridCard } from "@components/Card";
 import ConnectionTransportSelector from "@/components/ConnectionTransportSelector";
-import { AuthRateLimitError } from "@/api/auth";
+import { AuthRateLimitError, type DeviceStatus } from "@/api/auth";
 import { deviceStatus } from "@/api/index";
 import { useKvmClientContext } from "@/providers/KvmClientContext";
 import LogoLight from "@/assets/logo-light.svg";
 import LogoDark from "@/assets/logo-dark.svg";
+
+/** A sign-in waiting for the device screen, with its Cancel. */
+function Waiting({ text, onCancel }: { text: string; onCancel: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p role="status" className="text-sm text-slate-600 dark:text-slate-400">
+        {text}
+      </p>
+      <Button size="XS" theme="light" onClick={onCancel} text={t("LoginLocal.Cancel")} />
+    </div>
+  );
+}
 
 export default function KvmAuthOverlay() {
   const { t } = useTranslation();
@@ -31,17 +50,23 @@ export default function KvmAuthOverlay() {
     baseUrl,
     authenticateWithPassword,
     requestManualApproval,
-    cancelManualApproval,
+    cancelSignIn,
     manualApprovalPending,
   } = useKvmClientContext();
 
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [passwordAuth, setPasswordAuth] = useState(true);
-  const [httpsEnabled, setHttpsEnabled] = useState(true);
+  const [status, setStatus] = useState<DeviceStatus | null>(null);
+  const [statusCheck, setStatusCheck] = useState(0);
   const [retryAt, setRetryAt] = useState<number | null>(null);
   const [retrySeconds, setRetrySeconds] = useState(0);
+
+  // Until the device answers, both ways are offered.
+  const openAccess = status?.openAccess === true;
+  const passwordForm = !openAccess && (status?.passwordAuth ?? true);
+  const manualButton = openAccess || (status?.manualAuth ?? true);
+  const pending = busy || manualApprovalPending;
 
   useEffect(() => {
     if (retryAt === null) return;
@@ -59,16 +84,13 @@ export default function KvmAuthOverlay() {
   useEffect(() => {
     const abort = new AbortController();
     deviceStatus(baseUrl, abort.signal)
-      .then(status => {
-        setPasswordAuth(status.passwordAuth);
-        setHttpsEnabled(status.httpsEnabled);
-      })
+      .then(setStatus)
       .catch(() => undefined); // an unreachable device is the session's problem, not this form's
     return () => abort.abort();
-  }, [baseUrl]);
+  }, [baseUrl, statusCheck]);
 
   const submitPassword = async () => {
-    if (busy || retrySeconds > 0 || manualApprovalPending) return;
+    if (pending || retrySeconds > 0) return;
     setBusy(true);
     setError(null);
     try {
@@ -84,11 +106,7 @@ export default function KvmAuthOverlay() {
     }
   };
 
-  const toggleManual = async () => {
-    if (manualApprovalPending) {
-      cancelManualApproval();
-      return;
-    }
+  const requestManual = async () => {
     setError(null);
     const result = await requestManualApproval();
     setError(
@@ -97,6 +115,16 @@ export default function KvmAuthOverlay() {
         : result,
     );
   };
+
+  const description = openAccess
+    ? t("LoginLocal.OpenAccessDescription")
+    : passwordForm
+      ? t(manualButton ? "LoginLocal.DescriptionEitherWay" : "LoginLocal.Description")
+      : manualButton
+        ? t("LoginLocal.ApprovalDescription")
+        : status?.approval
+          ? t("LoginLocal.ScreenUnavailable")
+          : t("LoginLocal.NoSignInPossible");
 
   return (
     <div className="pointer-events-auto flex h-full w-full items-center justify-center p-2 sm:p-4">
@@ -111,17 +139,28 @@ export default function KvmAuthOverlay() {
           </h2>
 
           <ConnectionTransportSelector
-            disabled={busy || manualApprovalPending}
-            httpsEnabled={httpsEnabled}
+            disabled={pending}
+            httpsEnabled={status?.httpsEnabled ?? true}
           />
 
           <div className="border-t border-slate-200 dark:border-slate-700" />
 
           <p className="whitespace-pre-line text-sm text-slate-600 dark:text-slate-400">
-            {passwordAuth ? t("LoginLocal.Description") : t("LoginLocal.NoPasswordDescription")}
+            {description}
           </p>
 
-          {passwordAuth && (
+          {!passwordForm && !manualButton && (
+            <Button
+              size="MD"
+              theme="light"
+              fullWidth
+              textAlign="center"
+              onClick={() => setStatusCheck(check => check + 1)}
+              text={t("Try again")}
+            />
+          )}
+
+          {passwordForm && (
             <form
               className="space-y-3"
               onSubmit={event => {
@@ -149,7 +188,7 @@ export default function KvmAuthOverlay() {
                     theme="primary"
                     textAlign="center"
                     loading={busy}
-                    disabled={password === "" || busy || retrySeconds > 0 || manualApprovalPending}
+                    disabled={password === "" || pending || retrySeconds > 0}
                     text={t("LoginLocal.LogIn")}
                   />
                 </div>
@@ -164,32 +203,32 @@ export default function KvmAuthOverlay() {
           )}
 
           {manualApprovalPending ? (
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                {t("LoginLocal.WaitingForDeviceApproval")}
-              </p>
-              <Button
-                size="XS"
-                theme="light"
-                onClick={() => toggleManual()}
-                text={t("LoginLocal.Cancel")}
-              />
-            </div>
-          ) : (
-            <Button
-              size="MD"
-              theme={passwordAuth ? "light" : "primary"}
-              fullWidth
-              textAlign="center"
-              onClick={() => toggleManual()}
+            <Waiting
               text={
-                passwordAuth
-                  ? t("LoginLocal.ApproveOnDeviceInstead")
-                  : t("LoginLocal.ApproveOnDevice")
+                openAccess ? t("LoginLocal.SigningIn") : t("LoginLocal.WaitingForDeviceApproval")
               }
+              onCancel={cancelSignIn}
             />
+          ) : (
+            manualButton && (
+              <Button
+                size="MD"
+                theme={passwordForm ? "light" : "primary"}
+                fullWidth
+                textAlign="center"
+                disabled={busy}
+                onClick={() => requestManual()}
+                text={
+                  openAccess
+                    ? t("LoginLocal.SignIn")
+                    : passwordForm
+                      ? t("LoginLocal.ApproveOnDeviceInstead")
+                      : t("LoginLocal.ApproveOnDevice")
+                }
+              />
+            )
           )}
-          {!passwordAuth && error && (
+          {!passwordForm && error && (
             <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
           )}
         </div>

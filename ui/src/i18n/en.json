@@ -188,14 +188,20 @@
         "RateLimited_other": "Too many login attempts. Try again in {{count}} seconds.",
         "Title": "Welcome back",
         "Description": "Enter your password to access your LeafKVM.",
+        "DescriptionEitherWay": "Enter your password, or have the sign-in approved on the device screen.",
         "PasswordLabel": "Password",
         "PasswordPlaceholder": "Enter your password",
         "LogIn": "Log in",
-        "NoPasswordDescription": "No password is set on this device yet.\nYou may set a password in the Access page in Settings.",
         "WaitingForDeviceApproval": "Waiting for approval on the device screen",
         "Cancel": "Cancel",
         "ApproveOnDeviceInstead": "Approve on the device screen instead",
-        "ApproveOnDevice": "Approve login on the device screen"
+        "ApproveOnDevice": "Approve login on the device screen",
+        "SignIn": "Sign in",
+        "SigningIn": "Signing in…",
+        "NoSignInPossible": "Nobody can sign in from here right now.",
+        "OpenAccessDescription": "This device lets anyone on its network sign in without a password or approval.",
+        "ApprovalDescription": "Sign-ins to this device are approved by the person at its screen.",
+        "ScreenUnavailable": "Sign-ins to this device are approved on its screen, which is not available right now."
     },
     "VirtualKeyboardPanel": {
         "Title": "Virtual keyboard",
@@ -336,6 +342,26 @@
             "Title": "Additional UDP endpoint",
             "Description": "Specify an extra UDP endpoint used for WebRTC."
         },
+        "Authentication": {
+            "Title": "Authentication",
+            "Description": "Sign-ins from the web are allowed by approval on the device screen, by a tier's password, or either of the two. Open Access lets everyone in."
+        },
+        "OpenAccess": {
+            "Title": "Open Access",
+            "DescriptionOn": "Anyone who can reach this device on the network is signed in at once, with full control, without a password or approval. Approval and the passwords below do not apply. Turning it off signs out everyone who signed in through it.",
+            "DescriptionOff": "Sign-ins use approval on the device screen, passwords, or either, as set below.",
+            "ConfirmTitle": "Turn on Open Access?",
+            "ConfirmText": "Anyone who can reach this device on the network will get full control of it, without a password and without approval on the device screen. Turning it off signs out everyone who signed in through it.",
+            "Confirm": "Turn on"
+        },
+        "Approval": {
+            "Title": "Sign in by approval on the device screen",
+            "Both": "Sign in either way: approval on the device screen (the person there picks the access tier), or a tier's password (signs in at once with that tier).",
+            "ApprovalOnly": "Every sign-in is approved on the device screen, where the person there picks the access tier. Set a password to also allow signing in with it.",
+            "PasswordsOnly": "Only passwords sign in, each with its own tier; sign-ins without a password are refused.",
+            "OpenAccessHint": "Turn off Open Access to change this.",
+            "NoPasswordHint": "Set a password first: without approval, only passwords sign in."
+        },
         "Passwords": {
             "Title": "Passwords",
             "Description": "One password per access tier. Logging in with a tier's password grants exactly that tier's permissions; a tier without a password cannot be logged into with a password.",
@@ -353,7 +379,9 @@
             "full": {
                 "Title": "Admin",
                 "Description": "Full access to the target machine and LeafKVM."
-            }
+            },
+            "LastPasswordHint": "The last password cannot be removed while approval on the device screen is off: nobody could sign in.",
+            "OpenAccessHint": "Turn off Open Access to change passwords."
         }
     },
     "SettingsAccessLocalAuth": {
