@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Screen-confirmed token grant flow (`POST /api/auth/manual`).
+//! Screen-confirmed token grant flow (`POST /api/auth/manual` while the
+//! sign-in method is approval).
 //!
 //! One request dialog is shown at a time on the on-device GUI
 //! (`crate::gui`); dropping an undecided [`PendingRequest`] sends
@@ -67,8 +68,8 @@ pub(crate) fn fail_pending() {
 }
 
 pub enum Decision {
-    /// Tier granted, picked by the person at the screen — the client
-    /// never asks for one.
+    /// Tier granted, picked by the person at the screen: the one the
+    /// client asked for, or another.
     Approved(Tier),
     Rejected,
 }
@@ -87,9 +88,14 @@ pub enum Refused {
     Limited(Duration),
 }
 
-/// Park a manual token request and pop its dialog up on the GUI. `peer`
-/// must already be canonical (see `login_limit::canonical_ip`).
-pub fn request(peer: Option<IpAddr>, name: &str) -> Result<PendingRequest, Refused> {
+/// Park a token request and pop its dialog up on the GUI, with
+/// `requested` (the tier the client asked for) preselected. `peer` must
+/// already be canonical (see `login_limit::canonical_ip`).
+pub fn request(
+    peer: Option<IpAddr>,
+    name: &str,
+    requested: Option<Tier>,
+) -> Result<PendingRequest, Refused> {
     if let Some(wait) = peer.and_then(|ip| REJECTS.lock().unwrap().blocked_for(ip, Instant::now()))
     {
         return Err(Refused::Limited(wait));
@@ -115,6 +121,7 @@ pub fn request(peer: Option<IpAddr>, name: &str) -> Result<PendingRequest, Refus
             request_id: id,
             client_ip: peer.map_or_else(|| "local".to_string(), |ip| ip.to_string()),
             name: crate::auth::clean_name(name),
+            requested_tier: requested.map(|t| t.to_string()).unwrap_or_default(),
         },
     )) {
         *PENDING.lock().unwrap() = None;
