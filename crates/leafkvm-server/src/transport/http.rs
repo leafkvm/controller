@@ -324,10 +324,16 @@ async fn status() -> Response {
         .and_then(|s| s.language.as_ref())
         .and_then(|l| l.preferred_language.clone());
 
+    let sign_in = auth::sign_in();
     Json(serde_json::json!({
         "ok": true,
-        "passwordAuth": auth::password_configured(),
-        "manualAuth": crate::gui::connected(),
+        // How sign-in works now (auth::sign_in): open access, or approval
+        // on the device screen and/or passwords.
+        "openAccess": sign_in.open_access,
+        "approval": !sign_in.open_access && sign_in.approval,
+        "passwordAuth": !sign_in.open_access && sign_in.password,
+        // Whether a request without a password can succeed now.
+        "manualAuth": sign_in.open_access || (sign_in.approval && crate::gui::connected()),
         "language": language,
         "httpsEnabled": config::tls_files::https_enabled(),
     }))
@@ -358,35 +364,48 @@ async fn issue_token(
     Json(req): Json<TokenRequest>,
 ) -> Response {
     // Trust only socket metadata, never user-supplied forwarding headers.
-    let permit = match limiter.acquire(peer.ok().map(|ConnectInfo(addr)| addr.ip())) {
+    let peer = peer
+        .ok()
+        .map(|ConnectInfo(addr)| auth::login_limit::canonical_ip(addr.ip()));
+    let permit = match limiter.acquire(peer) {
         Ok(permit) => permit,
         Err(wait) => return rate_limited(wait, "too many login attempts, please try again later"),
     };
-    // Hold admission inside the blocking job even if the caller disconnects.
+    // Hold admission inside the blocking job even if the caller disconnects;
+    // it ends with the check, before any wait for approval.
+    let password = req.password;
     let outcome = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        auth::login(&req.password, &req.name)
+        auth::check_password(&password)
     })
     .await;
-    match outcome {
-        Ok(Some((token, tier))) => {
-            // The tier travels as its name ("full" / "control" /
-            // "read_only"); it has no numeric form.
-            Json(serde_json::json!({ "token": token, "tier": tier.to_string() })).into_response()
+    let tier = match outcome {
+        Ok(Some(tier)) => tier,
+        Ok(None) => {
+            return api_error(
+                StatusCode::UNAUTHORIZED,
+                Code::PermissionDenied,
+                "wrong password",
+                "",
+            )
         }
-        Ok(None) => api_error(
-            StatusCode::UNAUTHORIZED,
-            Code::PermissionDenied,
-            "wrong password",
-            "",
-        ),
-        Err(e) => api_error(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Code::Unspecified,
-            "login failed",
-            e.to_string(),
-        ),
-    }
+        Err(e) => {
+            return api_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Code::Unspecified,
+                "login failed",
+                e.to_string(),
+            )
+        }
+    };
+    granted(tier, &req.name)
+}
+
+/// A new token for `tier`. The tier travels as its name ("full" /
+/// "control" / "read_only"); it has no numeric form.
+fn granted(tier: auth::Tier, name: &str) -> Response {
+    let token = auth::mint(tier, name);
+    Json(serde_json::json!({ "token": token, "tier": tier.to_string() })).into_response()
 }
 
 #[derive(serde::Deserialize)]
@@ -394,6 +413,11 @@ struct ManualTokenRequest {
     /// Label stored with the token, e.g. "laptop firefox".
     #[serde(default)]
     name: String,
+    /// The tier asked for ("read_only", "control", "full"). Open access
+    /// grants it (full when absent); approval shows it preselected on the
+    /// screen and the person there grants what they choose.
+    #[serde(default)]
+    tier: Option<String>,
 }
 
 fn rate_limited(wait: std::time::Duration, message: &str) -> Response {
@@ -409,9 +433,11 @@ fn rate_limited(wait: std::time::Duration, message: &str) -> Response {
         .into_response()
 }
 
-/// Screen-confirmed token grant (see `manual_auth`): parks until an on-screen
-/// decision or timeout. Aborting the HTTP request drops the future and
-/// withdraws the dialog.
+/// Token grant without a password. Open access (the `auth_settings`
+/// property): granted at once, rate-limited like password logins.
+/// Otherwise screen-confirmed (see `manual_auth`) while approval is on:
+/// parks until an on-screen decision or timeout; aborting the HTTP request
+/// drops the future and withdraws the dialog. Refused with approval off.
 async fn manual_auth_token(
     addr: Result<ConnectInfo<SocketAddr>, axum::extract::rejection::ExtensionRejection>,
     Json(req): Json<ManualTokenRequest>,
@@ -420,7 +446,53 @@ async fn manual_auth_token(
     let peer = addr
         .ok()
         .map(|ConnectInfo(a)| auth::login_limit::canonical_ip(a.ip()));
-    let pending = match manual_auth::request(peer, &req.name) {
+    let requested = match req.tier.as_deref().filter(|t| !t.is_empty()) {
+        None => None,
+        Some(name) => match name.parse::<auth::Tier>() {
+            Ok(tier) => Some(tier),
+            Err(_) => {
+                return api_error(
+                    StatusCode::BAD_REQUEST,
+                    Code::InvalidArgument,
+                    "unknown tier",
+                    format!("tier must be read_only, control or full, got {name:?}"),
+                )
+            }
+        },
+    };
+    let sign_in = auth::sign_in();
+    if sign_in.open_access {
+        // Every grant writes a token to disk: keep a flood of them to the
+        // password logins' pace.
+        if let Err(wait) = auth::login_limit::shared().acquire(peer) {
+            return rate_limited(wait, "too many access requests");
+        }
+        // Marked as open access's: revoked when it is turned off.
+        let tier = requested.unwrap_or(auth::Tier::Full);
+        let token = auth::mint_open_access(tier, &req.name);
+        return Json(serde_json::json!({ "token": token, "tier": tier.to_string() }))
+            .into_response();
+    }
+    if !sign_in.approval {
+        return api_error(
+            StatusCode::FORBIDDEN,
+            Code::PermissionDenied,
+            "approval on the device screen is off: sign in with a password",
+            "",
+        );
+    }
+    await_approval(peer, &req.name, requested).await
+}
+
+/// Park the request on the device screen until it is approved (a token
+/// for the tier the person picked), rejected or timed out. Aborting the
+/// HTTP request drops the future and withdraws the dialog.
+async fn await_approval(
+    peer: Option<std::net::IpAddr>,
+    name: &str,
+    requested: Option<auth::Tier>,
+) -> Response {
+    let pending = match manual_auth::request(peer, name, requested) {
         Ok(pending) => pending,
         Err(manual_auth::Refused::NoGui) => {
             return api_error(
@@ -452,10 +524,7 @@ async fn manual_auth_token(
         );
     };
     match decision {
-        Some(manual_auth::Decision::Approved(tier)) => {
-            let token = auth::mint(tier, &req.name);
-            Json(serde_json::json!({ "token": token, "tier": tier.to_string() })).into_response()
-        }
+        Some(manual_auth::Decision::Approved(tier)) => granted(tier, name),
         Some(manual_auth::Decision::Rejected) => api_error(
             StatusCode::FORBIDDEN,
             Code::PermissionDenied,

@@ -19,13 +19,14 @@ export interface KvmClientContextValue {
   signOut: () => Promise<void>;
   /** Reset the retry budget and dial again — the overlay's "try again". */
   retry: () => void;
-  /** POST /api/auth/password. Resolves to null on success, else the error. */
+  /** POST /api/auth/password. Resolves to null on success or when
+   * withdrawn, else the error. */
   authenticateWithPassword: (password: string) => Promise<string | AuthRateLimitError | null>;
   /** POST /api/auth/manual: parks until somebody at the device approves,
    * rejects, or the request expires. */
   requestManualApproval: () => Promise<string | AuthRateLimitError | null>;
-  /** Withdraw a pending manual-approval dialog. */
-  cancelManualApproval: () => void;
+  /** Withdraw a pending sign-in (password or manual) and its dialog. */
+  cancelSignIn: () => void;
   manualApprovalPending: boolean;
 }
 

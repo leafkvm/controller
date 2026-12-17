@@ -55,6 +55,9 @@ message AccessToken {
     string tier = 2;         // unrecognized tier = token refused
     string name = 3;         // client-chosen label
     int64 created_unix_ms = 4;
+    // Granted by open access (no password, no approval); all such tokens
+    // are revoked when open access is turned off.
+    bool open_access = 5;
 }
 
 message SystemConfig {
@@ -82,4 +85,5 @@ message DeviceConfig {
     VirtualMediaMode usb_storage_mode = 14;
     // Read cache of HTTP virtual media in MiB (absent or 0: 24; clamped to 8..=64).
     optional uint32 http_media_cache_mib = 15;
+    AuthSettings auth_settings = 16;
 }

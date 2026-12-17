@@ -1,0 +1,270 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// How web sign-in works: Authentication (open access, approval on this
+// screen, the passwords page; approval and passwords both work when both
+// are on) and Passwords (one per tier).
+
+import { Button, Palette } from "std-widgets.slint";
+import { CornerButton } from "corner-button.slint";
+import { ConfirmPopup, TextEditPopup } from "editor-popup.slint";
+import { GlobalState, ActivePage, AuthStatus } from "global-state.slint";
+import { Separator, StateItem } from "state-item.slint";
+import { ToggleRow } from "toggle-switch.slint";
+
+component TopBar {
+  in property <string> title;
+  callback back();
+
+  height: 40px;
+  HorizontalLayout {
+    CornerButton {
+      width: 50px;
+      height: 40px;
+      icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+      clicked => { root.back(); }
+    }
+    Text {
+      horizontal-stretch: 1;
+      font-size: 22px;
+      font-weight: 500;
+      text: root.title;
+      vertical-alignment: center;
+      overflow: elide;
+      color: white;
+    }
+  }
+}
+
+// Grey explanatory text under the rows.
+component Note inherits Text {
+  font-size: 13px;
+  color: #aaaaaa;
+  wrap: word-wrap;
+}
+
+export component AuthPage inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  VerticalLayout {
+    TopBar {
+      title: @tr("Authentication");
+      back => { GlobalState.page = ActivePage.MainPage; }
+    }
+
+    VerticalLayout {
+      padding-left: 20px;
+      padding-right: 20px;
+      spacing: 2px;
+
+      ToggleRow {
+        icon: @image-url("resources/icons/IoMdUnlock24.png");
+        name: @tr("Open Access");
+        checked: AuthStatus.open-access;
+        toggled(on) => { AuthStatus.set-open-access(on); }
+      }
+
+      Separator { }
+
+      ToggleRow {
+        icon: @image-url("resources/icons/IoMdLock24.png");
+        name: @tr("Approval");
+        checked: AuthStatus.approval;
+        enabled: AuthStatus.approval-switchable;
+        toggled(on) => { AuthStatus.set-approval(on); }
+      }
+
+      Separator { }
+
+      StateItem {
+        vertical-stretch: 0;
+        has-page: true;
+        enabled: !AuthStatus.open-access;
+        icon: @image-url("resources/icons/IoKey24.png");
+        name: @tr("Passwords");
+        is_ok: AuthStatus.any-password;
+        value: AuthStatus.any-password ? @tr("Set") : @tr("None");
+        clicked => { GlobalState.page = ActivePage.AuthPasswordsPage; }
+      }
+
+      Note {
+        vertical-stretch: 1;
+        vertical-alignment: center;
+        // Open access is the one to notice.
+        font-weight: AuthStatus.open-access ? 700 : 400;
+        color: AuthStatus.open-access ? #dddddd : #aaaaaa;
+        text: AuthStatus.open-access
+          ? @tr("Anyone on the network can sign in from the web, without a password or approval. Turning this off signs all of them out.")
+          : AuthStatus.approval && AuthStatus.any-password
+          ? @tr("Web sign-in works either way: your approval here (you pick the tier), or a tier's password (signs in at once with that tier).")
+          : AuthStatus.approval
+          ? @tr("Every web sign-in waits for your approval here, where you pick the tier. Set a password to also sign in with it.")
+          : @tr("Only passwords sign in from the web, each with its own tier. Turn approval on to also approve sign-ins here.");
+      }
+    }
+  }
+}
+
+// One tier's row: whether it has a password; tapping sets, changes or
+// removes it.
+component PasswordRow inherits StateItem {
+  in property <string> tier;
+  in property <bool> has-password;
+
+  vertical-stretch: 0;
+  has-page: true;
+  icon: @image-url("resources/icons/IoKey24.png");
+  is_ok: root.has-password;
+  value: root.has-password ? @tr("Set") : @tr("Not set");
+}
+
+export component AuthPasswordsPage inherits Rectangle {
+  // Fixed size so the popups center on 320x240.
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  // The tier being edited, and its name for the popups.
+  property <string> tier;
+  property <string> tier-name;
+  property <bool> tier-has-password;
+
+  function edit(tier: string, name: string, has: bool) {
+    root.tier = tier;
+    root.tier-name = name;
+    root.tier-has-password = has;
+    if has {
+      action-popup.show();
+    } else {
+      editor.show();
+    }
+  }
+
+  VerticalLayout {
+    TopBar {
+      title: @tr("Passwords");
+      back => { GlobalState.page = ActivePage.AuthPage; }
+    }
+
+    VerticalLayout {
+      padding-left: 20px;
+      padding-right: 20px;
+      spacing: 2px;
+
+      PasswordRow {
+        tier: "full";
+        name: @tr("Full");
+        has-password: AuthStatus.full-password;
+        clicked => { root.edit(self.tier, self.name, self.has-password); }
+      }
+      Separator { }
+      PasswordRow {
+        tier: "control";
+        name: @tr("Control");
+        has-password: AuthStatus.control-password;
+        clicked => { root.edit(self.tier, self.name, self.has-password); }
+      }
+      Separator { }
+      PasswordRow {
+        tier: "read_only";
+        name: @tr("View");
+        has-password: AuthStatus.read-only-password;
+        clicked => { root.edit(self.tier, self.name, self.has-password); }
+      }
+
+      Note {
+        vertical-stretch: 1;
+        vertical-alignment: center;
+        text: @tr("A password signs in at once, with its own tier only.");
+      }
+    }
+  }
+
+  // A tier with a password: change it, or remove it.
+  action-popup := PopupWindow {
+    close-policy: no-auto-close;
+    // Wide enough for three buttons.
+    width: 300px;
+    x: floor((320px - self.width) / 2px) * 1px;
+    y: floor((240px - self.height) / 2px) * 1px;
+
+    Rectangle {
+      border-radius: 5px;
+      border-color: #0285F6;
+      border-width: 2px;
+      background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+      drop-shadow-blur: 5px;
+      drop-shadow-color: black;
+
+      VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+
+        Text {
+          horizontal-alignment: center;
+          text: @tr("{} password", root.tier-name);
+          font-size: 20px;
+          font-weight: 600;
+          color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+        }
+
+        if !AuthStatus.password-removable(): Text {
+          horizontal-alignment: center;
+          text: @tr("The last password stays while approval is off.");
+          font-size: 14px;
+          wrap: word-wrap;
+          color: Palette.color-scheme == ColorScheme.dark ? #b0b0b0 : #555555;
+        }
+
+        HorizontalLayout {
+          height: 32px;
+          alignment: center;
+          spacing: 6px;
+
+          Button {
+            text: @tr("Cancel");
+            clicked => { action-popup.close(); }
+          }
+          Button {
+            text: @tr("Remove");
+            enabled: AuthStatus.password-removable();
+            clicked => {
+              action-popup.close();
+              remove-popup.show();
+            }
+          }
+          Button {
+            text: @tr("Change");
+            primary: true;
+            clicked => {
+              action-popup.close();
+              editor.show();
+            }
+          }
+        }
+      }
+    }
+  }
+
+  remove-popup := ConfirmPopup {
+    title: @tr("Remove the {} password?", root.tier-name);
+    message: AuthStatus.approval
+      ? @tr("Signing in with it stops; approval here still works.")
+      : @tr("This tier can then not be used from the web.");
+    confirmed => { AuthStatus.remove-password(root.tier); }
+  }
+
+  // A new instance on every show(): it opens empty.
+  editor := TextEditPopup {
+    text: "";
+    placeholder: @tr("New password");
+    validate(text) => {
+      return text == "" ? @tr("Enter a password") : "";
+    }
+    accepted(text) => {
+      AuthStatus.set-password(root.tier, text);
+    }
+  }
+}

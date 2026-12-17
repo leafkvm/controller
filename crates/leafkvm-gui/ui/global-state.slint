@@ -262,7 +262,7 @@ export struct VideoPreviewConfig {
     show: bool,
 }
 
-export enum ActivePage { MainPage, ScreenViewPage, WlanPage, EthernetPage, UsbPage, SysInfoPage, LicensesPage, TailscalePage, RustDeskPage, NetworkSharingPage }
+export enum ActivePage { MainPage, ScreenViewPage, WlanPage, EthernetPage, UsbPage, SysInfoPage, LicensesPage, TailscalePage, RustDeskPage, NetworkSharingPage, AuthPage, AuthPasswordsPage }
 
 export enum WlanPage { SelectWlan, ConfirmWlan }
 
@@ -391,6 +391,48 @@ export struct ManualAuthState {
     request-id: int,
     client-ip: string,
     name: string,
+}
+
+// How web sign-in works (the auth_settings and auth_passwords_state
+// properties): the Authentication page. Approval and passwords both work
+// when both are on.
+export global AuthStatus {
+    // Every request is granted; approval and passwords cannot change
+    // meanwhile.
+    in property <bool> open-access;
+    // Sign-ins without a password wait for approval on this screen.
+    in property <bool> approval: true;
+    // Which tiers have a password (password sign-in is on with any).
+    in property <bool> read-only-password;
+    in property <bool> control-password;
+    in property <bool> full-password;
+    out property <bool> any-password: read-only-password || control-password || full-password;
+    // Approval goes off only with a password, else nobody could sign in.
+    out property <bool> approval-switchable: !open-access && (!approval || any-password);
+    // The last password stays while approval is off.
+    public pure function password-removable() -> bool {
+        return approval || (read-only-password ? 1 : 0) + (control-password ? 1 : 0) + (full-password ? 1 : 0) > 1;
+    }
+    // Summary for the page 2 row: the value, and a second line when both
+    // ways are on.
+    public pure function summary() -> string {
+        // Short: the row's name leaves little room ("开放访问" in zh).
+        if open-access { return @tr("Open"); }
+        if approval { return @tr("Approval"); }
+        return @tr("Password");
+    }
+    public pure function summary-extra() -> string {
+        if !open-access && approval && any-password { return @tr("+ Password"); }
+        return "";
+    }
+
+    // Tapped: true asks to confirm first (the window's confirm popup),
+    // false turns it off at once.
+    callback set-open-access(bool);
+    callback set-approval(bool);
+    // tier ("read_only" / "control" / "full"), password
+    callback set-password(string, string);
+    callback remove-password(string);
 }
 
 export global ManualAuthStatus {

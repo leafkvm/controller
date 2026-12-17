@@ -46,6 +46,8 @@ struct ServerCache {
     lease_expiry_usec: u64,
     jiggler: proto::Jiggler,
     timezone: Option<String>,
+    /// None until the server has sent it.
+    auth_settings: Option<proto::AuthSettings>,
 }
 
 static CACHE: LazyLock<Mutex<ServerCache>> = LazyLock::new(Default::default);
@@ -70,6 +72,9 @@ static WINDOW: OnceLock<Weak<AppWindow>> = OnceLock::new();
 /// the server side, so it's lost whenever the server restarts; we mirror
 /// the desired state here so we can re-push it on every (re)connect.
 static VIDEO_PREVIEW_SHOWN: AtomicBool = AtomicBool::new(false);
+/// The first-use note on access approval is up (or was dismissed) in this
+/// connection: not shown again until it is written as shown.
+static ACCESS_NOTE_SHOWN: AtomicBool = AtomicBool::new(false);
 
 pub struct UiHandler;
 
@@ -130,6 +135,15 @@ fn reset_server_state() {
         ui.invoke_hide_rustdesk_popup();
         ui.invoke_hide_manual_auth_popup();
         ui.invoke_hide_sharing_reconnect_popup();
+        ui.invoke_hide_open_access_confirm_popup();
+        ui.invoke_hide_access_note_popup();
+        ACCESS_NOTE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
+        let approval = ui.global::<AuthStatus>();
+        approval.set_open_access(false);
+        approval.set_approval(true);
+        approval.set_read_only_password(false);
+        approval.set_control_password(false);
+        approval.set_full_password(false);
 
         ui.global::<VideoStatus>().set_video(Default::default());
         ui.global::<UsbStatus>().set_usb(Default::default());
@@ -172,6 +186,7 @@ pub(crate) fn apply_runtime_status(status: RuntimeStatus) {
     backend.reset_screen_timeout();
     if status == RuntimeStatus::Ready {
         ui.global::<GlobalState>().set_page(ActivePage::MainPage);
+        show_access_note_once(&ui);
     } else {
         // The DRM video overlay and popup windows are outside page routing.
         // Dismiss them too when a system status takes over the display.
@@ -182,6 +197,10 @@ pub(crate) fn apply_runtime_status(status: RuntimeStatus) {
         ui.invoke_hide_rustdesk_popup();
         ui.invoke_hide_manual_auth_popup();
         ui.invoke_hide_sharing_reconnect_popup();
+        ui.invoke_hide_open_access_confirm_popup();
+        // Shown again after a reconnect (reset_server_state) unless it was
+        // dismissed.
+        ui.invoke_hide_access_note_popup();
     }
 }
 
@@ -448,6 +467,8 @@ fn handle_property(prop: Prop) {
             update_tailscale_default_cdn();
         }
         Prop::DisplaySettings(d) => apply_display_settings(d),
+        Prop::AuthSettings(a) => apply_auth_settings(a),
+        Prop::AuthPasswordsState(p) => apply_auth_passwords(p),
         Prop::SystemStaticInfo(i) => {
             CACHE.lock().unwrap().static_info = i;
             rebuild_info_list();
@@ -1723,10 +1744,81 @@ fn show_manual_auth(request: proto::ManualAuthRequested) {
             client_ip: request.client_ip.into(),
             name: SharedString::from(request.name),
         });
-        global.set_selected_tier("full".into());
+        // What the client asked for, else full; the person picks.
+        let tier = match request.requested_tier.as_str() {
+            "" => "full",
+            asked => asked,
+        };
+        global.set_selected_tier(tier.into());
         window.invoke_show_manual_auth_popup();
     })
     .unwrap();
+}
+
+// ---- Access approval ------------------------------------------------------
+
+/// The auth_settings property: the Authentication page, and the first-use
+/// note.
+fn apply_auth_settings(approval: proto::AuthSettings) {
+    CACHE.lock().unwrap().auth_settings = Some(approval);
+    slint::invoke_from_event_loop(move || {
+        let Some(ui) = WINDOW.get().and_then(|w| w.upgrade()) else {
+            return;
+        };
+        let status = ui.global::<AuthStatus>();
+        status.set_open_access(approval.open_access);
+        status.set_approval(!approval.approval_off);
+        if approval.open_access {
+            // Turned on (from the web too): nothing left to confirm or note.
+            ui.invoke_hide_open_access_confirm_popup();
+            ui.invoke_hide_access_note_popup();
+        }
+        show_access_note_once(&ui);
+    })
+    .unwrap();
+}
+
+/// Which tiers have a password (the Passwords page; what approval and
+/// removal allow).
+fn apply_auth_passwords(state: proto::AuthPasswordsState) {
+    slint::invoke_from_event_loop(move || {
+        let Some(ui) = WINDOW.get().and_then(|w| w.upgrade()) else {
+            return;
+        };
+        let has = |tier: &str| state.tiers_with_password.iter().any(|t| t == tier);
+        let status = ui.global::<AuthStatus>();
+        status.set_read_only_password(has("read_only"));
+        status.set_control_password(has("control"));
+        status.set_full_password(has("full"));
+    })
+    .unwrap();
+}
+
+/// The first-use note: web access waits for approval here, and the
+/// Authentication page (page 2) changes that. Shown once on a ready screen, while approval is needed
+/// and until it is dismissed (recorded in auth_settings).
+fn show_access_note_once(ui: &AppWindow) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let Some(approval) = CACHE.lock().unwrap().auth_settings else {
+        return; // not known yet
+    };
+    if approval.open_access || approval.first_use_note_shown || ACCESS_NOTE_SHOWN.load(Relaxed) {
+        return;
+    }
+    if ui.invoke_show_access_note_popup() {
+        ACCESS_NOTE_SHOWN.store(true, Relaxed);
+    }
+}
+
+/// Writes auth_settings, changing what `edit` changes on the last value
+/// the server sent (set_property replaces the whole message).
+fn write_auth_settings(edit: impl FnOnce(&mut proto::AuthSettings)) {
+    let Some(mut approval) = CACHE.lock().unwrap().auth_settings else {
+        warn!("access approval: not known yet, not written");
+        return;
+    };
+    edit(&mut approval);
+    api::set_property(Prop::AuthSettings(approval));
 }
 
 /// The client stopped waiting (browser closed): withdraw its dialog.
@@ -2328,6 +2420,30 @@ pub fn run_app(control_socket: Option<PathBuf>) -> eyre::Result<()> {
         let request_id = window.global::<ManualAuthStatus>().get_pending().request_id;
         api::manual_auth_decision(request_id as u32, approve, tier.into());
     });
+
+    let auth = ui.global::<AuthStatus>();
+    auth.on_set_open_access(|on| {
+        if on {
+            if let Some(window) = WINDOW.get().and_then(|w| w.upgrade()) {
+                window.invoke_show_open_access_confirm_popup();
+            }
+        } else {
+            write_auth_settings(|a| a.open_access = false);
+        }
+    });
+    // Turning it on also answers the first-use note.
+    ui.on_open_access_confirmed(|| {
+        write_auth_settings(|a| {
+            a.open_access = true;
+            a.first_use_note_shown = true;
+        })
+    });
+    ui.on_access_note_dismissed(|| write_auth_settings(|a| a.first_use_note_shown = true));
+    auth.on_set_approval(|on| write_auth_settings(|a| a.approval_off = !on));
+    auth.on_set_password(|tier, password| {
+        api::set_auth_password(tier.into(), Some(password.into()))
+    });
+    auth.on_remove_password(|tier| api::set_auth_password(tier.into(), None));
 
     tokio::spawn(async move {
         let backend_proxy = BACKEND_PROXY.get().unwrap();

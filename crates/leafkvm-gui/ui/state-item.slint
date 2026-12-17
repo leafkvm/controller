@@ -14,17 +14,21 @@ export component StateItem {
     in property<string> placeholder;
     // Tapping opens a page: a gray chevron after the value says so.
     in property<bool> has-page: false;
+    // Off: dimmed, and taps do nothing.
+    in property<bool> enabled: true;
     property<length> value-font-size: 17px;
     property<length> value-min-font-size: 12px;
     property<length> value-wrap-font-size: 12px;
     callback clicked;
 
     TouchArea {
+        enabled: root.enabled;
         clicked => { clicked() ; }
 
         Rectangle {
             border-radius: 5px;
             background: parent.pressed ? #555555 : transparent;
+            opacity: root.enabled ? 1 : 0.4;
 
             HorizontalLayout {
                 padding-left: 9px;

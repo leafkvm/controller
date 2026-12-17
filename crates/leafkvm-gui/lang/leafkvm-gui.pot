@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: leafkvm-gui VERSION\n"
-"POT-Creation-Date: 2026-11-25 08:29+0000\n"
+"POT-Creation-Date: 2026-12-17 07:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12,85 +12,259 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/leafkvm-gui/ui/app-window.slint:110
-#: crates/leafkvm-gui/ui/app-window.slint:110
+#: crates/leafkvm-gui/ui/app-window.slint:113
+#: crates/leafkvm-gui/ui/app-window.slint:113
 msgctxt "AppWindow"
 msgid "Continue holding\nfor loader mode...\n{}s"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:112
+#: crates/leafkvm-gui/ui/app-window.slint:115
 msgctxt "AppWindow"
 msgid "Release for loader mode\n\nHold to reset default... {}s"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:114
+#: crates/leafkvm-gui/ui/app-window.slint:117
 msgctxt "AppWindow"
 msgid "Factory reset will start in {}s\nTap to cancel"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:161
+#: crates/leafkvm-gui/ui/app-window.slint:164
 msgctxt "AppWindow"
 msgid "Incoming RustDesk Connection"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:194
+#: crates/leafkvm-gui/ui/app-window.slint:197
 msgctxt "AppWindow"
 msgid "Accept"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:203
+#: crates/leafkvm-gui/ui/app-window.slint:206
+#: crates/leafkvm-gui/ui/app-window.slint:206
 msgctxt "AppWindow"
 msgid "Cancel"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:241
+#: crates/leafkvm-gui/ui/app-window.slint:244
 msgctxt "AppWindow"
 msgid "Access Request"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:250
+#: crates/leafkvm-gui/ui/app-window.slint:253
 msgctxt "AppWindow"
 msgid "(unnamed)"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:268
+#: crates/leafkvm-gui/ui/app-window.slint:271
 msgctxt "AppWindow"
 msgid "View"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:269
+#: crates/leafkvm-gui/ui/app-window.slint:272
 msgctxt "AppWindow"
 msgid "Control"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:270
+#: crates/leafkvm-gui/ui/app-window.slint:273
 msgctxt "AppWindow"
 msgid "Full"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:315
+#: crates/leafkvm-gui/ui/app-window.slint:318
 msgctxt "AppWindow"
 msgid "Swipe to allow"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:324
+#: crates/leafkvm-gui/ui/app-window.slint:327
 msgctxt "AppWindow"
 msgid "Reject"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:359
+#: crates/leafkvm-gui/ui/app-window.slint:362
 msgctxt "AppWindow"
 msgid "Network Sharing"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:366
+#: crates/leafkvm-gui/ui/app-window.slint:369
 msgctxt "AppWindow"
 msgid "You may need to reconnect to the hotspot to access the network."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:377
+#: crates/leafkvm-gui/ui/app-window.slint:380
+#: crates/leafkvm-gui/ui/app-window.slint:380
 msgctxt "AppWindow"
 msgid "OK"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:417
+msgctxt "AppWindow"
+msgid "Open Access"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:424
+msgctxt "AppWindow"
+msgid ""
+"Anyone who can reach this device on the network will get access without a "
+"password or approval on this screen. Turning it off signs them out again."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:436
+msgctxt "AppWindow"
+msgid "Turn on"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:481
+msgctxt "AppWindow"
+msgid "Access Approval"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/app-window.slint:488
+msgctxt "AppWindow"
+msgid ""
+"Web access needs your approval on this screen. To change how web sign-in "
+"works, open Authentication on page 2."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:53
+msgctxt "AuthPage"
+msgid "Authentication"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:64
+msgctxt "AuthPage"
+msgid "Open Access"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:73
+msgctxt "AuthPage"
+msgid "Approval"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:86
+msgctxt "AuthPage"
+msgid "Passwords"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:88
+msgctxt "AuthPage"
+msgid "Set"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:88
+msgctxt "AuthPage"
+msgid "None"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:99
+msgctxt "AuthPage"
+msgid ""
+"Anyone on the network can sign in from the web, without a password or "
+"approval. Turning this off signs all of them out."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:101
+msgctxt "AuthPage"
+msgid ""
+"Web sign-in works either way: your approval here (you pick the tier), or a "
+"tier's password (signs in at once with that tier)."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:103
+msgctxt "AuthPage"
+msgid ""
+"Every web sign-in waits for your approval here, where you pick the tier. Set "
+"a password to also sign in with it."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:104
+msgctxt "AuthPage"
+msgid ""
+"Only passwords sign in from the web, each with its own tier. Turn approval "
+"on to also approve sign-ins here."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:120
+msgctxt "PasswordRow"
+msgid "Set"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:120
+msgctxt "PasswordRow"
+msgid "Not set"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:147
+msgctxt "AuthPasswordsPage"
+msgid "Passwords"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:158
+msgctxt "AuthPasswordsPage"
+msgid "Full"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:165
+msgctxt "AuthPasswordsPage"
+msgid "Control"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:172
+msgctxt "AuthPasswordsPage"
+msgid "View"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:180
+msgctxt "AuthPasswordsPage"
+msgid "A password signs in at once, with its own tier only."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:207
+msgctxt "AuthPasswordsPage"
+msgid "{} password"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:215
+msgctxt "AuthPasswordsPage"
+msgid "The last password stays while approval is off."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:227
+msgctxt "AuthPasswordsPage"
+msgid "Cancel"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:231
+msgctxt "AuthPasswordsPage"
+msgid "Remove"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:239
+msgctxt "AuthPasswordsPage"
+msgid "Change"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:252
+msgctxt "AuthPasswordsPage"
+msgid "Remove the {} password?"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:254
+msgctxt "AuthPasswordsPage"
+msgid "Signing in with it stops; approval here still works."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:255
+msgctxt "AuthPasswordsPage"
+msgid "This tier can then not be used from the web."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:262
+msgctxt "AuthPasswordsPage"
+msgid "New password"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:264
+msgctxt "AuthPasswordsPage"
+msgid "Enter a password"
 msgstr ""
 
 #: crates/leafkvm-gui/ui/backend-disconnected.slint:20
@@ -531,22 +705,43 @@ msgctxt "RemoteAccessStatus"
 msgid "Unknown"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:487
+#. Short: the row's name leaves little room ("开放访问" in zh).
+#: crates/leafkvm-gui/ui/global-state.slint:420
+msgctxt "AuthStatus"
+msgid "Open"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:421
+msgctxt "AuthStatus"
+msgid "Approval"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:422
+msgctxt "AuthStatus"
+msgid "Password"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:425
+msgctxt "AuthStatus"
+msgid "+ Password"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:529
 msgctxt "MacroStatus"
 msgid "Failed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:488
+#: crates/leafkvm-gui/ui/global-state.slint:530
 msgctxt "MacroStatus"
 msgid "Paused"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:489
+#: crates/leafkvm-gui/ui/global-state.slint:531
 msgctxt "MacroStatus"
 msgid "Running"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:490
+#: crates/leafkvm-gui/ui/global-state.slint:532
 msgctxt "MacroStatus"
 msgid "Completed"
 msgstr ""
@@ -722,7 +917,12 @@ msgctxt "MainViewTab2"
 msgid "Bridge"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/main-view-tab-2.slint:139
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:104
+msgctxt "MainViewTab2"
+msgid "Authentication"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:158
 msgctxt "MainViewTab2"
 msgid "More connectivity coming soon!"
 msgstr ""
@@ -1428,122 +1628,122 @@ msgctxt "TouchTestWindow"
 msgid "Pinch to zoom  •  Rotate with two fingers"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:219
+#: crates/leafkvm-gui/ui/usb-page.slint:173
 msgctxt "UsbPage"
 msgid "USB"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:233
+#: crates/leafkvm-gui/ui/usb-page.slint:187
 msgctxt "UsbPage"
 msgid "Keyboard"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:241
-#: crates/leafkvm-gui/ui/usb-page.slint:241
+#: crates/leafkvm-gui/ui/usb-page.slint:195
+#: crates/leafkvm-gui/ui/usb-page.slint:195
 msgctxt "UsbPage"
 msgid "Mouse"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:243
+#: crates/leafkvm-gui/ui/usb-page.slint:197
 msgctxt "UsbPage"
 msgid "Absolute + Relative"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:244
+#: crates/leafkvm-gui/ui/usb-page.slint:198
 msgctxt "UsbPage"
 msgid "Absolute"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:245
+#: crates/leafkvm-gui/ui/usb-page.slint:199
 msgctxt "UsbPage"
 msgid "Relative"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:245
-#: crates/leafkvm-gui/ui/usb-page.slint:245
+#: crates/leafkvm-gui/ui/usb-page.slint:199
+#: crates/leafkvm-gui/ui/usb-page.slint:199
 msgctxt "UsbPage"
 msgid "Off"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:252
-#: crates/leafkvm-gui/ui/usb-page.slint:252
+#: crates/leafkvm-gui/ui/usb-page.slint:206
+#: crates/leafkvm-gui/ui/usb-page.slint:206
 msgctxt "UsbPage"
 msgid "Virtual Media"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:255
-#: crates/leafkvm-gui/ui/usb-page.slint:255
+#: crates/leafkvm-gui/ui/usb-page.slint:209
+#: crates/leafkvm-gui/ui/usb-page.slint:209
 msgctxt "UsbPage"
 msgid "Ejecting…"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:256
+#: crates/leafkvm-gui/ui/usb-page.slint:210
 msgctxt "UsbPage"
 msgid "Mounted"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:256
+#: crates/leafkvm-gui/ui/usb-page.slint:210
 msgctxt "UsbPage"
 msgid "No image"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:274
-#: crates/leafkvm-gui/ui/usb-page.slint:274
+#: crates/leafkvm-gui/ui/usb-page.slint:228
+#: crates/leafkvm-gui/ui/usb-page.slint:228
 msgctxt "UsbPage"
 msgid "Changing a USB function briefly disconnects the virtual media."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:295
+#: crates/leafkvm-gui/ui/usb-page.slint:249
 msgctxt "UsbPage"
 msgid "Absolute Mouse"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:302
+#: crates/leafkvm-gui/ui/usb-page.slint:256
 msgctxt "UsbPage"
 msgid "Relative Mouse"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:309
+#: crates/leafkvm-gui/ui/usb-page.slint:263
 msgctxt "UsbPage"
 msgid "Mouse Jiggler"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:394
+#: crates/leafkvm-gui/ui/usb-page.slint:348
 msgctxt "UsbPage"
 msgid "Mass Storage"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:401
+#: crates/leafkvm-gui/ui/usb-page.slint:355
 msgctxt "UsbPage"
 msgid "Mounting images from this screen is not supported on this device."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:405
+#: crates/leafkvm-gui/ui/usb-page.slint:359
 msgctxt "UsbPage"
 msgid "Turn on Mass Storage to mount an image."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:412
+#: crates/leafkvm-gui/ui/usb-page.slint:366
 msgctxt "UsbPage"
 msgid "Current Mounted"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:428
+#: crates/leafkvm-gui/ui/usb-page.slint:382
 msgctxt "UsbPage"
 msgid "Available Medias"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:468
+#: crates/leafkvm-gui/ui/usb-page.slint:422
 msgctxt "UsbPage"
 msgid "Replace Image?"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:468
+#: crates/leafkvm-gui/ui/usb-page.slint:422
 msgctxt "UsbPage"
 msgid "Mount Image?"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/usb-page.slint:492
+#: crates/leafkvm-gui/ui/usb-page.slint:446
 msgctxt "UsbPage"
 msgid "Ejects {}"
 msgstr ""

@@ -8,15 +8,23 @@ export interface AuthResult {
   tier: string;
 }
 
-/** GET /api/status: what a browser may know before it has a token.
- * `passwordAuth` is false until a password is configured (fresh device);
- * `manualAuth` is false while no on-screen GUI is connected to approve;
+/** GET /api/status: what a browser may know before it has a token. A
+ * device signs in by approval on its screen, by password, or either of the
+ * two, unless Open Access lets everyone in:
+ * `openAccess`: every request is granted at once;
+ * `approval`: sign-ins can be approved on the device screen (/api/auth/manual);
+ * `passwordAuth`: some tier has a password to sign in with (/api/auth/password);
+ * `manualAuth`: a request without a password can succeed now (Open Access,
+ * or approval with the screen connected);
+ * (`openAccess` and `approval` are absent from older devices;)
  * `language` is the device's configured UI language, null when it is set
  * to "auto" and the browser's own detection should stand. */
 export interface DeviceStatus {
   ok: boolean;
   passwordAuth: boolean;
   manualAuth: boolean;
+  openAccess?: boolean;
+  approval?: boolean;
   language: string | null;
   httpsEnabled: boolean;
 }
@@ -64,6 +72,8 @@ async function postJson(url: string, body: unknown, signal?: AbortSignal): Promi
   return (await response.json()) as AuthResult;
 }
 
+import type { TierName } from "@/lib/accessTiers";
+
 import { RpcError } from "./errors";
 import { httpUrl } from "./transport";
 
@@ -75,17 +85,31 @@ export async function deviceStatus(baseUrl: string, signal?: AbortSignal): Promi
   return (await response.json()) as DeviceStatus;
 }
 
-/** POST /api/auth/password: password -> persistent token. */
-export function passwordAuth(baseUrl: string, password: string, name: string): Promise<AuthResult> {
-  return postJson(httpUrl(baseUrl, "/api/auth/password"), { password, name });
+/** POST /api/auth/password: password -> persistent token, for the tier the
+ * password belongs to, at once (with or without approval on). */
+export function passwordAuth(
+  baseUrl: string,
+  password: string,
+  name: string,
+  signal?: AbortSignal,
+): Promise<AuthResult> {
+  return postJson(httpUrl(baseUrl, "/api/auth/password"), { password, name }, signal);
 }
 
 /** POST /api/auth/manual: parks until the person at the device approves or
- * rejects the on-screen dialog. Abort the signal to withdraw the dialog. */
+ * rejects the on-screen dialog (where `tier`, the tier asked for, is
+ * preselected). Abort the signal to withdraw the dialog. With Open Access
+ * on, the device grants it at once: `tier`, or full without one. Refused
+ * while approval is off. */
 export function manualAuth(
   baseUrl: string,
   name: string,
   signal?: AbortSignal,
+  tier?: TierName,
 ): Promise<AuthResult> {
-  return postJson(httpUrl(baseUrl, "/api/auth/manual"), { name }, signal);
+  return postJson(
+    httpUrl(baseUrl, "/api/auth/manual"),
+    tier === undefined ? { name } : { name, tier },
+    signal,
+  );
 }

@@ -234,8 +234,8 @@ pub async fn handle(
         },
         Req::ManualAuthDecision(r) => {
             let decision = if r.approve {
-                // The client never asks for a tier; approving without
-                // naming one has no fallback to reach for.
+                // The screen names the tier it grants; approving without
+                // one has no fallback to reach for.
                 match r.tier.parse() {
                     Ok(tier) => crate::auth::manual_auth::Decision::Approved(tier),
                     Err(_) => {
@@ -272,10 +272,10 @@ pub async fn handle(
                 );
             };
             match r.password {
-                None => {
-                    crate::auth::delete_password(tier);
-                    ok(id)
-                }
+                None => match crate::auth::delete_password(tier) {
+                    Ok(()) => ok(id),
+                    Err(e) => error(id, Code::InvalidArgument, "password not removed", e.0),
+                },
                 Some(password) if password.is_empty() => error(
                     id,
                     Code::InvalidArgument,
@@ -290,7 +290,8 @@ pub async fn handle(
                     })
                     .await;
                     match hashed {
-                        Ok(Ok(())) => ok(id),
+                        Ok(Ok(Ok(()))) => ok(id),
+                        Ok(Ok(Err(e))) => error(id, Code::InvalidArgument, "password not set", e.0),
                         Ok(Err(e)) => failed(id, "failed to set the password", &e),
                         Err(e) => error(
                             id,

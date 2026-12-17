@@ -75,7 +75,7 @@ export function KvmClientProvider({
   useEffect(() => setDownloadCookie(token), [token]);
   const [attempt, setAttempt] = useState(0);
   const [manualApprovalPending, setManualApprovalPending] = useState(false);
-  const manualAbort = useRef<AbortController | null>(null);
+  const pendingAuth = useRef<AbortController | null>(null);
   /** Consecutive failures since the last successful connect. */
   const failures = useRef(0);
   const previousTransport = useRef(transport);
@@ -316,22 +316,28 @@ export function KvmClientProvider({
 
   const authenticateWithPassword = useCallback(
     async (password: string) => {
+      pendingAuth.current?.abort();
+      const controller = new AbortController();
+      pendingAuth.current = controller;
       try {
-        const result = await passwordAuth(baseUrl, password, CLIENT_NAME);
+        const result = await passwordAuth(baseUrl, password, CLIENT_NAME, controller.signal);
         applyToken(result.token, result.tier);
         return null;
       } catch (e) {
+        if (controller.signal.aborted) return null;
         if (e instanceof AuthRateLimitError) return e;
         return e instanceof Error ? e.message : String(e);
+      } finally {
+        if (pendingAuth.current === controller) pendingAuth.current = null;
       }
     },
     [baseUrl, applyToken],
   );
 
   const requestManualApproval = useCallback(async () => {
-    manualAbort.current?.abort();
+    pendingAuth.current?.abort();
     const controller = new AbortController();
-    manualAbort.current = controller;
+    pendingAuth.current = controller;
     setManualApprovalPending(true);
     try {
       const result = await manualAuth(baseUrl, CLIENT_NAME, controller.signal);
@@ -342,14 +348,14 @@ export function KvmClientProvider({
       if (e instanceof AuthRateLimitError) return e;
       return e instanceof Error ? e.message : String(e);
     } finally {
-      if (manualAbort.current === controller) manualAbort.current = null;
+      if (pendingAuth.current === controller) pendingAuth.current = null;
       setManualApprovalPending(false);
     }
   }, [baseUrl, applyToken]);
 
-  const cancelManualApproval = useCallback(() => {
-    manualAbort.current?.abort();
-    manualAbort.current = null;
+  const cancelSignIn = useCallback(() => {
+    pendingAuth.current?.abort();
+    pendingAuth.current = null;
     setManualApprovalPending(false);
   }, []);
 
@@ -364,7 +370,7 @@ export function KvmClientProvider({
       retry,
       authenticateWithPassword,
       requestManualApproval,
-      cancelManualApproval,
+      cancelSignIn,
       manualApprovalPending,
     }),
     [
@@ -376,7 +382,7 @@ export function KvmClientProvider({
       retry,
       authenticateWithPassword,
       requestManualApproval,
-      cancelManualApproval,
+      cancelSignIn,
       manualApprovalPending,
     ],
   );

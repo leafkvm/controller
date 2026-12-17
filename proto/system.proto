@@ -198,12 +198,34 @@ message GuiScreenshotRequested {
 // Manual token grant (POST /api/auth/manual <-> local on-screen GUI)
 // ---------------------------------------------------------------------------
 
+// How web sign-in gets an access token, with the per-tier passwords of
+// AuthPasswordsState. With open access every request is granted.
+// Otherwise either way that is on works, like a phone's unlock methods:
+// approval (POST /api/auth/manual waits for a person at the device screen,
+// who picks the tier) and passwords (POST /api/auth/password grants the
+// tier whose password it is, at once; on while any tier has one).
+message AuthSettings {
+    // Grant every request at once, with the tier it asks for (full when it
+    // names none). Approval and the passwords cannot change meanwhile.
+    bool open_access = 1;
+    // The device screen has shown its first-use note about approval (set
+    // by the on-screen GUI once the note is dismissed).
+    bool first_use_note_shown = 2;
+    // Approval on the device screen turned off (default: on). Refused
+    // while no tier has a password: nobody could sign in from the web.
+    bool approval_off = 3;
+}
+
 // Delivered only to the local GUI session when a remote client requests
 // interactive approval.
 message ManualAuthRequested {
     uint32 request_id = 1;
     string client_ip = 2;
     string name = 3;
+    // The tier the client asked for ("read_only", "control" or "full");
+    // empty when it asked for none. The person at the screen may grant
+    // another.
+    string requested_tier = 4;
 }
 
 // Delivered only to the local GUI session when the waiting client disconnects.
