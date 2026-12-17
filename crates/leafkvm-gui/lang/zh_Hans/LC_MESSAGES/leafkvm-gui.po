@@ -1378,3 +1378,151 @@ msgstr "开源许可"
 msgctxt "StartingPage"
 msgid "System is starting..."
 msgstr "系统正在启动..."
+
+msgctxt "AppWindow"
+msgid "Turn on"
+msgstr "开启"
+
+msgctxt "AppWindow"
+msgid "Access Approval"
+msgstr "访问批准"
+
+msgctxt "AppWindow"
+msgid "Web access needs your approval on this screen. To change how web sign-in works, open Authentication on page 2."
+msgstr "网页访问需要在此屏幕上批准。如需更改网页登录方式，请打开第 2 页的“身份验证”。"
+
+msgctxt "AuthPage"
+msgid "Authentication"
+msgstr "身份验证"
+
+msgctxt "AuthPage"
+msgid "Approval"
+msgstr "屏幕批准"
+
+msgctxt "AuthPage"
+msgid "Passwords"
+msgstr "密码"
+
+msgctxt "AuthPage"
+msgid "Set"
+msgstr "已设置"
+
+msgctxt "AuthPage"
+msgid "None"
+msgstr "无"
+
+msgctxt "PasswordRow"
+msgid "Set"
+msgstr "已设置"
+
+msgctxt "PasswordRow"
+msgid "Not set"
+msgstr "未设置"
+
+msgctxt "AuthPasswordsPage"
+msgid "Passwords"
+msgstr "密码"
+
+msgctxt "AuthPasswordsPage"
+msgid "Full"
+msgstr "管理员"
+
+msgctxt "AuthPasswordsPage"
+msgid "Control"
+msgstr "控制"
+
+msgctxt "AuthPasswordsPage"
+msgid "View"
+msgstr "仅查看"
+
+msgctxt "AuthPasswordsPage"
+msgid "{} password"
+msgstr "{}密码"
+
+msgctxt "AuthPasswordsPage"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "AuthPasswordsPage"
+msgid "Remove"
+msgstr "移除"
+
+msgctxt "AuthPasswordsPage"
+msgid "Change"
+msgstr "修改"
+
+msgctxt "AuthPasswordsPage"
+msgid "Remove the {} password?"
+msgstr "移除{}密码？"
+
+msgctxt "AuthPasswordsPage"
+msgid "This tier can then not be used from the web."
+msgstr "移除后，此权限级别将无法从网页使用。"
+
+msgctxt "AuthPasswordsPage"
+msgid "New password"
+msgstr "新密码"
+
+msgctxt "AuthPasswordsPage"
+msgid "Enter a password"
+msgstr "请输入密码"
+
+msgctxt "MainViewTab2"
+msgid "Authentication"
+msgstr "身份验证"
+
+msgctxt "AppWindow"
+msgid "Open Access"
+msgstr "开放访问"
+
+msgctxt "AuthPage"
+msgid "Open Access"
+msgstr "开放访问"
+
+msgctxt "AuthStatus"
+msgid "Password"
+msgstr "密码"
+
+msgctxt "AuthStatus"
+msgid "Approval"
+msgstr "屏幕批准"
+
+msgctxt "AuthStatus"
+msgid "Open"
+msgstr "开放访问"
+
+msgctxt "AuthPage"
+msgid "Web sign-in works either way: your approval here (you pick the tier), or a tier's password (signs in at once with that tier)."
+msgstr "网页登录两种方式任选其一：在此屏幕批准（由你选择权限级别），或输入某个级别的密码（直接以该级别登录）。"
+
+msgctxt "AuthPage"
+msgid "Every web sign-in waits for your approval here, where you pick the tier. Set a password to also sign in with it."
+msgstr "每次网页登录都需在此批准，并由你选择权限级别。设置密码后也可以用密码登录。"
+
+msgctxt "AuthPage"
+msgid "Only passwords sign in from the web, each with its own tier. Turn approval on to also approve sign-ins here."
+msgstr "只能用密码从网页登录，每个密码对应自己的权限级别。开启屏幕批准后也可以在此批准登录。"
+
+msgctxt "AuthPasswordsPage"
+msgid "A password signs in at once, with its own tier only."
+msgstr "密码直接登录，只能获得其对应的权限级别。"
+
+msgctxt "AuthPasswordsPage"
+msgid "The last password stays while approval is off."
+msgstr "关闭屏幕批准时，不能移除最后一个密码。"
+
+msgctxt "AuthPasswordsPage"
+msgid "Signing in with it stops; approval here still works."
+msgstr "移除后不能再用它登录，屏幕批准仍可使用。"
+
+msgctxt "AuthStatus"
+msgid "+ Password"
+msgstr "+ 密码"
+
+msgctxt "AppWindow"
+msgid "Anyone who can reach this device on the network will get access without a password or approval on this screen. Turning it off signs them out again."
+msgstr "开启后，网络中任何能连到本设备的人都无需密码，也无需在此屏幕上批准即可访问。关闭时会将他们全部登出。"
+
+msgctxt "AuthPage"
+msgid "Anyone on the network can sign in from the web, without a password or approval. Turning this off signs all of them out."
+msgstr "网络中任何人都无需密码或批准即可从网页登录。关闭后，这些登录会全部失效。"

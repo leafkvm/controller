@@ -1378,3 +1378,151 @@ msgstr "2.4GHz / 5GHz"
 msgctxt "WlanPage"
 msgid "N/A"
 msgstr "N/A"
+
+msgctxt "AppWindow"
+msgid "Turn on"
+msgstr "Turn on"
+
+msgctxt "AppWindow"
+msgid "Access Approval"
+msgstr "Access Approval"
+
+msgctxt "AppWindow"
+msgid "Web access needs your approval on this screen. To change how web sign-in works, open Authentication on page 2."
+msgstr "Web access needs your approval on this screen. To change how web sign-in works, open Authentication on page 2."
+
+msgctxt "AuthPage"
+msgid "Authentication"
+msgstr "Authentication"
+
+msgctxt "AuthPage"
+msgid "Approval"
+msgstr "Approval"
+
+msgctxt "AuthPage"
+msgid "Passwords"
+msgstr "Passwords"
+
+msgctxt "AuthPage"
+msgid "Set"
+msgstr "Set"
+
+msgctxt "AuthPage"
+msgid "None"
+msgstr "None"
+
+msgctxt "PasswordRow"
+msgid "Set"
+msgstr "Set"
+
+msgctxt "PasswordRow"
+msgid "Not set"
+msgstr "Not set"
+
+msgctxt "AuthPasswordsPage"
+msgid "Passwords"
+msgstr "Passwords"
+
+msgctxt "AuthPasswordsPage"
+msgid "Full"
+msgstr "Full"
+
+msgctxt "AuthPasswordsPage"
+msgid "Control"
+msgstr "Control"
+
+msgctxt "AuthPasswordsPage"
+msgid "View"
+msgstr "View"
+
+msgctxt "AuthPasswordsPage"
+msgid "{} password"
+msgstr "{} password"
+
+msgctxt "AuthPasswordsPage"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "AuthPasswordsPage"
+msgid "Remove"
+msgstr "Remove"
+
+msgctxt "AuthPasswordsPage"
+msgid "Change"
+msgstr "Change"
+
+msgctxt "AuthPasswordsPage"
+msgid "Remove the {} password?"
+msgstr "Remove the {} password?"
+
+msgctxt "AuthPasswordsPage"
+msgid "This tier can then not be used from the web."
+msgstr "This tier can then not be used from the web."
+
+msgctxt "AuthPasswordsPage"
+msgid "New password"
+msgstr "New password"
+
+msgctxt "AuthPasswordsPage"
+msgid "Enter a password"
+msgstr "Enter a password"
+
+msgctxt "MainViewTab2"
+msgid "Authentication"
+msgstr "Authentication"
+
+msgctxt "AppWindow"
+msgid "Open Access"
+msgstr "Open Access"
+
+msgctxt "AuthPage"
+msgid "Open Access"
+msgstr "Open Access"
+
+msgctxt "AuthStatus"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "AuthStatus"
+msgid "Approval"
+msgstr "Approval"
+
+msgctxt "AuthStatus"
+msgid "Open"
+msgstr "Open"
+
+msgctxt "AuthPage"
+msgid "Web sign-in works either way: your approval here (you pick the tier), or a tier's password (signs in at once with that tier)."
+msgstr "Web sign-in works either way: your approval here (you pick the tier), or a tier's password (signs in at once with that tier)."
+
+msgctxt "AuthPage"
+msgid "Every web sign-in waits for your approval here, where you pick the tier. Set a password to also sign in with it."
+msgstr "Every web sign-in waits for your approval here, where you pick the tier. Set a password to also sign in with it."
+
+msgctxt "AuthPage"
+msgid "Only passwords sign in from the web, each with its own tier. Turn approval on to also approve sign-ins here."
+msgstr "Only passwords sign in from the web, each with its own tier. Turn approval on to also approve sign-ins here."
+
+msgctxt "AuthPasswordsPage"
+msgid "A password signs in at once, with its own tier only."
+msgstr "A password signs in at once, with its own tier only."
+
+msgctxt "AuthPasswordsPage"
+msgid "The last password stays while approval is off."
+msgstr "The last password stays while approval is off."
+
+msgctxt "AuthPasswordsPage"
+msgid "Signing in with it stops; approval here still works."
+msgstr "Signing in with it stops; approval here still works."
+
+msgctxt "AuthStatus"
+msgid "+ Password"
+msgstr "+ Password"
+
+msgctxt "AppWindow"
+msgid "Anyone who can reach this device on the network will get access without a password or approval on this screen. Turning it off signs them out again."
+msgstr "Anyone who can reach this device on the network will get access without a password or approval on this screen. Turning it off signs them out again."
+
+msgctxt "AuthPage"
+msgid "Anyone on the network can sign in from the web, without a password or approval. Turning this off signs all of them out."
+msgstr "Anyone on the network can sign in from the web, without a password or approval. Turning this off signs all of them out."

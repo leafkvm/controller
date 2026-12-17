@@ -6,53 +6,7 @@ import { GlobalState, ActivePage, UsbMediaFile, UsbPage, UsbStatus, UsbMediaForm
 import { Separator, StateItem } from "state-item.slint";
 import { TextEditPopup, ChoicePopup } from "editor-popup.slint";
 import { LoadingSpinner } from "loading-spinner.slint";
-import { ToggleSwitch } from "toggle-switch.slint";
-
-// A row in the main page's layout (StateItem: icon, name) with a switch
-// in place of the value; the whole row toggles. `checked` follows the
-// property the switch shows, so a refused change springs back when the
-// server re-pushes it.
-component ToggleRow {
-  in property <image> icon;
-  in property <string> name;
-  in property <bool> checked;
-  callback toggled(bool);
-
-  height: 40px;
-  ta := TouchArea {
-    clicked => { root.toggled(!root.checked); }
-  }
-  Rectangle {
-    border-radius: 5px;
-    background: ta.pressed ? #555555 : transparent;
-  }
-  HorizontalLayout {
-    padding-left: 9px;
-    padding-right: 9px;
-    spacing: 10px;
-    VerticalLayout {
-      alignment: center;
-      Image {
-        width: 24px;
-        height: 24px;
-        source: root.icon;
-        image-fit: preserve;
-      }
-    }
-    Text {
-      horizontal-stretch: 1;
-      text: root.name;
-      font-size: 20px;
-      vertical-alignment: center;
-      overflow: elide;
-      color: white;
-    }
-    VerticalLayout {
-      alignment: center;
-      ToggleSwitch { checked: root.checked; }
-    }
-  }
-}
+import { ToggleRow } from "toggle-switch.slint";
 
 // Grey explanatory text under the rows.
 component Note inherits Text {

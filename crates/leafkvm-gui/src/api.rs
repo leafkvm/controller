@@ -325,6 +325,14 @@ pub fn manual_auth_decision(request_id: u32, approve: bool, tier: String) {
     );
 }
 
+/// Sets (`Some`) or removes (`None`) a tier's login password.
+pub fn set_auth_password(tier: String, password: Option<String>) {
+    act(
+        "set_auth_password",
+        Req::SetAuthPassword(proto::SetAuthPasswordRequest { tier, password }),
+    );
+}
+
 /// Points the preview pipeline at our video socket; `None` disables the
 /// preview output.
 pub fn set_video_socket(path: Option<String>) {
