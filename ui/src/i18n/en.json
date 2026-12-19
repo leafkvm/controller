@@ -201,7 +201,8 @@
         "NoSignInPossible": "Nobody can sign in from here right now.",
         "OpenAccessDescription": "This device lets anyone on its network sign in without a password or approval.",
         "ApprovalDescription": "Sign-ins to this device are approved by the person at its screen.",
-        "ScreenUnavailable": "Sign-ins to this device are approved on its screen, which is not available right now."
+        "ScreenUnavailable": "Sign-ins to this device are approved on its screen, which is not available right now.",
+        "NoMethodDescription": "On the device screen, open Authentication and turn on Approval or set a password."
     },
     "VirtualKeyboardPanel": {
         "Title": "Virtual keyboard",
@@ -344,32 +345,30 @@
         },
         "Authentication": {
             "Title": "Authentication",
-            "Description": "Sign-ins from the web are allowed by approval on the device screen, by a tier's password, or either of the two. Open Access lets everyone in."
+            "Description": "How people sign in to this device from the web.",
+            "NoMethod": "No login method enabled"
         },
         "OpenAccess": {
             "Title": "Open Access",
-            "DescriptionOn": "Anyone who can reach this device on the network is signed in at once, with full control, without a password or approval. Approval and the passwords below do not apply. Turning it off signs out everyone who signed in through it.",
-            "DescriptionOff": "Sign-ins use approval on the device screen, passwords, or either, as set below.",
-            "ConfirmTitle": "Turn on Open Access?",
-            "ConfirmText": "Anyone who can reach this device on the network will get full control of it, without a password and without approval on the device screen. Turning it off signs out everyone who signed in through it.",
-            "Confirm": "Turn on"
+            "Description": "Sign in without a password or approval.",
+            "Warning": "Anyone with network access to this device can fully control it.",
+            "OffTitle": "Turn off Open Access?",
+            "OffText": "You signed in through it, so you will be signed out.",
+            "OffMaybe": "Everyone who signed in through it will be signed out, which may include you.",
+            "OffNoMethod": "No login method enabled. You can only turn one on from the device screen.",
+            "OffConfirm": "Turn off"
         },
         "Approval": {
-            "Title": "Sign in by approval on the device screen",
-            "Both": "Sign in either way: approval on the device screen (the person there picks the access tier), or a tier's password (signs in at once with that tier).",
-            "ApprovalOnly": "Every sign-in is approved on the device screen, where the person there picks the access tier. Set a password to also allow signing in with it.",
-            "PasswordsOnly": "Only passwords sign in, each with its own tier; sign-ins without a password are refused.",
-            "OpenAccessHint": "Turn off Open Access to change this.",
-            "NoPasswordHint": "Set a password first: without approval, only passwords sign in."
+            "Title": "Approval",
+            "Description": "Approve sign-ins on the device screen."
         },
         "Passwords": {
             "Title": "Passwords",
-            "Description": "One password per access tier. Logging in with a tier's password grants exactly that tier's permissions; a tier without a password cannot be logged into with a password.",
+            "Description": "One password per access tier. It signs in with exactly that tier.",
             "Set": "Set password",
             "Change": "Change",
-            "Remove": "Remove",
             "read_only": {
-                "Title": "View-only",
+                "Title": "View",
                 "Description": "Only watch the target machine."
             },
             "control": {
@@ -377,43 +376,23 @@
                 "Description": "Watch & control the target machine. Cannot change LeafKVM settings."
             },
             "full": {
-                "Title": "Admin",
+                "Title": "Full",
                 "Description": "Full access to the target machine and LeafKVM."
             },
-            "LastPasswordHint": "The last password cannot be removed while approval on the device screen is off: nobody could sign in.",
-            "OpenAccessHint": "Turn off Open Access to change passwords."
+            "IsSet": "Set",
+            "NotSet": "Not set",
+            "Remove": "Remove",
+            "RemoveTitle": "Remove the password for {{tier}} tier?",
+            "RemoveText": "It can no longer be used to sign in. Browsers already signed in with it stay signed in."
         }
     },
-    "SettingsAccessLocalAuth": {
-        "Errors": {
-            "EnterPassword": "Please enter a password",
-            "PasswordsDoNotMatch": "Passwords do not match"
-        },
-        "Form": {
-            "NewPasswordLabel": "New password",
-            "NewPasswordPlaceholder": "Enter a strong password",
-            "ConfirmPasswordLabel": "Confirm new password",
-            "ConfirmPasswordPlaceholder": "Re-enter your password",
-            "Cancel": "Cancel"
-        },
-        "Create": {
-            "Title": "Set {{tier}} password",
-            "Description": "Set a password that signs in with {{tier}} access to this device.",
-            "Submit": "Set password",
-            "Success": "{{tier}} password set"
-        },
-        "Update": {
-            "Title": "Change {{tier}} password",
-            "Description": "Choose a new password for {{tier}} access.",
-            "Submit": "Update password",
-            "Success": "{{tier}} password updated"
-        },
-        "Delete": {
-            "Title": "Remove {{tier}} password",
-            "Description": "Password sign-in for {{tier}} access will be disabled.",
-            "Submit": "Remove password",
-            "Success": "{{tier}} password removed"
-        }
+    "AuthPasswordDialog": {
+        "Title": "Password for <tier>{{tier}}</tier> tier",
+        "NewPassword": "New password",
+        "ConfirmPassword": "Confirm new password",
+        "EnterPassword": "Enter a password",
+        "PasswordsDoNotMatch": "Passwords do not match",
+        "Saving": "Saving…"
     },
     "SettingsAdvanced": {
         "Title": "Advanced",

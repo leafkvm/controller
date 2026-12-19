@@ -55,9 +55,8 @@ message AccessToken {
     string tier = 2;         // unrecognized tier = token refused
     string name = 3;         // client-chosen label
     int64 created_unix_ms = 4;
-    // Granted by open access (no password, no approval); all such tokens
-    // are revoked when open access is turned off.
-    bool open_access = 5;
+    // All tokens granted by open access are revoked when it is turned off.
+    LoginMethod login_method = 5;
 }
 
 message SystemConfig {

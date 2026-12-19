@@ -6,6 +6,9 @@
 export interface AuthResult {
   token: string;
   tier: string;
+  /** How it was granted: "open_access", "approval" or "password". Absent
+   * from older devices. */
+  login_method?: string | null;
 }
 
 /** GET /api/status: what a browser may know before it has a token. A

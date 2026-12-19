@@ -15,7 +15,8 @@
 // - approval: the request-approval button (while the screen is there to
 //   approve); the request waits, maybe for minutes, with a Cancel;
 // - both: the form, and the button as the other way;
-// - neither: why nobody can sign in from here.
+// - neither: that no method is enabled, and where to enable one; or that
+//   the screen is not there to approve.
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -66,6 +67,9 @@ export default function KvmAuthOverlay() {
   const openAccess = status?.openAccess === true;
   const passwordForm = !openAccess && (status?.passwordAuth ?? true);
   const manualButton = openAccess || (status?.manualAuth ?? true);
+  // An older device does not say, and gets the plain message below.
+  const noMethod =
+    status?.openAccess === false && status.approval === false && !status.passwordAuth;
   const pending = busy || manualApprovalPending;
 
   useEffect(() => {
@@ -124,7 +128,7 @@ export default function KvmAuthOverlay() {
         ? t("LoginLocal.ApprovalDescription")
         : status?.approval
           ? t("LoginLocal.ScreenUnavailable")
-          : t("LoginLocal.NoSignInPossible");
+          : t(noMethod ? "LoginLocal.NoMethodDescription" : "LoginLocal.NoSignInPossible");
 
   return (
     <div className="pointer-events-auto flex h-full w-full items-center justify-center p-2 sm:p-4">
@@ -144,6 +148,12 @@ export default function KvmAuthOverlay() {
           />
 
           <div className="border-t border-slate-200 dark:border-slate-700" />
+
+          {noMethod && (
+            <p role="alert" className="font-medium text-yellow-700 dark:text-yellow-300">
+              {t("SettingsAccess.Authentication.NoMethod")}
+            </p>
+          )}
 
           <p className="whitespace-pre-line text-sm text-slate-600 dark:text-slate-400">
             {description}

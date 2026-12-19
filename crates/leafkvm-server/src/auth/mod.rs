@@ -311,17 +311,9 @@ pub fn clean_name(name: &str) -> String {
 
 /// Issue and persist a token (~190 bits CSPRNG; only its SHA-256 is stored).
 /// Appends one line; write failures are logged, not propagated.
-pub fn mint(tier: Tier, name: &str) -> String {
-    mint_token(tier, name, false)
-}
-
-/// A token granted by open access, without a password or approval:
-/// revoked again when open access is turned off.
-pub fn mint_open_access(tier: Tier, name: &str) -> String {
-    mint_token(tier, name, true)
-}
-
-fn mint_token(tier: Tier, name: &str, open_access: bool) -> String {
+/// `method` is how it was granted: open access's tokens are revoked again
+/// when that is turned off.
+pub fn mint(tier: Tier, name: &str, method: proto::LoginMethod) -> String {
     const CHARSET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let token = format!("lk1_{}", leafkvm_common::utils::random_string(32, CHARSET));
     let created_unix_ms = std::time::SystemTime::now()
@@ -333,7 +325,7 @@ fn mint_token(tier: Tier, name: &str, open_access: bool) -> String {
         tier: tier.to_string(),
         name: clean_name(name),
         created_unix_ms,
-        open_access,
+        login_method: method.into(),
     };
 
     let store = store();
@@ -354,7 +346,7 @@ pub fn revoke(token_sha256: &str) -> bool {
 /// Revokes every token open access granted (it was turned off): their
 /// sessions end at once. Returns how many there were.
 pub fn revoke_open_access_tokens() -> usize {
-    let revoked = revoke_where(|t| t.open_access);
+    let revoked = revoke_where(|t| t.login_method() == proto::LoginMethod::OpenAccess);
     if revoked > 0 {
         tracing::info!("open access off: revoked the {revoked} token(s) it granted");
     }
@@ -412,6 +404,54 @@ mod clean_name_tests {
     fn cuts_to_the_limit_in_characters() {
         assert_eq!(clean_name(&"x".repeat(1 << 20)).len(), 64);
         assert_eq!(clean_name(&"ü".repeat(100)).chars().count(), 64);
+    }
+}
+
+#[cfg(test)]
+mod token_tests {
+    use super::*;
+    use proto::LoginMethod;
+
+    /// The only test that installs the process-wide store.
+    #[test]
+    fn login_method_is_stored_and_open_access_tokens_revoked() {
+        let path = std::env::temp_dir().join(format!("lk-tokens-{}.jsonl", std::process::id()));
+        // As released versions wrote them: no login method.
+        let old = sha256_hex("lk1_old");
+        std::fs::write(
+            &path,
+            format!("{{\"token_sha256\":\"{old}\",\"tier\":\"full\",\"name\":\"old\"}}\n"),
+        )
+        .unwrap();
+        let tokens = parse(&std::fs::read_to_string(&path).unwrap(), &path);
+        assert!(STORE
+            .set(Store {
+                tokens: Mutex::new(tokens),
+                path: path.clone(),
+            })
+            .is_ok());
+
+        let hash = |method| sha256_hex(&mint(Tier::Full, "test", method));
+        hash(LoginMethod::OpenAccess);
+        let approval = hash(LoginMethod::Approval);
+        let password = hash(LoginMethod::Password);
+
+        assert_eq!(revoke_open_access_tokens(), 1);
+        // What a restart reads back.
+        let left = parse(&std::fs::read_to_string(&path).unwrap(), &path);
+        std::fs::remove_file(&path).unwrap();
+        let left: Vec<_> = left
+            .iter()
+            .map(|t| (t.token.token_sha256.clone(), t.token.login_method()))
+            .collect();
+        assert_eq!(
+            left,
+            [
+                (old, LoginMethod::Unspecified),
+                (approval, LoginMethod::Approval),
+                (password, LoginMethod::Password),
+            ]
+        );
     }
 }
 

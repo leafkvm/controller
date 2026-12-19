@@ -35,7 +35,7 @@ use axum::{Extension, Json, Router};
 use axum_server::tls_openssl::{OpenSSLAcceptor, OpenSSLConfig};
 use color_eyre::eyre::{self, WrapErr};
 use futures_util::{SinkExt as _, StreamExt as _};
-use leafkvm_common::proto::{self, ErrorCode as Code};
+use leafkvm_common::proto::{self, ErrorCode as Code, LoginMethod};
 use prost::Message as _;
 use tokio::io::{AsyncReadExt as _, AsyncSeekExt as _, AsyncWriteExt as _};
 use tokio::net::{TcpListener, UnixListener};
@@ -398,14 +398,26 @@ async fn issue_token(
             )
         }
     };
-    granted(tier, &req.name)
+    granted(tier, &req.name, LoginMethod::Password)
 }
 
 /// A new token for `tier`. The tier travels as its name ("full" /
-/// "control" / "read_only"); it has no numeric form.
-fn granted(tier: auth::Tier, name: &str) -> Response {
-    let token = auth::mint(tier, name);
-    Json(serde_json::json!({ "token": token, "tier": tier.to_string() })).into_response()
+/// "control" / "read_only"); it has no numeric form. The login method goes
+/// with it, for the client to keep: neither changes while the token lives.
+fn granted(tier: auth::Tier, name: &str, method: LoginMethod) -> Response {
+    let token = auth::mint(tier, name, method);
+    let login_method = match method {
+        LoginMethod::OpenAccess => Some("open_access"),
+        LoginMethod::Approval => Some("approval"),
+        LoginMethod::Password => Some("password"),
+        LoginMethod::Unspecified => None,
+    };
+    Json(serde_json::json!({
+        "token": token,
+        "tier": tier.to_string(),
+        "login_method": login_method,
+    }))
+    .into_response()
 }
 
 #[derive(serde::Deserialize)]
@@ -469,9 +481,7 @@ async fn manual_auth_token(
         }
         // Marked as open access's: revoked when it is turned off.
         let tier = requested.unwrap_or(auth::Tier::Full);
-        let token = auth::mint_open_access(tier, &req.name);
-        return Json(serde_json::json!({ "token": token, "tier": tier.to_string() }))
-            .into_response();
+        return granted(tier, &req.name, LoginMethod::OpenAccess);
     }
     if !sign_in.approval {
         return api_error(
@@ -524,7 +534,7 @@ async fn await_approval(
         );
     };
     match decision {
-        Some(manual_auth::Decision::Approved(tier)) => granted(tier, name),
+        Some(manual_auth::Decision::Approved(tier)) => granted(tier, name, LoginMethod::Approval),
         Some(manual_auth::Decision::Rejected) => api_error(
             StatusCode::FORBIDDEN,
             Code::PermissionDenied,

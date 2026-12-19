@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { AuthRateLimitError } from "@/api/auth";
+import { AuthRateLimitError, type AuthResult } from "@/api/auth";
 import { KvmClientContext, type KvmClientContextValue } from "@/providers/KvmClientContext";
 import { onUnauthorized } from "@/api/authenticated-http";
 import { httpUrl } from "@/api/transport";
@@ -28,11 +28,12 @@ import { keyboardTracker } from "@/hooks/keyboardTracker";
 import { request, tierAllows, useKvmConnection } from "@/hooks/useKvmClient";
 import { dispatchKvmEvent, useProperty, usePropertyStore } from "@/hooks/useProperty";
 
-/** Where the access token and its tier are kept between page loads. The
+/** Where the access token, its tier and how it was granted are kept between page loads. The
  * new server has no cookie session: every transport presents a bearer
  * token minted by /api/auth/password or /api/auth/manual. */
 const TOKEN_KEY = "leafkvm.token";
 const TIER_KEY = "leafkvm.tier";
+const LOGIN_METHOD_KEY = "leafkvm.login_method";
 
 /** How this browser labels itself in the device's token list and in the
  * on-screen approval dialog. */
@@ -70,6 +71,7 @@ export function KvmClientProvider({
   );
 
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? "");
+  const [loginMethod, setLoginMethod] = useState(() => localStorage.getItem(LOGIN_METHOD_KEY));
   // Plain <a href> downloads authenticate with this cookie; it follows the
   // token, so clearing the credentials removes it too.
   useEffect(() => setDownloadCookie(token), [token]);
@@ -92,8 +94,10 @@ export function KvmClientProvider({
   const clearCredentials = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TIER_KEY);
+    localStorage.removeItem(LOGIN_METHOD_KEY);
     failures.current = 0;
     setTier(null);
+    setLoginMethod(null);
     setToken("");
   }, [setTier]);
 
@@ -289,12 +293,16 @@ export function KvmClientProvider({
     }
   }, [encoderMode, transport]);
 
-  const applyToken = useCallback((next: string, nextTier: string) => {
-    localStorage.setItem(TOKEN_KEY, next);
-    localStorage.setItem(TIER_KEY, nextTier);
-    useKvmConnection.getState().setTier(nextTier);
+  const applyToken = useCallback((granted: AuthResult) => {
+    const method = granted.login_method ?? null;
+    localStorage.setItem(TOKEN_KEY, granted.token);
+    localStorage.setItem(TIER_KEY, granted.tier);
+    if (method === null) localStorage.removeItem(LOGIN_METHOD_KEY);
+    else localStorage.setItem(LOGIN_METHOD_KEY, method);
+    useKvmConnection.getState().setTier(granted.tier);
     failures.current = 0;
-    setToken(next);
+    setLoginMethod(method);
+    setToken(granted.token);
     setAttempt(value => value + 1);
   }, []);
 
@@ -321,7 +329,7 @@ export function KvmClientProvider({
       pendingAuth.current = controller;
       try {
         const result = await passwordAuth(baseUrl, password, CLIENT_NAME, controller.signal);
-        applyToken(result.token, result.tier);
+        applyToken(result);
         return null;
       } catch (e) {
         if (controller.signal.aborted) return null;
@@ -341,7 +349,7 @@ export function KvmClientProvider({
     setManualApprovalPending(true);
     try {
       const result = await manualAuth(baseUrl, CLIENT_NAME, controller.signal);
-      applyToken(result.token, result.tier);
+      applyToken(result);
       return null;
     } catch (e) {
       if (controller.signal.aborted) return null;
@@ -365,6 +373,7 @@ export function KvmClientProvider({
       hasToken: token !== "",
       token,
       tier,
+      loginMethod,
       applyToken,
       signOut,
       retry,
@@ -377,6 +386,7 @@ export function KvmClientProvider({
       baseUrl,
       token,
       tier,
+      loginMethod,
       applyToken,
       signOut,
       retry,

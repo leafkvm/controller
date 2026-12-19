@@ -37,7 +37,6 @@ import SettingsVpnInstallerRoute from "@routes/devices.$id.vpn.installer";
 import SettingsGeneralIndexRoute from "@routes/devices.$id.settings.general._index";
 import SettingsNetworkRoute from "@routes/devices.$id.settings.network";
 import SettingsNetworkSharingRoute from "@routes/devices.$id.settings.network-sharing";
-import SecurityAccessLocalAuthRoute from "@routes/devices.$id.settings.access.local-auth";
 import { MacrosSection } from "@/components/MacrosSection";
 import SettingsMacrosAddRoute from "@routes/devices.$id.settings.macros.add";
 import SettingsMacrosEditRoute from "@routes/devices.$id.settings.macros.edit";
@@ -185,10 +184,6 @@ const router = createBrowserRouter([
               {
                 index: true,
                 element: <SettingsAccessIndexRoute />,
-              },
-              {
-                path: "local-auth",
-                element: <SecurityAccessLocalAuthRoute />,
               },
             ],
           },

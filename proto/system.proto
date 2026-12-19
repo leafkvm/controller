@@ -252,6 +252,17 @@ message SetAuthPasswordRequest {
 // Revokes the access token that authenticated this request.
 message LogoutRequest {}
 
+// How an access token was granted.
+enum LoginMethod {
+    // Issued before this was recorded.
+    LOGIN_METHOD_UNSPECIFIED = 0;
+    // Granted by open access, and revoked when that is turned off.
+    LOGIN_METHOD_OPEN_ACCESS = 1;
+    // Approved on the device screen.
+    LOGIN_METHOD_APPROVAL = 2;
+    LOGIN_METHOD_PASSWORD = 3;
+}
+
 // Validates and stores a custom TLS certificate/key pair without changing `tls_config`.
 message SetTlsCertificateRequest {
     string certificate = 1;
