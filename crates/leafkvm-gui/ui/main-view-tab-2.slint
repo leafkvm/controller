@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Separator, StateItem } from "state-item.slint";
-import { GlobalState, ActivePage, RemoteAccessStatus, NetworkSharingStatus, AuthStatus } from "global-state.slint";
+import { GlobalState, ActivePage, RemoteAccessStatus, NetworkSharingStatus } from "global-state.slint";
 
 export component MainViewTab2 inherits Rectangle {
     VerticalLayout {
@@ -87,25 +87,6 @@ export component MainViewTab2 inherits Rectangle {
                     secondary-value: @tr("Active");
                 }
             ]
-        }
-
-        Separator { 
-            vertical-stretch: 0;
-        }
-
-        // How web sign-in works: open access, approval and/or passwords.
-        StateItem {
-            has-page: true;
-            vertical-stretch: 0;
-            clicked() => {
-                GlobalState.page = ActivePage.AuthPage;
-            }
-            icon: AuthStatus.open-access ? @image-url("resources/icons/IoMdUnlock24.png") : @image-url("resources/icons/IoMdLock24.png");
-            name: @tr("Authentication");
-            is_ok: !AuthStatus.open-access;
-            is_warning: AuthStatus.open-access;
-            value: AuthStatus.summary();
-            secondary-value: AuthStatus.summary-extra();
         }
 
         Separator { 

@@ -250,6 +250,14 @@ static CONFIG_PROPERTIES: &[ConfigProperty] = &[
     },
     ConfigProperty {
         get: |c| {
+            Prop::AuthLoginState(proto::AuthLoginState {
+                no_method_enabled: crate::auth::sign_in_of(c).none_enabled(),
+            })
+        },
+        set: None,
+    },
+    ConfigProperty {
+        get: |c| {
             Prop::TimezoneConfig(
                 c.system
                     .as_ref()

@@ -407,27 +407,30 @@ export global AuthStatus {
     in property <bool> control-password;
     in property <bool> full-password;
     out property <bool> any-password: read-only-password || control-password || full-password;
-    // Approval goes off only with a password, else nobody could sign in.
-    out property <bool> approval-switchable: !open-access && (!approval || any-password);
-    // The last password stays while approval is off.
-    public pure function password-removable() -> bool {
-        return approval || (read-only-password ? 1 : 0) + (control-password ? 1 : 0) + (full-password ? 1 : 0) > 1;
-    }
-    // Summary for the page 2 row: the value, and a second line when both
+    // Being set, changed or removed: hashing a password takes a moment, and
+    // the state above is the old one until then.
+    in property <bool> read-only-saving;
+    in property <bool> control-saving;
+    in property <bool> full-saving;
+    out property <bool> any-saving: read-only-saving || control-saving || full-saving;
+    // Nobody can sign in from the web (the auth_login_state property).
+    in property <bool> no-method-enabled;
+    out property <bool> no-method-warning: no-method-enabled && !any-saving;
+    // Summary for the main page row: the value, and a second line when both
     // ways are on.
     public pure function summary() -> string {
         // Short: the row's name leaves little room ("开放访问" in zh).
         if open-access { return @tr("Open"); }
+        if any-saving { return @tr("Saving…"); }
+        if any-password { return @tr("Password"); }
         if approval { return @tr("Approval"); }
-        return @tr("Password");
+        return @tr("None");
     }
     public pure function summary-extra() -> string {
-        if !open-access && approval && any-password { return @tr("+ Password"); }
+        if !open-access && !any-saving && approval && any-password { return @tr("+ Approval"); }
         return "";
     }
 
-    // Tapped: true asks to confirm first (the window's confirm popup),
-    // false turns it off at once.
     callback set-open-access(bool);
     callback set-approval(bool);
     // tier ("read_only" / "control" / "full"), password

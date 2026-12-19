@@ -154,13 +154,23 @@ pub struct SignIn {
     pub password: bool,
 }
 
+impl SignIn {
+    /// Nobody can sign in from the web.
+    pub fn none_enabled(&self) -> bool {
+        !self.open_access && !self.approval && !self.password
+    }
+}
+
 pub fn sign_in() -> SignIn {
-    let config = config::read();
+    sign_in_of(&config::read())
+}
+
+pub fn sign_in_of(config: &proto::DeviceConfig) -> SignIn {
     let settings = config.auth_settings.unwrap_or_default();
     SignIn {
         open_access: settings.open_access,
         approval: !settings.approval_off,
-        password: !tiers_with_password(&config).is_empty(),
+        password: !tiers_with_password(config).is_empty(),
     }
 }
 
@@ -183,8 +193,7 @@ impl std::fmt::Display for PolicyError {
 }
 
 /// Checks new auth_settings against the current config: approval does not
-/// change while open access is (or turns) on, and does not go off while no
-/// tier has a password.
+/// change while open access is (or turns) on.
 pub fn check_auth_settings(
     config: &proto::DeviceConfig,
     new: &proto::AuthSettings,
@@ -193,11 +202,6 @@ pub fn check_auth_settings(
     if (old.open_access || new.open_access) && new.approval_off != old.approval_off {
         return Err(PolicyError(
             "approval cannot change while open access is on",
-        ));
-    }
-    if new.approval_off && tiers_with_password(config).is_empty() {
-        return Err(PolicyError(
-            "set a password before turning approval off: nobody could sign in",
         ));
     }
     Ok(())
@@ -241,19 +245,12 @@ pub fn set_password(tier: Tier, password: &str) -> eyre::Result<Result<(), Polic
 
 /// Remove `tier`'s login password, disabling password login for that
 /// tier. Idempotent. Tokens the password already minted stay valid.
-/// Refused under open access, and for the last password while approval is
-/// off.
+/// Refused under open access.
 pub fn delete_password(tier: Tier) -> Result<(), PolicyError> {
     let mut outcome = Ok(());
     config::edit(|c| {
         outcome = check_password_change(c);
         if outcome.is_err() {
-            return;
-        }
-        if c.auth_settings.is_some_and(|a| a.approval_off) && tiers_with_password(c) == [tier] {
-            outcome = Err(PolicyError(
-                "turn approval on before removing the last password: nobody could sign in",
-            ));
             return;
         }
         if let Some(passwords) = c.system.as_mut().and_then(|s| s.passwords.as_mut()) {
@@ -442,17 +439,17 @@ mod policy_tests {
         proto::AuthSettings {
             open_access,
             approval_off,
-            ..Default::default()
         }
     }
 
     #[test]
-    fn approval_goes_off_only_with_a_password() {
-        let none = config(&[], settings(false, false));
-        assert!(check_auth_settings(&none, &settings(false, true)).is_err());
-        let control = config(&["control"], settings(false, false));
-        assert!(check_auth_settings(&control, &settings(false, true)).is_ok());
-        assert_eq!(tiers_with_password(&control), [Tier::Control]);
+    fn every_method_can_be_off() {
+        let approval = config(&[], settings(false, false));
+        assert!(check_auth_settings(&approval, &settings(false, true)).is_ok());
+        assert!(!sign_in_of(&approval).none_enabled());
+        assert!(sign_in_of(&config(&[], settings(false, true))).none_enabled());
+        assert!(!sign_in_of(&config(&["control"], settings(false, true))).none_enabled());
+        assert!(!sign_in_of(&config(&[], settings(true, true))).none_enabled());
     }
 
     #[test]

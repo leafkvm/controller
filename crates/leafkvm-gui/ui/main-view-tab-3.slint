@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { Separator, StateItem } from "state-item.slint";
+import { GlobalState, ActivePage, AuthStatus } from "global-state.slint";
+
+export component MainViewTab3 inherits Rectangle {
+    VerticalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        alignment: start;
+        spacing: 2px;
+
+        // How web sign-in works: open access, approval and/or passwords.
+        StateItem {
+            has-page: true;
+            vertical-stretch: 0;
+            clicked() => {
+                GlobalState.page = ActivePage.AuthPage;
+            }
+            icon: AuthStatus.open-access ? @image-url("resources/icons/IoMdUnlock24.png") : @image-url("resources/icons/IoMdLock24.png");
+            name: @tr("Authentication");
+            is_ok: !AuthStatus.open-access && !AuthStatus.any-saving;
+            is_warning: AuthStatus.open-access || AuthStatus.no-method-warning;
+            value: AuthStatus.summary();
+            secondary-value: AuthStatus.summary-extra();
+        }
+
+        Separator { 
+            vertical-stretch: 0;
+        }
+    }
+}

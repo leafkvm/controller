@@ -7,6 +7,7 @@ import { MetricsBars } from "metrics-bars.slint";
 import { GlobalState, ActivePage, SystemStatus } from "global-state.slint";
 import { MainViewTab1 } from "main-view-tab-1.slint";
 import { MainViewTab2 } from "main-view-tab-2.slint";
+import { MainViewTab3 } from "main-view-tab-3.slint";
 
 export component MainPage inherits Rectangle {
     background: black;
@@ -64,7 +65,7 @@ export component MainPage inherits Rectangle {
         }
     }
 
-    property <int> number-of-tabs: 2;
+    property <int> number-of-tabs: 3;
     VerticalLayout {
         padding-top: 58px;
         spacing: 3px;
@@ -103,6 +104,10 @@ export component MainPage inherits Rectangle {
                 }
 
                 MainViewTab2 {
+                    width: root.width;
+                }
+
+                MainViewTab3 {
                     width: root.width;
                 }
             }

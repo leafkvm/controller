@@ -7,7 +7,7 @@
 
 import { Button, Palette } from "std-widgets.slint";
 import { CornerButton } from "corner-button.slint";
-import { ConfirmPopup, TextEditPopup } from "editor-popup.slint";
+import { TextEditPopup } from "editor-popup.slint";
 import { GlobalState, ActivePage, AuthStatus } from "global-state.slint";
 import { Separator, StateItem } from "state-item.slint";
 import { ToggleRow } from "toggle-switch.slint";
@@ -36,11 +36,18 @@ component TopBar {
   }
 }
 
-// Grey explanatory text under the rows.
-component Note inherits Text {
-  font-size: 13px;
-  color: #aaaaaa;
-  wrap: word-wrap;
+// Across the bottom of the page, under the centered rows: nobody can sign in.
+component NoMethodWarning inherits Text {
+  x: 0;
+  y: 210px;
+  width: 320px;
+  height: 24px;
+  visible: AuthStatus.no-method-warning;
+  text: @tr("No login method enabled");
+  font-size: 16px;
+  horizontal-alignment: center;
+  vertical-alignment: center;
+  color: #C9A000;
 }
 
 export component AuthPage inherits Rectangle {
@@ -57,6 +64,7 @@ export component AuthPage inherits Rectangle {
     VerticalLayout {
       padding-left: 20px;
       padding-right: 20px;
+      alignment: center;
       spacing: 2px;
 
       ToggleRow {
@@ -66,45 +74,50 @@ export component AuthPage inherits Rectangle {
         toggled(on) => { AuthStatus.set-open-access(on); }
       }
 
-      Separator { }
-
-      ToggleRow {
-        icon: @image-url("resources/icons/IoMdLock24.png");
-        name: @tr("Approval");
-        checked: AuthStatus.approval;
-        enabled: AuthStatus.approval-switchable;
-        toggled(on) => { AuthStatus.set-approval(on); }
+      // In place of approval and passwords, which do not apply meanwhile.
+      // As tall as they are, so the switch above stays put.
+      if AuthStatus.open-access: VerticalLayout {
+        height: 88px;
+        padding-left: 9px;
+        padding-right: 9px;
+        Text {
+          text: @tr("Anyone with network access to this device can fully control it.");
+          font-size: 16px;
+          wrap: word-wrap;
+          vertical-alignment: center;
+          color: #C9A000;
+        }
       }
 
-      Separator { }
+      if !AuthStatus.open-access: VerticalLayout {
+        spacing: 2px;
 
-      StateItem {
-        vertical-stretch: 0;
-        has-page: true;
-        enabled: !AuthStatus.open-access;
-        icon: @image-url("resources/icons/IoKey24.png");
-        name: @tr("Passwords");
-        is_ok: AuthStatus.any-password;
-        value: AuthStatus.any-password ? @tr("Set") : @tr("None");
-        clicked => { GlobalState.page = ActivePage.AuthPasswordsPage; }
-      }
+        // 88px in all: see the warning above.
+        Separator { }
 
-      Note {
-        vertical-stretch: 1;
-        vertical-alignment: center;
-        // Open access is the one to notice.
-        font-weight: AuthStatus.open-access ? 700 : 400;
-        color: AuthStatus.open-access ? #dddddd : #aaaaaa;
-        text: AuthStatus.open-access
-          ? @tr("Anyone on the network can sign in from the web, without a password or approval. Turning this off signs all of them out.")
-          : AuthStatus.approval && AuthStatus.any-password
-          ? @tr("Web sign-in works either way: your approval here (you pick the tier), or a tier's password (signs in at once with that tier).")
-          : AuthStatus.approval
-          ? @tr("Every web sign-in waits for your approval here, where you pick the tier. Set a password to also sign in with it.")
-          : @tr("Only passwords sign in from the web, each with its own tier. Turn approval on to also approve sign-ins here.");
+        ToggleRow {
+          icon: @image-url("resources/icons/MdTouchApp24.png");
+          name: @tr("Approval");
+          checked: AuthStatus.approval;
+          toggled(on) => { AuthStatus.set-approval(on); }
+        }
+
+        Separator { }
+
+        StateItem {
+          height: 40px;
+          has-page: true;
+          icon: @image-url("resources/icons/IoKey24.png");
+          name: @tr("Passwords");
+          is_ok: AuthStatus.any-password && !AuthStatus.any-saving;
+          value: AuthStatus.any-saving ? @tr("Saving…") : AuthStatus.any-password ? @tr("Set") : @tr("None");
+          clicked => { GlobalState.page = ActivePage.AuthPasswordsPage; }
+        }
       }
     }
   }
+
+  NoMethodWarning { }
 }
 
 // One tier's row: whether it has a password; tapping sets, changes or
@@ -112,12 +125,37 @@ export component AuthPage inherits Rectangle {
 component PasswordRow inherits StateItem {
   in property <string> tier;
   in property <bool> has-password;
+  in property <bool> saving;
 
-  vertical-stretch: 0;
+  height: 40px;
   has-page: true;
-  icon: @image-url("resources/icons/IoKey24.png");
-  is_ok: root.has-password;
-  value: root.has-password ? @tr("Set") : @tr("Not set");
+  is_ok: root.has-password && !root.saving;
+  value: root.saving ? @tr("Saving…") : root.has-password ? @tr("Set") : @tr("Not set");
+}
+
+// Like the std Button, in dark red: for actions that take something away.
+component DangerButton inherits Rectangle {
+  in property <string> text;
+  callback clicked();
+
+  // Share a row evenly with a std Button.
+  min-width: 80px;
+  border-radius: 4px;
+  background: ta.pressed ? #6b1414 : #8b1a1a;
+  ta := TouchArea {
+    clicked => { root.clicked(); }
+  }
+  Text {
+    text: root.text;
+    // No font size: like the std Button, the window's default.
+    color: white;
+  }
+}
+
+component TitleText inherits Text {
+  font-size: 18px;
+  vertical-alignment: center;
+  color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
 }
 
 export component AuthPasswordsPage inherits Rectangle {
@@ -129,12 +167,13 @@ export component AuthPasswordsPage inherits Rectangle {
   // The tier being edited, and its name for the popups.
   property <string> tier;
   property <string> tier-name;
-  property <bool> tier-has-password;
 
-  function edit(tier: string, name: string, has: bool) {
+  function edit(tier: string, name: string, has: bool, saving: bool) {
+    if saving {
+      return;
+    }
     root.tier = tier;
     root.tier-name = name;
-    root.tier-has-password = has;
     if has {
       action-popup.show();
     } else {
@@ -151,42 +190,44 @@ export component AuthPasswordsPage inherits Rectangle {
     VerticalLayout {
       padding-left: 20px;
       padding-right: 20px;
+      alignment: center;
       spacing: 2px;
 
       PasswordRow {
         tier: "full";
+        icon: @image-url("resources/icons/MdAdminPanelSettings24.png");
         name: @tr("Full");
         has-password: AuthStatus.full-password;
-        clicked => { root.edit(self.tier, self.name, self.has-password); }
+        saving: AuthStatus.full-saving;
+        clicked => { root.edit(self.tier, self.name, self.has-password, self.saving); }
       }
       Separator { }
       PasswordRow {
         tier: "control";
+        icon: @image-url("resources/icons/MdMouse24.png");
         name: @tr("Control");
         has-password: AuthStatus.control-password;
-        clicked => { root.edit(self.tier, self.name, self.has-password); }
+        saving: AuthStatus.control-saving;
+        clicked => { root.edit(self.tier, self.name, self.has-password, self.saving); }
       }
       Separator { }
       PasswordRow {
         tier: "read_only";
+        icon: @image-url("resources/icons/MdVisibility24.png");
         name: @tr("View");
         has-password: AuthStatus.read-only-password;
-        clicked => { root.edit(self.tier, self.name, self.has-password); }
-      }
-
-      Note {
-        vertical-stretch: 1;
-        vertical-alignment: center;
-        text: @tr("A password signs in at once, with its own tier only.");
+        saving: AuthStatus.read-only-saving;
+        clicked => { root.edit(self.tier, self.name, self.has-password, self.saving); }
       }
     }
   }
 
+  NoMethodWarning { }
+
   // A tier with a password: change it, or remove it.
   action-popup := PopupWindow {
     close-policy: no-auto-close;
-    // Wide enough for three buttons.
-    width: 300px;
+    width: 290px;
     x: floor((320px - self.width) / 2px) * 1px;
     y: floor((240px - self.height) / 2px) * 1px;
 
@@ -202,40 +243,31 @@ export component AuthPasswordsPage inherits Rectangle {
         padding: 14px;
         spacing: 12px;
 
-        Text {
-          horizontal-alignment: center;
-          text: @tr("{} password", root.tier-name);
-          font-size: 20px;
-          font-weight: 600;
-          color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
-        }
-
-        if !AuthStatus.password-removable(): Text {
-          horizontal-alignment: center;
-          text: @tr("The last password stays while approval is off.");
-          font-size: 14px;
-          wrap: word-wrap;
-          color: Palette.color-scheme == ColorScheme.dark ? #b0b0b0 : #555555;
+        // Three texts, the tier in bold: the software renderer ignores
+        // StyledText's markup.
+        HorizontalLayout {
+          height: 24px;
+          spacing: 5px;
+          TitleText { text: @tr("Before the tier name" => "Password for"); }
+          TitleText { text: root.tier-name; font-weight: 700; }
+          TitleText { text: @tr("After the tier name" => "tier"); }
+          Rectangle { horizontal-stretch: 1; }
         }
 
         HorizontalLayout {
-          height: 32px;
-          alignment: center;
-          spacing: 6px;
+          height: 36px;
+          spacing: 10px;
 
-          Button {
-            text: @tr("Cancel");
-            clicked => { action-popup.close(); }
-          }
-          Button {
+          DangerButton {
+            horizontal-stretch: 1;
             text: @tr("Remove");
-            enabled: AuthStatus.password-removable();
             clicked => {
               action-popup.close();
-              remove-popup.show();
+              AuthStatus.remove-password(root.tier);
             }
           }
           Button {
+            horizontal-stretch: 1;
             text: @tr("Change");
             primary: true;
             clicked => {
@@ -245,15 +277,30 @@ export component AuthPasswordsPage inherits Rectangle {
           }
         }
       }
-    }
-  }
 
-  remove-popup := ConfirmPopup {
-    title: @tr("Remove the {} password?", root.tier-name);
-    message: AuthStatus.approval
-      ? @tr("Signing in with it stops; approval here still works.")
-      : @tr("This tier can then not be used from the web.");
-    confirmed => { AuthStatus.remove-password(root.tier); }
+      close-area := TouchArea {
+        x: parent.width - self.width;
+        y: 0;
+        width: 44px;
+        height: 44px;
+        clicked => { action-popup.close(); }
+
+        Rectangle {
+          x: parent.width - self.width - 6px;
+          y: 6px;
+          width: 32px;
+          height: 32px;
+          border-radius: 5px;
+          background: close-area.pressed ? #80808080 : transparent;
+          Image {
+            width: 22px;
+            height: 22px;
+            source: @image-url("resources/icons/LuX24.svg");
+            colorize: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+          }
+        }
+      }
+    }
   }
 
   // A new instance on every show(): it opens empty.

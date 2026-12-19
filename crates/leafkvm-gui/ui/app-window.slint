@@ -395,132 +395,9 @@ export component AppWindow inherits Window {
         close-policy: no-auto-close;
     }
 
-    // Turning open access on (Authentication page): anybody on the
-    // network gets in from then on, so it is confirmed first.
-    open-access-confirm-popup := PopupWindow {
-        Rectangle {
-            border-radius: 5px;
-            border-color: #0285F6;
-            border-width: 2px;
-            background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
-
-            drop-shadow-blur: 5px;
-            drop-shadow-color: black;
-
-            VerticalLayout {
-                padding: 12px;
-                alignment: space-between;
-                spacing: 10px;
-
-                Text {
-                    horizontal-alignment: center;
-                    text: @tr("Open Access");
-                    font-size: 17px;
-                    font-weight: 600;
-                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
-                }
-
-                Text {
-                    text: @tr("Anyone who can reach this device on the network will get access without a password or approval on this screen. Turning it off signs them out again.");
-                    font-size: 14px;
-                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
-                    wrap: word-wrap;
-                    horizontal-alignment: center;
-                }
-
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 10px;
-
-                    Button {
-                        text: @tr("Turn on");
-                        primary: true;
-                        clicked => {
-                            open-access-confirm-popup.close();
-                            root.open-access-confirmed();
-                        }
-                    }
-
-                    Button {
-                        text: @tr("Cancel");
-                        clicked => {
-                            open-access-confirm-popup.close();
-                        }
-                    }
-                }
-            }
-        }
-
-        width: 290px;
-        height: 190px;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-
-        close-policy: no-auto-close;
-    }
-
-    // Shown once, the first time the screen is used: web access waits for
-    // approval here, and page 2 can turn that off.
-    access-note-popup := PopupWindow {
-        Rectangle {
-            border-radius: 5px;
-            border-color: #0285F6;
-            border-width: 2px;
-            background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
-
-            drop-shadow-blur: 5px;
-            drop-shadow-color: black;
-
-            VerticalLayout {
-                padding: 12px;
-                alignment: space-between;
-                spacing: 10px;
-
-                Text {
-                    horizontal-alignment: center;
-                    text: @tr("Access Approval");
-                    font-size: 17px;
-                    font-weight: 600;
-                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
-                }
-
-                Text {
-                    text: @tr("Web access needs your approval on this screen. To change how web sign-in works, open Authentication on page 2.");
-                    font-size: 14px;
-                    color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
-                    wrap: word-wrap;
-                    horizontal-alignment: center;
-                }
-
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 10px;
-
-                    Button {
-                        text: @tr("OK");
-                        primary: true;
-                        clicked => {
-                            access-note-popup.close();
-                            root.access-note-dismissed();
-                        }
-                    }
-                }
-            }
-        }
-
-        width: 290px;
-        height: 180px;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-
-        close-policy: no-auto-close;
-    }
-
     callback rustdesk-connection-action(bool);
     // approve, tier ("read_only" / "control" / "full")
     callback manual-auth-action(bool, string);
-    callback open-access-confirmed();
-    callback access-note-dismissed();
 
     public function show-rustdesk-popup() {
         if runtime-status == RuntimeStatus.Ready { rustdesk-popup.show(); }
@@ -543,23 +420,6 @@ export component AppWindow inherits Window {
     }
 
     public function hide-sharing-reconnect-popup() { sharing-reconnect-popup.close(); }
-
-    public function show-open-access-confirm-popup() {
-        if runtime-status == RuntimeStatus.Ready { open-access-confirm-popup.show(); }
-    }
-
-    public function hide-open-access-confirm-popup() { open-access-confirm-popup.close(); }
-
-    // Whether it was shown: only while the screen is ready.
-    public function show-access-note-popup() -> bool {
-        if runtime-status == RuntimeStatus.Ready {
-            access-note-popup.show();
-            return true;
-        }
-        return false;
-    }
-
-    public function hide-access-note-popup() { access-note-popup.close(); }
 
     if runtime-status == RuntimeStatus.Ready: Rectangle {
         if GlobalState.page == ActivePage.MainPage: MainPage { }

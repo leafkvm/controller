@@ -150,6 +150,13 @@ message AuthPasswordsState {
     repeated string tiers_with_password = 1;
 }
 
+// What AuthSettings and AuthPasswordsState add up to.
+message AuthLoginState {
+    // Open access and approval are off and no tier has a password: nobody can
+    // sign in from the web. Allowed, but worth a warning.
+    bool no_method_enabled = 1;
+}
+
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
@@ -208,12 +215,8 @@ message AuthSettings {
     // Grant every request at once, with the tier it asks for (full when it
     // names none). Approval and the passwords cannot change meanwhile.
     bool open_access = 1;
-    // The device screen has shown its first-use note about approval (set
-    // by the on-screen GUI once the note is dismissed).
-    bool first_use_note_shown = 2;
-    // Approval on the device screen turned off (default: on). Refused
-    // while no tier has a password: nobody could sign in from the web.
-    bool approval_off = 3;
+    // Approval on the device screen turned off (default: on).
+    bool approval_off = 2;
 }
 
 // Delivered only to the local GUI session when a remote client requests

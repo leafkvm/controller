@@ -325,12 +325,26 @@ pub fn manual_auth_decision(request_id: u32, approve: bool, tier: String) {
     );
 }
 
-/// Sets (`Some`) or removes (`None`) a tier's login password.
-pub fn set_auth_password(tier: String, password: Option<String>) {
-    act(
-        "set_auth_password",
-        Req::SetAuthPassword(proto::SetAuthPasswordRequest { tier, password }),
-    );
+/// Sets (`Some`) or removes (`None`) a tier's login password. Hashing
+/// takes the device a moment. Returns once the state after it has reached
+/// [`Handler::property_update`]: the broadcast may come after the ack, so
+/// it is read back.
+pub async fn set_auth_password(tier: String, password: Option<String>) {
+    let req = Req::SetAuthPassword(proto::SetAuthPasswordRequest { tier, password });
+    if let Err(e) = request(req).await {
+        error!("set_auth_password: {e}");
+    }
+    for prop in [
+        proto::property::Prop::AuthPasswordsState(Default::default()),
+        proto::property::Prop::AuthLoginState(Default::default()),
+    ] {
+        let req = Req::RequestProperty(proto::RequestProperty {
+            property: Some(proto::request_property::Property::Number(prop.number())),
+        });
+        if let Err(e) = request(req).await {
+            warn!("set_auth_password: reading the state back: {e}");
+        }
+    }
 }
 
 /// Points the preview pipeline at our video socket; `None` disables the

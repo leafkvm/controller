@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: leafkvm-gui VERSION\n"
-"POT-Creation-Date: 2026-12-17 07:49+0000\n"
+"POT-Creation-Date: 2026-12-19 19:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,6 @@ msgctxt "AppWindow"
 msgid "Accept"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:206
 #: crates/leafkvm-gui/ui/app-window.slint:206
 msgctxt "AppWindow"
 msgid "Cancel"
@@ -90,179 +89,116 @@ msgid "You may need to reconnect to the hotspot to access the network."
 msgstr ""
 
 #: crates/leafkvm-gui/ui/app-window.slint:380
-#: crates/leafkvm-gui/ui/app-window.slint:380
 msgctxt "AppWindow"
 msgid "OK"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:417
-msgctxt "AppWindow"
-msgid "Open Access"
+#: crates/leafkvm-gui/ui/auth-page.slint:46
+msgctxt "NoMethodWarning"
+msgid "No login method enabled"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/app-window.slint:424
-msgctxt "AppWindow"
-msgid ""
-"Anyone who can reach this device on the network will get access without a "
-"password or approval on this screen. Turning it off signs them out again."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/app-window.slint:436
-msgctxt "AppWindow"
-msgid "Turn on"
-msgstr ""
-
-#: crates/leafkvm-gui/ui/app-window.slint:481
-msgctxt "AppWindow"
-msgid "Access Approval"
-msgstr ""
-
-#: crates/leafkvm-gui/ui/app-window.slint:488
-msgctxt "AppWindow"
-msgid ""
-"Web access needs your approval on this screen. To change how web sign-in "
-"works, open Authentication on page 2."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:53
+#: crates/leafkvm-gui/ui/auth-page.slint:60
 msgctxt "AuthPage"
 msgid "Authentication"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:64
+#: crates/leafkvm-gui/ui/auth-page.slint:72
 msgctxt "AuthPage"
 msgid "Open Access"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:73
+#: crates/leafkvm-gui/ui/auth-page.slint:84
+msgctxt "AuthPage"
+msgid "Anyone with network access to this device can fully control it."
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:100
 msgctxt "AuthPage"
 msgid "Approval"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:86
+#: crates/leafkvm-gui/ui/auth-page.slint:111
 msgctxt "AuthPage"
 msgid "Passwords"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:88
+#: crates/leafkvm-gui/ui/auth-page.slint:113
+msgctxt "AuthPage"
+msgid "Saving…"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/auth-page.slint:113
 msgctxt "AuthPage"
 msgid "Set"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:88
+#: crates/leafkvm-gui/ui/auth-page.slint:113
 msgctxt "AuthPage"
 msgid "None"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:99
-msgctxt "AuthPage"
-msgid ""
-"Anyone on the network can sign in from the web, without a password or "
-"approval. Turning this off signs all of them out."
+#: crates/leafkvm-gui/ui/auth-page.slint:133
+msgctxt "PasswordRow"
+msgid "Saving…"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:101
-msgctxt "AuthPage"
-msgid ""
-"Web sign-in works either way: your approval here (you pick the tier), or a "
-"tier's password (signs in at once with that tier)."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:103
-msgctxt "AuthPage"
-msgid ""
-"Every web sign-in waits for your approval here, where you pick the tier. Set "
-"a password to also sign in with it."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:104
-msgctxt "AuthPage"
-msgid ""
-"Only passwords sign in from the web, each with its own tier. Turn approval "
-"on to also approve sign-ins here."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:120
+#: crates/leafkvm-gui/ui/auth-page.slint:133
 msgctxt "PasswordRow"
 msgid "Set"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:120
+#: crates/leafkvm-gui/ui/auth-page.slint:133
 msgctxt "PasswordRow"
 msgid "Not set"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:147
+#: crates/leafkvm-gui/ui/auth-page.slint:186
 msgctxt "AuthPasswordsPage"
 msgid "Passwords"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:158
+#: crates/leafkvm-gui/ui/auth-page.slint:199
 msgctxt "AuthPasswordsPage"
 msgid "Full"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:165
+#: crates/leafkvm-gui/ui/auth-page.slint:208
 msgctxt "AuthPasswordsPage"
 msgid "Control"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:172
+#: crates/leafkvm-gui/ui/auth-page.slint:217
 msgctxt "AuthPasswordsPage"
 msgid "View"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:180
-msgctxt "AuthPasswordsPage"
-msgid "A password signs in at once, with its own tier only."
+#: crates/leafkvm-gui/ui/auth-page.slint:251
+msgctxt "Before the tier name"
+msgid "Password for"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:207
-msgctxt "AuthPasswordsPage"
-msgid "{} password"
+#: crates/leafkvm-gui/ui/auth-page.slint:253
+msgctxt "After the tier name"
+msgid "tier"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:215
-msgctxt "AuthPasswordsPage"
-msgid "The last password stays while approval is off."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:227
-msgctxt "AuthPasswordsPage"
-msgid "Cancel"
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:231
+#: crates/leafkvm-gui/ui/auth-page.slint:263
 msgctxt "AuthPasswordsPage"
 msgid "Remove"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:239
+#: crates/leafkvm-gui/ui/auth-page.slint:271
 msgctxt "AuthPasswordsPage"
 msgid "Change"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:252
-msgctxt "AuthPasswordsPage"
-msgid "Remove the {} password?"
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:254
-msgctxt "AuthPasswordsPage"
-msgid "Signing in with it stops; approval here still works."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:255
-msgctxt "AuthPasswordsPage"
-msgid "This tier can then not be used from the web."
-msgstr ""
-
-#: crates/leafkvm-gui/ui/auth-page.slint:262
+#: crates/leafkvm-gui/ui/auth-page.slint:309
 msgctxt "AuthPasswordsPage"
 msgid "New password"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/auth-page.slint:264
+#: crates/leafkvm-gui/ui/auth-page.slint:311
 msgctxt "AuthPasswordsPage"
 msgid "Enter a password"
 msgstr ""
@@ -706,42 +642,52 @@ msgid "Unknown"
 msgstr ""
 
 #. Short: the row's name leaves little room ("开放访问" in zh).
-#: crates/leafkvm-gui/ui/global-state.slint:420
+#: crates/leafkvm-gui/ui/global-state.slint:423
 msgctxt "AuthStatus"
 msgid "Open"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:421
+#: crates/leafkvm-gui/ui/global-state.slint:424
 msgctxt "AuthStatus"
-msgid "Approval"
-msgstr ""
-
-#: crates/leafkvm-gui/ui/global-state.slint:422
-msgctxt "AuthStatus"
-msgid "Password"
+msgid "Saving…"
 msgstr ""
 
 #: crates/leafkvm-gui/ui/global-state.slint:425
 msgctxt "AuthStatus"
-msgid "+ Password"
+msgid "Password"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:529
+#: crates/leafkvm-gui/ui/global-state.slint:426
+msgctxt "AuthStatus"
+msgid "Approval"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:427
+msgctxt "AuthStatus"
+msgid "None"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:430
+msgctxt "AuthStatus"
+msgid "+ Approval"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/global-state.slint:532
 msgctxt "MacroStatus"
 msgid "Failed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:530
+#: crates/leafkvm-gui/ui/global-state.slint:533
 msgctxt "MacroStatus"
 msgid "Paused"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:531
+#: crates/leafkvm-gui/ui/global-state.slint:534
 msgctxt "MacroStatus"
 msgid "Running"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:532
+#: crates/leafkvm-gui/ui/global-state.slint:535
 msgctxt "MacroStatus"
 msgid "Completed"
 msgstr ""
@@ -791,12 +737,12 @@ msgctxt "MacrosPanel"
 msgid "Close"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/main-page.slint:22
+#: crates/leafkvm-gui/ui/main-page.slint:23
 msgctxt "MainPage"
 msgid "LeafKVM"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/main-page.slint:40
+#: crates/leafkvm-gui/ui/main-page.slint:41
 msgctxt "MainPage"
 msgid "V"
 msgstr ""
@@ -917,14 +863,14 @@ msgctxt "MainViewTab2"
 msgid "Bridge"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/main-view-tab-2.slint:104
-msgctxt "MainViewTab2"
-msgid "Authentication"
-msgstr ""
-
-#: crates/leafkvm-gui/ui/main-view-tab-2.slint:158
+#: crates/leafkvm-gui/ui/main-view-tab-2.slint:139
 msgctxt "MainViewTab2"
 msgid "More connectivity coming soon!"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/main-view-tab-3.slint:22
+msgctxt "MainViewTab3"
+msgid "Authentication"
 msgstr ""
 
 #: crates/leafkvm-gui/ui/metrics-bars.slint:78

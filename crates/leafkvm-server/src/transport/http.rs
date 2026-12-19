@@ -477,7 +477,7 @@ async fn manual_auth_token(
         return api_error(
             StatusCode::FORBIDDEN,
             Code::PermissionDenied,
-            "approval on the device screen is off: sign in with a password",
+            "approval on the device screen is off",
             "",
         );
     }

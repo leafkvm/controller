@@ -171,7 +171,7 @@ export default function SettingsAccessIndexRoute() {
   }, [additionalEndpoint, t]);
 
   // set_property replaces the message: a patch (openAccess, approvalOff) keeps
-  // the rest, the on-screen GUI's first_use_note_shown included.
+  // the rest.
   const enableOpenAccess = async () => {
     setEnablingOpenAccess(true);
     await setProperty("authSettings", { openAccess: true });
