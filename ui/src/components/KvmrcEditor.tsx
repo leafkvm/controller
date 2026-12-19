@@ -90,7 +90,7 @@ function ShellEditor({ value, onChange }: { value: string; onChange: (value: str
           t("SettingsMacros.Editor.Phrases", { returnObjects: true }) as Record<string, string>,
         ),
         EditorView.contentAttributes.of({
-          "aria-label": t("SettingsAccess.TerminalStartup.Title"),
+          "aria-label": t("SettingsAdvanced.TerminalStartup.Title"),
         }),
       ]),
     });
@@ -99,7 +99,7 @@ function ShellEditor({ value, onChange }: { value: string; onChange: (value: str
   return (
     <div
       ref={root}
-      aria-label={t("SettingsAccess.TerminalStartup.Title")}
+      aria-label={t("SettingsAdvanced.TerminalStartup.Title")}
       className="overflow-hidden rounded border border-slate-300 bg-white text-slate-900 focus-within:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
     />
   );
@@ -146,7 +146,7 @@ export function KvmrcEditor({ onClose }: { onClose: () => void }) {
         () => undefined,
       );
       if (result.done) {
-        notifications.success(t("SettingsAccess.TerminalStartup.Saved"));
+        notifications.success(t("SettingsAdvanced.TerminalStartup.Saved"));
         onClose();
       }
     } catch (cause) {
@@ -161,13 +161,13 @@ export function KvmrcEditor({ onClose }: { onClose: () => void }) {
       <div className="pointer-events-auto relative space-y-4 rounded-lg bg-white p-6 text-left shadow-xl dark:bg-slate-800">
         <ModalCloseButton onClick={close} />
         <DialogTitle className="pr-8 text-lg font-bold text-slate-900 dark:text-white">
-          {t("SettingsAccess.TerminalStartup.EditorTitle")}
+          {t("SettingsAdvanced.TerminalStartup.EditorTitle")}
         </DialogTitle>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          {t("SettingsAccess.TerminalStartup.EditorDescription")}
+          {t("SettingsAdvanced.TerminalStartup.EditorDescription")}
         </p>
         {script === null ? (
-          !error && <p>{t("SettingsAccess.TerminalStartup.Loading")}</p>
+          !error && <p>{t("SettingsAdvanced.TerminalStartup.Loading")}</p>
         ) : (
           <ShellEditor value={script} onChange={setScript} />
         )}
@@ -180,7 +180,7 @@ export function KvmrcEditor({ onClose }: { onClose: () => void }) {
           <Button
             size="SM"
             theme="primary"
-            text={t("SettingsAccess.TerminalStartup.Save")}
+            text={t("SettingsAdvanced.TerminalStartup.Save")}
             disabled={!session || script === null || saving}
             onClick={() => void save()}
           />

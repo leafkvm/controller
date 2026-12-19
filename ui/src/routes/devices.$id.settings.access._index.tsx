@@ -21,7 +21,6 @@ import { request } from "@/hooks/useKvmClient";
 import { setProperty, useProperty } from "@/hooks/useProperty";
 import { TextAreaWithLabel } from "@components/TextArea";
 import InputField from "@components/InputField";
-import { KvmrcEditor } from "@/components/KvmrcEditor";
 import { useKvmClientContext } from "@/providers/KvmClientContext";
 import { TIERS, type TierName } from "@/lib/accessTiers";
 import { cx } from "@/tv";
@@ -314,7 +313,6 @@ function AuthenticationSection() {
 
 export default function SettingsAccessIndexRoute() {
   const { t } = useTranslation();
-  const [kvmrcOpen, setKvmrcOpen] = useState(false);
 
   const tlsConfig = useProperty("tlsConfig");
   const additionalWebrtcEndpoint = useProperty("additionalWebrtcEndpoint");
@@ -419,19 +417,6 @@ export default function SettingsAccessIndexRoute() {
           </SettingsItem>
 
           <ConnectionTransportSelector layout="row" />
-
-          <SettingsItem
-            title={t("SettingsAccess.TerminalStartup.Title")}
-            description={t("SettingsAccess.TerminalStartup.Description")}
-          >
-            <Button
-              size="SM"
-              theme="light"
-              text={t("SettingsAccess.TerminalStartup.Edit")}
-              onClick={() => setKvmrcOpen(true)}
-            />
-          </SettingsItem>
-          {kvmrcOpen && <KvmrcEditor onClose={() => setKvmrcOpen(false)} />}
 
           {tlsMode === TlsMode.CUSTOM && (
             <div className="mt-4 space-y-4">

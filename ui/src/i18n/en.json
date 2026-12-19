@@ -295,16 +295,6 @@
         }
     },
     "SettingsAccess": {
-        "TerminalStartup": {
-            "Title": "Terminal startup script",
-            "Description": "Customize .kvmrc, sourced whenever the web KVM terminal starts.",
-            "Edit": "Edit",
-            "EditorTitle": "Edit .kvmrc",
-            "Save": "Save",
-            "EditorDescription": "Shell (sh) script. Changes apply when you next open the terminal.",
-            "Loading": "Loading .kvmrc…",
-            "Saved": "Terminal startup script saved"
-        },
         "ConnectionTransport": {
             "SettingsDescription": "Choose a connection method for your network.",
             "WebSocketRequiresHttps": "WebSocket (requires HTTPS)",
@@ -412,6 +402,16 @@
             "Remove": "Remove",
             "RemoveConfirm": "Remove the SSH key \"{{name}}\"?",
             "Removed": "SSH key removed"
+        },
+        "TerminalStartup": {
+            "Title": "Terminal startup script",
+            "Description": "Customize .kvmrc, sourced whenever the web KVM terminal starts.",
+            "Edit": "Edit",
+            "EditorTitle": "Edit .kvmrc",
+            "Save": "Save",
+            "EditorDescription": "Shell (sh) script. Changes apply when you next open the terminal.",
+            "Loading": "Loading .kvmrc…",
+            "Saved": "Terminal startup script saved"
         },
         "BootMenu": {
             "Title": "Loader mode",

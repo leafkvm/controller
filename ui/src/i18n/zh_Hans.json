@@ -294,16 +294,6 @@
         }
     },
     "SettingsAccess": {
-        "TerminalStartup": {
-            "Title": "终端启动脚本",
-            "Description": "自定义 .kvmrc，每次启动网页 KVM 终端时都会加载。",
-            "Edit": "编辑",
-            "EditorTitle": "编辑 .kvmrc",
-            "Save": "保存",
-            "EditorDescription": "Shell（sh）脚本。更改将在下次打开终端时生效。",
-            "Loading": "正在加载 .kvmrc…",
-            "Saved": "终端启动脚本已保存"
-        },
         "ConnectionTransport": {
             "SettingsDescription": "根据网络环境选择连接方式",
             "WebSocketRequiresHttps": "WebSocket（需要 HTTPS）",
@@ -411,6 +401,16 @@
             "Remove": "移除",
             "RemoveConfirm": "移除 SSH 密钥“{{name}}”？",
             "Removed": "已移除 SSH 密钥"
+        },
+        "TerminalStartup": {
+            "Title": "终端启动脚本",
+            "Description": "自定义 .kvmrc，每次启动网页 KVM 终端时都会加载。",
+            "Edit": "编辑",
+            "EditorTitle": "编辑 .kvmrc",
+            "Save": "保存",
+            "EditorDescription": "Shell（sh）脚本。更改将在下次打开终端时生效。",
+            "Loading": "正在加载 .kvmrc…",
+            "Saved": "终端启动脚本已保存"
         },
         "BootMenu": {
             "Title": "Loader 模式",

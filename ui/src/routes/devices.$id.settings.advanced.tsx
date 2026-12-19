@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
@@ -7,6 +7,7 @@ import { downloadImage } from "@/lib/download";
 import { request, requestValue } from "@/hooks/useKvmClient";
 
 import { Button } from "../components/Button";
+import { KvmrcEditor } from "../components/KvmrcEditor";
 import { SettingsPageHeader } from "../components/SettingsPageheader";
 import { SshKeysEditor } from "../components/SshKeysEditor";
 import { WlanCountry } from "../components/WlanCountry";
@@ -16,6 +17,7 @@ import { SettingsItem } from "./devices.$id.settings";
 export default function SettingsAdvancedRoute() {
   const { navigateTo } = useDeviceUiNavigation();
   const { t } = useTranslation();
+  const [kvmrcOpen, setKvmrcOpen] = useState(false);
 
   const handleResetConfig = useCallback(async () => {
     if (prompt(t("SettingsAdvanced.FactoryReset.Confirm")) !== "yes") return;
@@ -58,6 +60,19 @@ export default function SettingsAdvancedRoute() {
 
       <div className="space-y-4">
         <SshKeysEditor />
+
+        <SettingsItem
+          title={t("SettingsAdvanced.TerminalStartup.Title")}
+          description={t("SettingsAdvanced.TerminalStartup.Description")}
+        >
+          <Button
+            size="SM"
+            theme="light"
+            text={t("SettingsAdvanced.TerminalStartup.Edit")}
+            onClick={() => setKvmrcOpen(true)}
+          />
+        </SettingsItem>
+        {kvmrcOpen && <KvmrcEditor onClose={() => setKvmrcOpen(false)} />}
 
         <SettingsItem
           title={t("SettingsAdvanced.Screenshot.Title")}
