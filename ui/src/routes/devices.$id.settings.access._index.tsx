@@ -1,21 +1,29 @@
 import { useCallback, useState } from "react";
-import { LuCheck } from "react-icons/lu";
+import type { IconType } from "react-icons";
+import { IoMdUnlock } from "react-icons/io";
+import { IoKey } from "react-icons/io5";
+import { LuCheck, LuPencil, LuTrash2 } from "react-icons/lu";
+import { MdAdminPanelSettings, MdMouse, MdTouchApp, MdVisibility } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 
 import { SettingsPageHeader } from "@components/SettingsPageheader";
+import { AuthPasswordDialog } from "@/components/AuthPasswordDialog";
 import { Button } from "@/components/Button";
+import { Checkbox } from "@/components/Checkbox";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { SelectMenuBasic } from "@/components/SelectMenuBasic";
+import SettingsNestedSection from "@/components/SettingsNestedSection";
 import { SettingsSectionHeader } from "@/components/SettingsSectionHeader";
 import ConnectionTransportSelector from "@/components/ConnectionTransportSelector";
-import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
 import notifications from "@/notifications";
 import { TlsMode } from "@/api/gen/system_pb";
 import { request } from "@/hooks/useKvmClient";
 import { setProperty, useProperty } from "@/hooks/useProperty";
 import { TextAreaWithLabel } from "@components/TextArea";
 import InputField from "@components/InputField";
-import { KvmrcEditor } from "@/components/KvmrcEditor";
-import { TIERS } from "@/lib/accessTiers";
+import { useKvmClientContext } from "@/providers/KvmClientContext";
+import { TIERS, type TierName } from "@/lib/accessTiers";
+import { cx } from "@/tv";
 
 import { SettingsItem } from "./devices.$id.settings";
 
@@ -83,15 +91,231 @@ function validateAdditionalEndpoint(rawValue: string) {
   return null;
 }
 
+const TIER_ICONS: Record<TierName, IconType> = {
+  full: MdAdminPanelSettings,
+  control: MdMouse,
+  read_only: MdVisibility,
+};
+
+const RedTrash = ({ className }: { className?: string }) => (
+  <LuTrash2 className={cx(className, "text-red-600 dark:text-red-400")} />
+);
+
+/** Filled green: the tier has a password; empty grey: it has none. */
+function PasswordStatus({ isSet }: { isSet: boolean }) {
+  const { t } = useTranslation();
+  const label = t(isSet ? "SettingsAccess.Passwords.IsSet" : "SettingsAccess.Passwords.NotSet");
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={cx(
+        "ml-2 size-2.5 shrink-0 rounded-full border-2",
+        isSet
+          ? "border-green-600 bg-green-600 dark:border-green-500 dark:bg-green-500"
+          : "border-slate-400 dark:border-slate-500",
+      )}
+    />
+  );
+}
+
+function AuthWarning({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="status" className="text-sm font-medium text-yellow-700 dark:text-yellow-300">
+      {children}
+    </p>
+  );
+}
+
+/**
+ * How web sign-in works, laid out like the Authentication pages on the
+ * device screen: under Open Access, approval and the passwords do not apply
+ * and are hidden.
+ */
+function AuthenticationSection() {
+  const { t } = useTranslation();
+  const authSettings = useProperty("authSettings");
+  const authPasswords = useProperty("authPasswordsState");
+  const loginState = useProperty("authLoginState");
+  const openAccess = authSettings?.openAccess ?? false;
+  const approval = !(authSettings?.approvalOff ?? false);
+  const passwordTiers = authPasswords?.tiersWithPassword ?? [];
+
+  const [editing, setEditing] = useState<{ tier: TierName; hasPassword: boolean } | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+
+  const [removing, setRemoving] = useState<TierName | null>(null);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removePending, setRemovePending] = useState(false);
+  const removePassword = async (tier: TierName) => {
+    setRemovePending(true);
+    // No password: remove the tier's.
+    await request({ case: "setAuthPassword", value: { tier } });
+    setRemovePending(false);
+    setRemoveOpen(false);
+  };
+
+  // Turning Open Access off signs out whoever came in through it: ask first
+  // if this browser did, or may have (a sign-in from before it was recorded).
+  const { loginMethod } = useKvmClientContext();
+  const [confirming, setConfirming] = useState(false);
+
+  // set_property replaces the message: a patch (openAccess, approvalOff)
+  // keeps the rest.
+  const turnOpenAccessOff = () => {
+    if (loginMethod === "approval" || loginMethod === "password")
+      void setProperty("authSettings", { openAccess: false });
+    else setConfirming(true);
+  };
+
+  return (
+    <>
+      <SettingsSectionHeader
+        title={t("SettingsAccess.Authentication.Title")}
+        description={t("SettingsAccess.Authentication.Description")}
+      />
+
+      <SettingsItem
+        leadingIcon={IoMdUnlock}
+        title={t("SettingsAccess.OpenAccess.Title")}
+        description={t("SettingsAccess.OpenAccess.Description")}
+      >
+        <Checkbox
+          aria-label={t("SettingsAccess.OpenAccess.Title")}
+          disabled={authSettings === undefined}
+          checked={openAccess}
+          onChange={e => {
+            if (e.target.checked) void setProperty("authSettings", { openAccess: true });
+            else turnOpenAccessOff();
+          }}
+        />
+      </SettingsItem>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        variant="warning"
+        title={t("SettingsAccess.OpenAccess.OffTitle")}
+        description={
+          <div className="space-y-2">
+            <p>
+              {t(
+                loginMethod === "open_access"
+                  ? "SettingsAccess.OpenAccess.OffText"
+                  : "SettingsAccess.OpenAccess.OffMaybe",
+              )}
+            </p>
+            {!approval && passwordTiers.length === 0 && (
+              <AuthWarning>{t("SettingsAccess.OpenAccess.OffNoMethod")}</AuthWarning>
+            )}
+          </div>
+        }
+        confirmText={t("SettingsAccess.OpenAccess.OffConfirm")}
+        onConfirm={() => {
+          setConfirming(false);
+          void setProperty("authSettings", { openAccess: false });
+        }}
+      />
+
+      {openAccess ? (
+        <AuthWarning>{t("SettingsAccess.OpenAccess.Warning")}</AuthWarning>
+      ) : (
+        <>
+          <SettingsItem
+            leadingIcon={MdTouchApp}
+            title={t("SettingsAccess.Approval.Title")}
+            description={t("SettingsAccess.Approval.Description")}
+          >
+            <Checkbox
+              aria-label={t("SettingsAccess.Approval.Title")}
+              disabled={authSettings === undefined}
+              checked={approval}
+              onChange={e => void setProperty("authSettings", { approvalOff: !e.target.checked })}
+            />
+          </SettingsItem>
+
+          <SettingsItem
+            leadingIcon={IoKey}
+            title={t("SettingsAccess.Passwords.Title")}
+            description={t("SettingsAccess.Passwords.Description")}
+          />
+          <SettingsNestedSection>
+            <div className="space-y-4">
+              {TIERS.map(tier => {
+                const hasPassword = passwordTiers.includes(tier);
+                return (
+                  <SettingsItem
+                    key={tier}
+                    leadingIcon={TIER_ICONS[tier]}
+                    title={t(`SettingsAccess.Passwords.${tier}.Title`)}
+                    status={authPasswords && <PasswordStatus isSet={hasPassword} />}
+                    description={t(`SettingsAccess.Passwords.${tier}.Description`)}
+                  >
+                    <div className="flex items-center gap-x-2">
+                      {hasPassword && (
+                        <Button
+                          size="SM"
+                          theme="light"
+                          LeadingIcon={RedTrash}
+                          aria-label={t("SettingsAccess.Passwords.Remove")}
+                          onClick={() => {
+                            setRemoving(tier);
+                            setRemoveOpen(true);
+                          }}
+                        />
+                      )}
+                      <Button
+                        size="SM"
+                        theme="light"
+                        LeadingIcon={LuPencil}
+                        aria-label={t(
+                          hasPassword
+                            ? "SettingsAccess.Passwords.Change"
+                            : "SettingsAccess.Passwords.Set",
+                        )}
+                        disabled={authPasswords === undefined}
+                        onClick={() => {
+                          setEditing({ tier, hasPassword });
+                          setEditorOpen(true);
+                        }}
+                      />
+                    </div>
+                  </SettingsItem>
+                );
+              })}
+            </div>
+          </SettingsNestedSection>
+          {loginState?.noMethodEnabled && (
+            <AuthWarning>{t("SettingsAccess.Authentication.NoMethod")}</AuthWarning>
+          )}
+        </>
+      )}
+      {editing && (
+        <AuthPasswordDialog {...editing} open={editorOpen} onClose={() => setEditorOpen(false)} />
+      )}
+      {removing && (
+        <ConfirmDialog
+          open={removeOpen}
+          onClose={() => setRemoveOpen(false)}
+          variant="danger"
+          title={t("SettingsAccess.Passwords.RemoveTitle", {
+            tier: t(`SettingsAccess.Passwords.${removing}.Title`),
+          })}
+          description={t("SettingsAccess.Passwords.RemoveText")}
+          confirmText={t("SettingsAccess.Passwords.Remove")}
+          isConfirming={removePending}
+          onConfirm={() => void removePassword(removing)}
+        />
+      )}
+    </>
+  );
+}
+
 export default function SettingsAccessIndexRoute() {
   const { t } = useTranslation();
-  const [kvmrcOpen, setKvmrcOpen] = useState(false);
-
-  const { navigateTo } = useDeviceUiNavigation();
 
   const tlsConfig = useProperty("tlsConfig");
   const additionalWebrtcEndpoint = useProperty("additionalWebrtcEndpoint");
-  const authPasswords = useProperty("authPasswordsState");
 
   // "Custom" is a UI mode the user can be in before anything is written,
   // so the select's value is the pushed mode unless the user has opened
@@ -194,19 +418,6 @@ export default function SettingsAccessIndexRoute() {
 
           <ConnectionTransportSelector layout="row" />
 
-          <SettingsItem
-            title={t("SettingsAccess.TerminalStartup.Title")}
-            description={t("SettingsAccess.TerminalStartup.Description")}
-          >
-            <Button
-              size="SM"
-              theme="light"
-              text={t("SettingsAccess.TerminalStartup.Edit")}
-              onClick={() => setKvmrcOpen(true)}
-            />
-          </SettingsItem>
-          {kvmrcOpen && <KvmrcEditor onClose={() => setKvmrcOpen(false)} />}
-
           {tlsMode === TlsMode.CUSTOM && (
             <div className="mt-4 space-y-4">
               <div className="space-y-4">
@@ -277,60 +488,7 @@ export default function SettingsAccessIndexRoute() {
             </div>
           </SettingsItem>
 
-          <SettingsSectionHeader
-            title={t("SettingsAccess.Passwords.Title")}
-            description={t("SettingsAccess.Passwords.Description")}
-          />
-
-          {TIERS.map(tier => {
-            const hasPassword = authPasswords?.tiersWithPassword.includes(tier) ?? false;
-            return (
-              <SettingsItem
-                key={tier}
-                title={t(`SettingsAccess.Passwords.${tier}.Title`)}
-                description={t(`SettingsAccess.Passwords.${tier}.Description`)}
-              >
-                <div className="flex items-center gap-x-2">
-                  {hasPassword ? (
-                    <>
-                      <Button
-                        size="SM"
-                        theme="light"
-                        text={t("SettingsAccess.Passwords.Change")}
-                        onClick={() => {
-                          navigateTo("./local-auth", {
-                            state: { tier, init: "updatePassword" },
-                          });
-                        }}
-                      />
-                      <Button
-                        size="SM"
-                        theme="light"
-                        text={t("SettingsAccess.Passwords.Remove")}
-                        onClick={() => {
-                          navigateTo("./local-auth", {
-                            state: { tier, init: "deletePassword" },
-                          });
-                        }}
-                      />
-                    </>
-                  ) : (
-                    <Button
-                      size="SM"
-                      theme="light"
-                      disabled={authPasswords === undefined}
-                      text={t("SettingsAccess.Passwords.Set")}
-                      onClick={() => {
-                        navigateTo("./local-auth", {
-                          state: { tier, init: "createPassword" },
-                        });
-                      }}
-                    />
-                  )}
-                </div>
-              </SettingsItem>
-            );
-          })}
+          <AuthenticationSection />
         </>
       </div>
     </div>

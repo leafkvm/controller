@@ -262,7 +262,7 @@ export struct VideoPreviewConfig {
     show: bool,
 }
 
-export enum ActivePage { MainPage, ScreenViewPage, WlanPage, EthernetPage, UsbPage, SysInfoPage, LicensesPage, TailscalePage, RustDeskPage, NetworkSharingPage }
+export enum ActivePage { MainPage, ScreenViewPage, WlanPage, EthernetPage, UsbPage, SysInfoPage, LicensesPage, TailscalePage, RustDeskPage, NetworkSharingPage, AuthPage, AuthPasswordsPage }
 
 export enum WlanPage { SelectWlan, ConfirmWlan }
 
@@ -391,6 +391,51 @@ export struct ManualAuthState {
     request-id: int,
     client-ip: string,
     name: string,
+}
+
+// How web sign-in works (the auth_settings and auth_passwords_state
+// properties): the Authentication page. Approval and passwords both work
+// when both are on.
+export global AuthStatus {
+    // Every request is granted; approval and passwords cannot change
+    // meanwhile.
+    in property <bool> open-access;
+    // Sign-ins without a password wait for approval on this screen.
+    in property <bool> approval: true;
+    // Which tiers have a password (password sign-in is on with any).
+    in property <bool> read-only-password;
+    in property <bool> control-password;
+    in property <bool> full-password;
+    out property <bool> any-password: read-only-password || control-password || full-password;
+    // Being set, changed or removed: hashing a password takes a moment, and
+    // the state above is the old one until then.
+    in property <bool> read-only-saving;
+    in property <bool> control-saving;
+    in property <bool> full-saving;
+    out property <bool> any-saving: read-only-saving || control-saving || full-saving;
+    // Nobody can sign in from the web (the auth_login_state property).
+    in property <bool> no-method-enabled;
+    out property <bool> no-method-warning: no-method-enabled && !any-saving;
+    // Summary for the main page row: the value, and a second line when both
+    // ways are on.
+    public pure function summary() -> string {
+        // Short: the row's name leaves little room ("开放访问" in zh).
+        if open-access { return @tr("Open"); }
+        if any-saving { return @tr("Saving…"); }
+        if any-password { return @tr("Password"); }
+        if approval { return @tr("Approval"); }
+        return @tr("None");
+    }
+    public pure function summary-extra() -> string {
+        if !open-access && !any-saving && approval && any-password { return @tr("+ Approval"); }
+        return "";
+    }
+
+    callback set-open-access(bool);
+    callback set-approval(bool);
+    // tier ("read_only" / "control" / "full"), password
+    callback set-password(string, string);
+    callback remove-password(string);
 }
 
 export global ManualAuthStatus {

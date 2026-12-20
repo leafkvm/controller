@@ -250,6 +250,14 @@ static CONFIG_PROPERTIES: &[ConfigProperty] = &[
     },
     ConfigProperty {
         get: |c| {
+            Prop::AuthLoginState(proto::AuthLoginState {
+                no_method_enabled: crate::auth::sign_in_of(c).none_enabled(),
+            })
+        },
+        set: None,
+    },
+    ConfigProperty {
+        get: |c| {
             Prop::TimezoneConfig(
                 c.system
                     .as_ref()
@@ -367,6 +375,21 @@ static CONFIG_PROPERTIES: &[ConfigProperty] = &[
                 ));
             }
             c.usb = Some(v);
+            Ok(())
+        }),
+    },
+    ConfigProperty {
+        // Read by the token routes on every request (auth::sign_in).
+        get: |c| Prop::AuthSettings(c.auth_settings.unwrap_or_default()),
+        set: Some(|c, v| {
+            let Prop::AuthSettings(v) = v else { return Err(mismatch()) };
+            crate::auth::check_auth_settings(c, &v).map_err(|e| invalid(e.0))?;
+            let closing = c.auth_settings.is_some_and(|a| a.open_access) && !v.open_access;
+            c.auth_settings = Some(v);
+            // Turned off: whoever got in through it is out again.
+            if closing {
+                crate::auth::revoke_open_access_tokens();
+            }
             Ok(())
         }),
     },

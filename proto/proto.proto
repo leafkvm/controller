@@ -125,6 +125,10 @@ message Property {
 
         // ocr
         OcrInstallState ocr_install_state = 50 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_READ_ONLY];
+
+        // auth
+        AuthSettings auth_settings = 51 [(leafkvm.tier) = TIER_FULL];
+        AuthLoginState auth_login_state = 52 [(leafkvm.read_only) = true, (leafkvm.tier) = TIER_FULL];
     }
 }
 

@@ -1378,3 +1378,119 @@ msgstr "2.4GHz / 5GHz"
 msgctxt "WlanPage"
 msgid "N/A"
 msgstr "N/A"
+
+msgctxt "AuthPage"
+msgid "Authentication"
+msgstr "Authentication"
+
+msgctxt "AuthPage"
+msgid "Approval"
+msgstr "Approval"
+
+msgctxt "AuthPage"
+msgid "Passwords"
+msgstr "Passwords"
+
+msgctxt "AuthPage"
+msgid "Set"
+msgstr "Set"
+
+msgctxt "AuthPage"
+msgid "None"
+msgstr "None"
+
+msgctxt "PasswordRow"
+msgid "Set"
+msgstr "Set"
+
+msgctxt "PasswordRow"
+msgid "Not set"
+msgstr "Not set"
+
+msgctxt "AuthPasswordsPage"
+msgid "Passwords"
+msgstr "Passwords"
+
+msgctxt "AuthPasswordsPage"
+msgid "Full"
+msgstr "Full"
+
+msgctxt "AuthPasswordsPage"
+msgid "Control"
+msgstr "Control"
+
+msgctxt "AuthPasswordsPage"
+msgid "View"
+msgstr "View"
+
+msgctxt "AuthPasswordsPage"
+msgid "Remove"
+msgstr "Remove"
+
+msgctxt "AuthPasswordsPage"
+msgid "Change"
+msgstr "Change"
+
+msgctxt "AuthPasswordsPage"
+msgid "New password"
+msgstr "New password"
+
+msgctxt "AuthPasswordsPage"
+msgid "Enter a password"
+msgstr "Enter a password"
+
+msgctxt "MainViewTab2"
+msgid "Authentication"
+msgstr "Authentication"
+
+msgctxt "AuthPage"
+msgid "Open Access"
+msgstr "Open Access"
+
+msgctxt "AuthStatus"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "AuthStatus"
+msgid "Approval"
+msgstr "Approval"
+
+msgctxt "AuthStatus"
+msgid "Open"
+msgstr "Open"
+
+msgctxt "AuthPage"
+msgid "Anyone with network access to this device can fully control it."
+msgstr "Anyone with network access to this device can fully control it."
+
+msgctxt "After the tier name"
+msgid "tier"
+msgstr "tier"
+
+msgctxt "AuthPage"
+msgid "Saving…"
+msgstr "Saving…"
+
+msgctxt "AuthStatus"
+msgid "+ Approval"
+msgstr "+ Approval"
+
+msgctxt "AuthStatus"
+msgid "None"
+msgstr "None"
+
+msgctxt "AuthStatus"
+msgid "Saving…"
+msgstr "Saving…"
+
+msgctxt "Before the tier name"
+msgid "Password for"
+msgstr "Password for"
+
+msgctxt "NoMethodWarning"
+msgid "No login method enabled"
+msgstr "No login method enabled"
+
+msgctxt "PasswordRow"
+msgid "Saving…"
+msgstr "Saving…"

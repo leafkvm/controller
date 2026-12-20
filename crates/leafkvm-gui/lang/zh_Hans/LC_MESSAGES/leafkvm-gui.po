@@ -1378,3 +1378,119 @@ msgstr "开源许可"
 msgctxt "StartingPage"
 msgid "System is starting..."
 msgstr "系统正在启动..."
+
+msgctxt "AuthPage"
+msgid "Authentication"
+msgstr "身份验证"
+
+msgctxt "AuthPage"
+msgid "Approval"
+msgstr "屏幕批准"
+
+msgctxt "AuthPage"
+msgid "Passwords"
+msgstr "密码"
+
+msgctxt "AuthPage"
+msgid "Set"
+msgstr "已设置"
+
+msgctxt "AuthPage"
+msgid "None"
+msgstr "无"
+
+msgctxt "PasswordRow"
+msgid "Set"
+msgstr "已设置"
+
+msgctxt "PasswordRow"
+msgid "Not set"
+msgstr "未设置"
+
+msgctxt "AuthPasswordsPage"
+msgid "Passwords"
+msgstr "密码"
+
+msgctxt "AuthPasswordsPage"
+msgid "Full"
+msgstr "管理员"
+
+msgctxt "AuthPasswordsPage"
+msgid "Control"
+msgstr "控制"
+
+msgctxt "AuthPasswordsPage"
+msgid "View"
+msgstr "仅查看"
+
+msgctxt "AuthPasswordsPage"
+msgid "Remove"
+msgstr "移除"
+
+msgctxt "AuthPasswordsPage"
+msgid "Change"
+msgstr "修改"
+
+msgctxt "AuthPasswordsPage"
+msgid "New password"
+msgstr "新密码"
+
+msgctxt "AuthPasswordsPage"
+msgid "Enter a password"
+msgstr "请输入密码"
+
+msgctxt "MainViewTab3"
+msgid "Authentication"
+msgstr "身份验证"
+
+msgctxt "AuthPage"
+msgid "Open Access"
+msgstr "开放访问"
+
+msgctxt "AuthStatus"
+msgid "Password"
+msgstr "密码"
+
+msgctxt "AuthStatus"
+msgid "Approval"
+msgstr "屏幕批准"
+
+msgctxt "AuthStatus"
+msgid "Open"
+msgstr "开放访问"
+
+msgctxt "AuthPage"
+msgid "Anyone with network access to this device can fully control it."
+msgstr "任何能通过网络访问此设备的人都可以完全控制它。"
+
+msgctxt "After the tier name"
+msgid "tier"
+msgstr "的密码"
+
+msgctxt "AuthPage"
+msgid "Saving…"
+msgstr "正在保存…"
+
+msgctxt "AuthStatus"
+msgid "+ Approval"
+msgstr "+ 屏幕批准"
+
+msgctxt "AuthStatus"
+msgid "None"
+msgstr "无"
+
+msgctxt "AuthStatus"
+msgid "Saving…"
+msgstr "正在保存…"
+
+msgctxt "Before the tier name"
+msgid "Password for"
+msgstr "访问级别"
+
+msgctxt "NoMethodWarning"
+msgid "No login method enabled"
+msgstr "未启用任何登录方式"
+
+msgctxt "PasswordRow"
+msgid "Saving…"
+msgstr "正在保存…"

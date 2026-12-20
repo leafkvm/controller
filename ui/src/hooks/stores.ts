@@ -609,18 +609,6 @@ export const useUpdateStore = create<UpdateState>(set => ({
 // (`Property.usb_config`, generated in `@/api/gen/usb_pb`) and
 // `UsbInfoSetting` owns the string⇄uint32 edge.
 
-export type LocalAuthModalViews = "createPassword" | "deletePassword" | "updatePassword";
-
-export interface LocalAuthModalState {
-  modalView: LocalAuthModalViews;
-  setModalView: (view: LocalAuthModalViews) => void;
-}
-
-export const useLocalAuthModalStore = create<LocalAuthModalState>(set => ({
-  modalView: "createPassword",
-  setModalView: (view: LocalAuthModalViews) => set({ modalView: view }),
-}));
-
 export interface DeviceState {
   prodServerUrl: string | null;
   appVersion: string | null;

@@ -1,0 +1,317 @@
+// SPDX-FileCopyrightText: 2026 LeafKVM Developers <i@kvm.rs>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// How web sign-in works: Authentication (open access, approval on this
+// screen, the passwords page; approval and passwords both work when both
+// are on) and Passwords (one per tier).
+
+import { Button, Palette } from "std-widgets.slint";
+import { CornerButton } from "corner-button.slint";
+import { TextEditPopup } from "editor-popup.slint";
+import { GlobalState, ActivePage, AuthStatus } from "global-state.slint";
+import { Separator, StateItem } from "state-item.slint";
+import { ToggleRow } from "toggle-switch.slint";
+
+component TopBar {
+  in property <string> title;
+  callback back();
+
+  height: 40px;
+  HorizontalLayout {
+    CornerButton {
+      width: 50px;
+      height: 40px;
+      icon: @image-url("resources/icons/IoMdArrowRoundBack24.png");
+      clicked => { root.back(); }
+    }
+    Text {
+      horizontal-stretch: 1;
+      font-size: 22px;
+      font-weight: 500;
+      text: root.title;
+      vertical-alignment: center;
+      overflow: elide;
+      color: white;
+    }
+  }
+}
+
+// Across the bottom of the page, under the centered rows: nobody can sign in.
+component NoMethodWarning inherits Text {
+  x: 0;
+  y: 210px;
+  width: 320px;
+  height: 24px;
+  visible: AuthStatus.no-method-warning;
+  text: @tr("No login method enabled");
+  font-size: 16px;
+  horizontal-alignment: center;
+  vertical-alignment: center;
+  color: #C9A000;
+}
+
+export component AuthPage inherits Rectangle {
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  VerticalLayout {
+    TopBar {
+      title: @tr("Authentication");
+      back => { GlobalState.page = ActivePage.MainPage; }
+    }
+
+    VerticalLayout {
+      padding-left: 20px;
+      padding-right: 20px;
+      alignment: center;
+      spacing: 2px;
+
+      ToggleRow {
+        icon: @image-url("resources/icons/IoMdUnlock24.png");
+        name: @tr("Open Access");
+        checked: AuthStatus.open-access;
+        toggled(on) => { AuthStatus.set-open-access(on); }
+      }
+
+      // In place of approval and passwords, which do not apply meanwhile.
+      // As tall as they are, so the switch above stays put.
+      if AuthStatus.open-access: VerticalLayout {
+        height: 88px;
+        padding-left: 9px;
+        padding-right: 9px;
+        Text {
+          text: @tr("Anyone with network access to this device can fully control it.");
+          font-size: 16px;
+          wrap: word-wrap;
+          vertical-alignment: center;
+          color: #C9A000;
+        }
+      }
+
+      if !AuthStatus.open-access: VerticalLayout {
+        spacing: 2px;
+
+        // 88px in all: see the warning above.
+        Separator { }
+
+        ToggleRow {
+          icon: @image-url("resources/icons/MdTouchApp24.png");
+          name: @tr("Approval");
+          checked: AuthStatus.approval;
+          toggled(on) => { AuthStatus.set-approval(on); }
+        }
+
+        Separator { }
+
+        StateItem {
+          height: 40px;
+          has-page: true;
+          icon: @image-url("resources/icons/IoKey24.png");
+          name: @tr("Passwords");
+          is_ok: AuthStatus.any-password && !AuthStatus.any-saving;
+          value: AuthStatus.any-saving ? @tr("Saving…") : AuthStatus.any-password ? @tr("Set") : @tr("None");
+          clicked => { GlobalState.page = ActivePage.AuthPasswordsPage; }
+        }
+      }
+    }
+  }
+
+  NoMethodWarning { }
+}
+
+// One tier's row: whether it has a password; tapping sets, changes or
+// removes it.
+component PasswordRow inherits StateItem {
+  in property <string> tier;
+  in property <bool> has-password;
+  in property <bool> saving;
+
+  height: 40px;
+  has-page: true;
+  is_ok: root.has-password && !root.saving;
+  value: root.saving ? @tr("Saving…") : root.has-password ? @tr("Set") : @tr("Not set");
+}
+
+// Like the std Button, in dark red: for actions that take something away.
+component DangerButton inherits Rectangle {
+  in property <string> text;
+  callback clicked();
+
+  // Share a row evenly with a std Button.
+  min-width: 80px;
+  border-radius: 4px;
+  background: ta.pressed ? #6b1414 : #8b1a1a;
+  ta := TouchArea {
+    clicked => { root.clicked(); }
+  }
+  Text {
+    text: root.text;
+    // No font size: like the std Button, the window's default.
+    color: white;
+  }
+}
+
+component TitleText inherits Text {
+  font-size: 18px;
+  vertical-alignment: center;
+  color: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+}
+
+export component AuthPasswordsPage inherits Rectangle {
+  // Fixed size so the popups center on 320x240.
+  width: 320px;
+  height: 240px;
+  background: black;
+
+  // The tier being edited, and its name for the popups.
+  property <string> tier;
+  property <string> tier-name;
+
+  function edit(tier: string, name: string, has: bool, saving: bool) {
+    if saving {
+      return;
+    }
+    root.tier = tier;
+    root.tier-name = name;
+    if has {
+      action-popup.show();
+    } else {
+      editor.show();
+    }
+  }
+
+  VerticalLayout {
+    TopBar {
+      title: @tr("Passwords");
+      back => { GlobalState.page = ActivePage.AuthPage; }
+    }
+
+    VerticalLayout {
+      padding-left: 20px;
+      padding-right: 20px;
+      alignment: center;
+      spacing: 2px;
+
+      PasswordRow {
+        tier: "full";
+        icon: @image-url("resources/icons/MdAdminPanelSettings24.png");
+        name: @tr("Full");
+        has-password: AuthStatus.full-password;
+        saving: AuthStatus.full-saving;
+        clicked => { root.edit(self.tier, self.name, self.has-password, self.saving); }
+      }
+      Separator { }
+      PasswordRow {
+        tier: "control";
+        icon: @image-url("resources/icons/MdMouse24.png");
+        name: @tr("Control");
+        has-password: AuthStatus.control-password;
+        saving: AuthStatus.control-saving;
+        clicked => { root.edit(self.tier, self.name, self.has-password, self.saving); }
+      }
+      Separator { }
+      PasswordRow {
+        tier: "read_only";
+        icon: @image-url("resources/icons/MdVisibility24.png");
+        name: @tr("View");
+        has-password: AuthStatus.read-only-password;
+        saving: AuthStatus.read-only-saving;
+        clicked => { root.edit(self.tier, self.name, self.has-password, self.saving); }
+      }
+    }
+  }
+
+  NoMethodWarning { }
+
+  // A tier with a password: change it, or remove it.
+  action-popup := PopupWindow {
+    close-policy: no-auto-close;
+    width: 290px;
+    x: floor((320px - self.width) / 2px) * 1px;
+    y: floor((240px - self.height) / 2px) * 1px;
+
+    Rectangle {
+      border-radius: 5px;
+      border-color: #0285F6;
+      border-width: 2px;
+      background: Palette.color-scheme == ColorScheme.dark ? #1c1c1c : #d4d4d4;
+      drop-shadow-blur: 5px;
+      drop-shadow-color: black;
+
+      VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+
+        // Three texts, the tier in bold: the software renderer ignores
+        // StyledText's markup.
+        HorizontalLayout {
+          height: 24px;
+          spacing: 5px;
+          TitleText { text: @tr("Before the tier name" => "Password for"); }
+          TitleText { text: root.tier-name; font-weight: 700; }
+          TitleText { text: @tr("After the tier name" => "tier"); }
+          Rectangle { horizontal-stretch: 1; }
+        }
+
+        HorizontalLayout {
+          height: 36px;
+          spacing: 10px;
+
+          DangerButton {
+            horizontal-stretch: 1;
+            text: @tr("Remove");
+            clicked => {
+              action-popup.close();
+              AuthStatus.remove-password(root.tier);
+            }
+          }
+          Button {
+            horizontal-stretch: 1;
+            text: @tr("Change");
+            primary: true;
+            clicked => {
+              action-popup.close();
+              editor.show();
+            }
+          }
+        }
+      }
+
+      close-area := TouchArea {
+        x: parent.width - self.width;
+        y: 0;
+        width: 44px;
+        height: 44px;
+        clicked => { action-popup.close(); }
+
+        Rectangle {
+          x: parent.width - self.width - 6px;
+          y: 6px;
+          width: 32px;
+          height: 32px;
+          border-radius: 5px;
+          background: close-area.pressed ? #80808080 : transparent;
+          Image {
+            width: 22px;
+            height: 22px;
+            source: @image-url("resources/icons/LuX24.svg");
+            colorize: Palette.color-scheme == ColorScheme.dark ? #ffffff : #000000;
+          }
+        }
+      }
+    }
+  }
+
+  // A new instance on every show(): it opens empty.
+  editor := TextEditPopup {
+    text: "";
+    placeholder: @tr("New password");
+    validate(text) => {
+      return text == "" ? @tr("Enter a password") : "";
+    }
+    accepted(text) => {
+      AuthStatus.set-password(root.tier, text);
+    }
+  }
+}

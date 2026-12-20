@@ -150,6 +150,13 @@ message AuthPasswordsState {
     repeated string tiers_with_password = 1;
 }
 
+// What AuthSettings and AuthPasswordsState add up to.
+message AuthLoginState {
+    // Open access and approval are off and no tier has a password: nobody can
+    // sign in from the web. Allowed, but worth a warning.
+    bool no_method_enabled = 1;
+}
+
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
@@ -198,12 +205,30 @@ message GuiScreenshotRequested {
 // Manual token grant (POST /api/auth/manual <-> local on-screen GUI)
 // ---------------------------------------------------------------------------
 
+// How web sign-in gets an access token, with the per-tier passwords of
+// AuthPasswordsState. With open access every request is granted.
+// Otherwise either way that is on works, like a phone's unlock methods:
+// approval (POST /api/auth/manual waits for a person at the device screen,
+// who picks the tier) and passwords (POST /api/auth/password grants the
+// tier whose password it is, at once; on while any tier has one).
+message AuthSettings {
+    // Grant every request at once, with the tier it asks for (full when it
+    // names none). Approval and the passwords cannot change meanwhile.
+    bool open_access = 1;
+    // Approval on the device screen turned off (default: on).
+    bool approval_off = 2;
+}
+
 // Delivered only to the local GUI session when a remote client requests
 // interactive approval.
 message ManualAuthRequested {
     uint32 request_id = 1;
     string client_ip = 2;
     string name = 3;
+    // The tier the client asked for ("read_only", "control" or "full");
+    // empty when it asked for none. The person at the screen may grant
+    // another.
+    string requested_tier = 4;
 }
 
 // Delivered only to the local GUI session when the waiting client disconnects.
@@ -226,6 +251,17 @@ message SetAuthPasswordRequest {
 
 // Revokes the access token that authenticated this request.
 message LogoutRequest {}
+
+// How an access token was granted.
+enum LoginMethod {
+    // Issued before this was recorded.
+    LOGIN_METHOD_UNSPECIFIED = 0;
+    // Granted by open access, and revoked when that is turned off.
+    LOGIN_METHOD_OPEN_ACCESS = 1;
+    // Approved on the device screen.
+    LOGIN_METHOD_APPROVAL = 2;
+    LOGIN_METHOD_PASSWORD = 3;
+}
 
 // Validates and stores a custom TLS certificate/key pair without changing `tls_config`.
 message SetTlsCertificateRequest {

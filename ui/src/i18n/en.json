@@ -188,14 +188,21 @@
         "RateLimited_other": "Too many login attempts. Try again in {{count}} seconds.",
         "Title": "Welcome back",
         "Description": "Enter your password to access your LeafKVM.",
+        "DescriptionEitherWay": "Enter your password, or have the sign-in approved on the device screen.",
         "PasswordLabel": "Password",
         "PasswordPlaceholder": "Enter your password",
         "LogIn": "Log in",
-        "NoPasswordDescription": "No password is set on this device yet.\nYou may set a password in the Access page in Settings.",
         "WaitingForDeviceApproval": "Waiting for approval on the device screen",
         "Cancel": "Cancel",
         "ApproveOnDeviceInstead": "Approve on the device screen instead",
-        "ApproveOnDevice": "Approve login on the device screen"
+        "ApproveOnDevice": "Approve login on the device screen",
+        "SignIn": "Sign in",
+        "SigningIn": "Signing in…",
+        "NoSignInPossible": "Nobody can sign in from here right now.",
+        "OpenAccessDescription": "This device lets anyone on its network sign in without a password or approval.",
+        "ApprovalDescription": "Sign-ins to this device are approved by the person at its screen.",
+        "ScreenUnavailable": "Sign-ins to this device are approved on its screen, which is not available right now.",
+        "NoMethodDescription": "On the device screen, open Authentication and turn on Approval or set a password."
     },
     "VirtualKeyboardPanel": {
         "Title": "Virtual keyboard",
@@ -288,16 +295,6 @@
         }
     },
     "SettingsAccess": {
-        "TerminalStartup": {
-            "Title": "Terminal startup script",
-            "Description": "Customize .kvmrc, sourced whenever the web KVM terminal starts.",
-            "Edit": "Edit",
-            "EditorTitle": "Edit .kvmrc",
-            "Save": "Save",
-            "EditorDescription": "Shell (sh) script. Changes apply when you next open the terminal.",
-            "Loading": "Loading .kvmrc…",
-            "Saved": "Terminal startup script saved"
-        },
         "ConnectionTransport": {
             "SettingsDescription": "Choose a connection method for your network.",
             "WebSocketRequiresHttps": "WebSocket (requires HTTPS)",
@@ -336,14 +333,32 @@
             "Title": "Additional UDP endpoint",
             "Description": "Specify an extra UDP endpoint used for WebRTC."
         },
+        "Authentication": {
+            "Title": "Authentication",
+            "Description": "How people sign in to this device from the web.",
+            "NoMethod": "No login method enabled"
+        },
+        "OpenAccess": {
+            "Title": "Open Access",
+            "Description": "Sign in without a password or approval.",
+            "Warning": "Anyone with network access to this device can fully control it.",
+            "OffTitle": "Turn off Open Access?",
+            "OffText": "You signed in through it, so you will be signed out.",
+            "OffMaybe": "Everyone who signed in through it will be signed out, which may include you.",
+            "OffNoMethod": "No login method enabled. You can only turn one on from the device screen.",
+            "OffConfirm": "Turn off"
+        },
+        "Approval": {
+            "Title": "Approval",
+            "Description": "Approve sign-ins on the device screen."
+        },
         "Passwords": {
             "Title": "Passwords",
-            "Description": "One password per access tier. Logging in with a tier's password grants exactly that tier's permissions; a tier without a password cannot be logged into with a password.",
+            "Description": "One password per access tier. It signs in with exactly that tier.",
             "Set": "Set password",
             "Change": "Change",
-            "Remove": "Remove",
             "read_only": {
-                "Title": "View-only",
+                "Title": "View",
                 "Description": "Only watch the target machine."
             },
             "control": {
@@ -351,41 +366,23 @@
                 "Description": "Watch & control the target machine. Cannot change LeafKVM settings."
             },
             "full": {
-                "Title": "Admin",
+                "Title": "Full",
                 "Description": "Full access to the target machine and LeafKVM."
-            }
+            },
+            "IsSet": "Set",
+            "NotSet": "Not set",
+            "Remove": "Remove",
+            "RemoveTitle": "Remove the password for {{tier}} tier?",
+            "RemoveText": "It can no longer be used to sign in. Browsers already signed in with it stay signed in."
         }
     },
-    "SettingsAccessLocalAuth": {
-        "Errors": {
-            "EnterPassword": "Please enter a password",
-            "PasswordsDoNotMatch": "Passwords do not match"
-        },
-        "Form": {
-            "NewPasswordLabel": "New password",
-            "NewPasswordPlaceholder": "Enter a strong password",
-            "ConfirmPasswordLabel": "Confirm new password",
-            "ConfirmPasswordPlaceholder": "Re-enter your password",
-            "Cancel": "Cancel"
-        },
-        "Create": {
-            "Title": "Set {{tier}} password",
-            "Description": "Set a password that signs in with {{tier}} access to this device.",
-            "Submit": "Set password",
-            "Success": "{{tier}} password set"
-        },
-        "Update": {
-            "Title": "Change {{tier}} password",
-            "Description": "Choose a new password for {{tier}} access.",
-            "Submit": "Update password",
-            "Success": "{{tier}} password updated"
-        },
-        "Delete": {
-            "Title": "Remove {{tier}} password",
-            "Description": "Password sign-in for {{tier}} access will be disabled.",
-            "Submit": "Remove password",
-            "Success": "{{tier}} password removed"
-        }
+    "AuthPasswordDialog": {
+        "Title": "Password for <tier>{{tier}}</tier> tier",
+        "NewPassword": "New password",
+        "ConfirmPassword": "Confirm new password",
+        "EnterPassword": "Enter a password",
+        "PasswordsDoNotMatch": "Passwords do not match",
+        "Saving": "Saving…"
     },
     "SettingsAdvanced": {
         "Title": "Advanced",
@@ -405,6 +402,16 @@
             "Remove": "Remove",
             "RemoveConfirm": "Remove the SSH key \"{{name}}\"?",
             "Removed": "SSH key removed"
+        },
+        "TerminalStartup": {
+            "Title": "Terminal startup script",
+            "Description": "Customize .kvmrc, sourced whenever the web KVM terminal starts.",
+            "Edit": "Edit",
+            "EditorTitle": "Edit .kvmrc",
+            "Save": "Save",
+            "EditorDescription": "Shell (sh) script. Changes apply when you next open the terminal.",
+            "Loading": "Loading .kvmrc…",
+            "Saved": "Terminal startup script saved"
         },
         "BootMenu": {
             "Title": "Loader mode",

@@ -330,6 +330,10 @@ const variantConfig = {
 
 interface SettingsItemProps {
   readonly title: string;
+  /** Shown before the title. */
+  readonly leadingIcon?: React.ElementType;
+  /** Shown after the title. */
+  readonly status?: React.ReactNode;
   readonly description: string | React.ReactNode;
   readonly badge?: string;
   readonly className?: string;
@@ -339,6 +343,7 @@ interface SettingsItemProps {
 }
 export function SettingsItem(props: SettingsItemProps) {
   const { title, description, badge, children, className, loading, variant } = props;
+  const LeadingIcon = props.leadingIcon;
 
   // const { icon: Icon, iconClass, iconBgClass, buttonTheme } = (variant && variantConfig[variant]) || {};
   /*
@@ -359,7 +364,14 @@ export function SettingsItem(props: SettingsItemProps) {
       <div className="space-y-0.5">
         <div className="flex items-center gap-x-2">
           <div className="flex items-center text-base font-semibold text-black dark:text-white">
+            {LeadingIcon && (
+              <LeadingIcon
+                aria-hidden="true"
+                className="mr-2 size-5 shrink-0 text-slate-600 dark:text-slate-300"
+              />
+            )}
             <span className={titleClass}>{title}</span>
+            {props.status}
             {badge && (
               <span className="ml-2 rounded-full bg-red-500 px-2 py-1 text-[0.625rem] leading-none font-medium text-white dark:border dark:border-red-700 dark:bg-red-800 dark:text-red-50">
                 {badge}

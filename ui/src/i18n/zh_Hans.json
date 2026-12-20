@@ -187,14 +187,21 @@
         "RateLimited": "登录尝试过于频繁，请在 {{count}} 秒后重试。",
         "Title": "欢迎回来",
         "Description": "输入您的密码以访问 LeafKVM。",
+        "DescriptionEitherWay": "请输入密码，或在设备屏幕上批准登录。",
         "PasswordLabel": "密码",
         "PasswordPlaceholder": "输入您的密码",
         "LogIn": "登录",
-        "NoPasswordDescription": "此设备尚未设置密码，需要在设备屏幕上手动确认登录。\n登录后，您可以在“设置”的“访问”页面中设置密码。",
-        "WaitingForDeviceApproval": "正在等待确认",
+        "WaitingForDeviceApproval": "正在等待设备屏幕上的批准",
         "Cancel": "取消",
-        "ApproveOnDeviceInstead": "改为手动确认登录",
-        "ApproveOnDevice": "手动确认登录"
+        "ApproveOnDeviceInstead": "改为在设备屏幕上批准",
+        "ApproveOnDevice": "在设备屏幕上批准登录",
+        "SignIn": "登录",
+        "SigningIn": "正在登录…",
+        "NoSignInPossible": "目前无法从这里登录。",
+        "OpenAccessDescription": "此设备允许其网络中的任何人无需密码或批准即可登录。",
+        "ApprovalDescription": "登录此设备需要由设备前的人在屏幕上批准。",
+        "ScreenUnavailable": "登录此设备需要在设备屏幕上批准，但设备屏幕当前不可用。",
+        "NoMethodDescription": "请在设备屏幕上打开“身份验证”，开启“屏幕批准”或设置密码。"
     },
     "VirtualKeyboardPanel": {
         "Title": "虚拟键盘",
@@ -287,16 +294,6 @@
         }
     },
     "SettingsAccess": {
-        "TerminalStartup": {
-            "Title": "终端启动脚本",
-            "Description": "自定义 .kvmrc，每次启动网页 KVM 终端时都会加载。",
-            "Edit": "编辑",
-            "EditorTitle": "编辑 .kvmrc",
-            "Save": "保存",
-            "EditorDescription": "Shell（sh）脚本。更改将在下次打开终端时生效。",
-            "Loading": "正在加载 .kvmrc…",
-            "Saved": "终端启动脚本已保存"
-        },
         "ConnectionTransport": {
             "SettingsDescription": "根据网络环境选择连接方式",
             "WebSocketRequiresHttps": "WebSocket（需要 HTTPS）",
@@ -335,56 +332,56 @@
             "Title": "附加 UDP 端点",
             "Description": "指定一个额外用于 WebRTC 的 UDP 端点"
         },
+        "Authentication": {
+            "Title": "身份验证",
+            "Description": "如何从网页登录此设备。",
+            "NoMethod": "未启用任何登录方式"
+        },
+        "OpenAccess": {
+            "Title": "开放访问",
+            "Description": "无需密码或批准即可登录。",
+            "Warning": "任何能通过网络访问此设备的人都可以完全控制它。",
+            "OffTitle": "关闭开放访问？",
+            "OffText": "您是通过它登录的，关闭后您将被登出。",
+            "OffMaybe": "通过它登录的人会全部被登出，其中可能包括您。",
+            "OffNoMethod": "未启用任何登录方式，之后只能在设备屏幕上开启。",
+            "OffConfirm": "关闭"
+        },
+        "Approval": {
+            "Title": "屏幕批准",
+            "Description": "在设备屏幕上批准登录。"
+        },
         "Passwords": {
             "Title": "密码",
-            "Description": "每个访问级别一个密码。使用某级别的密码登录，即获得且仅获得该级别的权限；未设置密码的级别无法通过密码登录",
+            "Description": "每个访问级别一个密码，使用它登录即获得该级别的权限。",
             "Set": "设置密码",
             "Change": "修改",
-            "Remove": "移除",
             "read_only": {
                 "Title": "仅查看",
                 "Description": "只能观看被控机画面"
             },
             "control": {
-                "Title": "查看 & 操控",
+                "Title": "控制",
                 "Description": "可以操作被控机，但不能修改 LeafKVM 设置"
             },
             "full": {
-                "Title": "完全访问",
+                "Title": "管理员",
                 "Description": "完全访问权限，包括操控被控机和 LeafKVM 设置"
-            }
+            },
+            "IsSet": "已设置",
+            "NotSet": "未设置",
+            "Remove": "移除",
+            "RemoveTitle": "移除访问级别“{{tier}}”的密码？",
+            "RemoveText": "之后将无法使用它登录。已通过它登录的浏览器会保持登录。"
         }
     },
-    "SettingsAccessLocalAuth": {
-        "Errors": {
-            "EnterPassword": "请输入密码",
-            "PasswordsDoNotMatch": "两次输入的密码不一致"
-        },
-        "Form": {
-            "NewPasswordLabel": "新密码",
-            "NewPasswordPlaceholder": "输入一个强密码",
-            "ConfirmPasswordLabel": "确认新密码",
-            "ConfirmPasswordPlaceholder": "再次输入您的密码",
-            "Cancel": "取消"
-        },
-        "Create": {
-            "Title": "设置{{tier}}密码",
-            "Description": "设置一个用于以{{tier}}权限登录本设备的密码",
-            "Submit": "设置密码",
-            "Success": "已设置{{tier}}密码"
-        },
-        "Update": {
-            "Title": "修改{{tier}}密码",
-            "Description": "为{{tier}}权限选择一个新密码",
-            "Submit": "更新密码",
-            "Success": "已更新{{tier}}密码"
-        },
-        "Delete": {
-            "Title": "移除{{tier}}密码",
-            "Description": "{{tier}}权限的密码登录将被禁用。",
-            "Submit": "移除密码",
-            "Success": "已移除{{tier}}密码"
-        }
+    "AuthPasswordDialog": {
+        "Title": "访问级别 <tier>{{tier}}</tier> 的密码",
+        "NewPassword": "新密码",
+        "ConfirmPassword": "确认新密码",
+        "EnterPassword": "请输入密码",
+        "PasswordsDoNotMatch": "两次输入的密码不一致",
+        "Saving": "正在保存…"
     },
     "SettingsAdvanced": {
         "Title": "高级",
@@ -404,6 +401,16 @@
             "Remove": "移除",
             "RemoveConfirm": "移除 SSH 密钥“{{name}}”？",
             "Removed": "已移除 SSH 密钥"
+        },
+        "TerminalStartup": {
+            "Title": "终端启动脚本",
+            "Description": "自定义 .kvmrc，每次启动网页 KVM 终端时都会加载。",
+            "Edit": "编辑",
+            "EditorTitle": "编辑 .kvmrc",
+            "Save": "保存",
+            "EditorDescription": "Shell（sh）脚本。更改将在下次打开终端时生效。",
+            "Loading": "正在加载 .kvmrc…",
+            "Saved": "终端启动脚本已保存"
         },
         "BootMenu": {
             "Title": "Loader 模式",

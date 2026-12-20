@@ -37,7 +37,21 @@ const Modal = React.memo(function Modal({
   // dismiss them anyway.
   const dismissableSurface = useDismissableLayerSurface();
   return (
-    <Dialog open={open} onClose={onClose} className="relative z-20">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="relative z-20"
+      onKeyDown={event => {
+        // Escape closes the innermost modal only. Left to Headless UI, it
+        // closes the settings under a dialog as well. React events bubble
+        // through portals, so stopping one here keeps it from the outer
+        // modal's handler; Headless UI skips a default-prevented one.
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
+    >
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-gray-500/75 transition-opacity data-closed:opacity-0 data-enter:duration-500 data-leave:duration-200 data-enter:ease-out data-leave:ease-in dark:bg-slate-900/90"

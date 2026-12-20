@@ -18,6 +18,7 @@ import {
     RemoteAccessStatus,
     ManualAuthState,
     ManualAuthStatus,
+    AuthStatus,
     WlanForm,
     UsbMediaForm,
     EthernetForm,
@@ -32,6 +33,7 @@ import { UsbPage } from "usb-page.slint";
 import { SysInfoPage } from "sys-info-page.slint";
 import { LicensesPage } from "licenses-page.slint";
 import { TailscalePage } from "tailscale-page.slint";
+import { AuthPage, AuthPasswordsPage } from "auth-page.slint";
 import { NetworkSharingPage } from "network-sharing-page.slint";
 import { BackendDisconnectedPage } from "backend-disconnected.slint";
 import { SwipeConfirm } from "swipe-confirm.slint";
@@ -48,6 +50,7 @@ export {
     RemoteAccessStatus,
     ManualAuthState,
     ManualAuthStatus,
+    AuthStatus,
     WlanForm,
     UsbMediaForm,
     EthernetForm,
@@ -218,9 +221,9 @@ export component AppWindow inherits Window {
         close-policy: no-auto-close;
     }
 
-    // A remote client asking for an access token (POST /api/auth/manual).
-    // Like the RustDesk connection dialog, plus a tier picker — the client
-    // never asks for a tier, the person at the screen decides.
+    // A web client asking for an access token (POST /api/auth/manual, the
+    // approval sign-in method). Like the RustDesk connection dialog, plus
+    // a tier picker: the tier asked for is preselected, the person picks.
     manual-auth-popup := PopupWindow {
         Rectangle {
             border-radius: 5px;
@@ -427,6 +430,8 @@ export component AppWindow inherits Window {
         if GlobalState.page == ActivePage.SysInfoPage: SysInfoPage { }
         if GlobalState.page == ActivePage.LicensesPage: LicensesPage { }
         if GlobalState.page == ActivePage.TailscalePage: TailscalePage { }
+        if GlobalState.page == ActivePage.AuthPage: AuthPage { }
+        if GlobalState.page == ActivePage.AuthPasswordsPage: AuthPasswordsPage { }
         if GlobalState.page == ActivePage.NetworkSharingPage: NetworkSharingPage { }
     }
     if runtime-status == RuntimeStatus.Starting: StartingPage { }
