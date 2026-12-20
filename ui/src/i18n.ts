@@ -19,6 +19,11 @@ const lngDetector = new LanguageDetector(null, {
   lookupLocalStorage: LOCAL_STORAGE_I18N_KEY,
 });
 
+// Register before init so font selection follows the first resolved language too.
+i18n.on("languageChanged", () => {
+  document.documentElement.lang = i18n.resolvedLanguage ?? "en";
+});
+
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
   .use(lngDetector)
