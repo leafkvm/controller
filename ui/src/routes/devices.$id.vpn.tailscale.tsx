@@ -12,6 +12,8 @@ import { Button } from "@components/Button";
 import Modal, { ModalCloseButton } from "@components/Modal";
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
 import CopyButton from "@components/CopyButton";
+import { TailscaleLoginDialog } from "@components/TailscaleLoginDialog";
+import { customLoginServer } from "@/lib/tailscale";
 
 import { SettingsItem } from "./devices.$id.settings";
 
@@ -42,6 +44,7 @@ interface TailscaleStatus {
 interface TailscalePrefs {
   RouteAll: boolean; // --accept-routes
   CorpDNS: boolean; // --accept-dns
+  ControlURL?: string; // the login server ("" or Tailscale's own when official)
 }
 
 const PREF_FLAGS = [
@@ -224,6 +227,7 @@ export default function TailscaleSettings() {
   } = useTailscaleCommandStore();
 
   const [commandDialogOpen, setCommandDialogOpen] = useState(false);
+  const [loginDialogOpen, setLoginDialogOpen] = useState(false);
   const [enabling, setEnabling] = useState(false);
 
   const navigateToVpnInstaller = useCallback(
@@ -341,6 +345,7 @@ export default function TailscaleSettings() {
 
   const loginName = getCurrentUserLoginName();
   const isLoggedIn = status?.Self?.UserID ? true : false;
+  const loginServer = customLoginServer(prefs?.ControlURL);
 
   const handleUp = useCallback(() => {
     runTailscaleCommand(["up"]);
@@ -376,7 +381,15 @@ export default function TailscaleSettings() {
             `status`, which is null whenever it is not running — including
             while Tailscale is switched off. */}
         <div className="flex items-center gap-2">
-          {(status?.BackendState === "Stopped" || status?.BackendState === "NeedsLogin") && (
+          {status?.BackendState === "NeedsLogin" && (
+            <Button
+              size="SM"
+              theme="primary"
+              text={t("SettingsVpn.Login")}
+              onClick={() => setLoginDialogOpen(true)}
+            />
+          )}
+          {status?.BackendState === "Stopped" && (
             <Button size="SM" theme="primary" text={t("SettingsVpn.Up")} onClick={handleUp} />
           )}
           {status?.BackendState === "Running" && (
@@ -493,6 +506,19 @@ export default function TailscaleSettings() {
               <SettingsItem title={t("SettingsVpn.User")} description={loginName} />
             )}
 
+            {prefs && (
+              <SettingsItem
+                title={t("SettingsVpn.LoginServer.Title")}
+                description={
+                  loginServer ? (
+                    <span className="break-all">{loginServer}</span>
+                  ) : (
+                    t("SettingsVpn.LoginServer.Official")
+                  )
+                }
+              />
+            )}
+
             {status.Self?.KeyExpiry && (
               <SettingsItem
                 title={t("SettingsVpn.KeyExpiry")}
@@ -560,6 +586,14 @@ export default function TailscaleSettings() {
           </div>
         </>
       )}
+
+      <TailscaleLoginDialog
+        open={loginDialogOpen}
+        currentServer={loginServer}
+        prefs={prefs && { acceptRoutes: prefs.RouteAll, acceptDns: prefs.CorpDNS }}
+        onClose={() => setLoginDialogOpen(false)}
+        onLogin={runTailscaleCommand}
+      />
 
       {/* Tailscale Command Dialog */}
       <TailscaleCommandDialog
