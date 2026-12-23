@@ -3,7 +3,7 @@
 
 import { Button, Palette } from "std-widgets.slint";
 import { CornerButton, CornerButtonText } from "corner-button.slint";
-import { ChoicePopup, ConfirmPopup } from "editor-popup.slint";
+import { ChoicePopup, ConfirmPopup, TextEditPopup } from "editor-popup.slint";
 import {
   GlobalState,
   ActivePage,
@@ -233,6 +233,41 @@ export component TailscalePage inherits Rectangle {
     accepted(choice) => {
       root.show-settings = false;
       RemoteAccessStatus.tailscale-start-install(choice);
+    }
+  }
+
+  // Logging in: Tailscale's own server, or another one such as Headscale.
+  login-server-popup := ChoicePopup {
+    x: 40px;
+    y: 50px;
+    width: 240px;
+    title: @tr("Login Server");
+    choices: [
+      { value: "official", text: @tr("Official Server") },
+      { value: "alternative", text: @tr("Alternative Server") },
+    ];
+    value: root.ts.login-server != "" ? "alternative" : "official";
+    accepted(choice) => {
+      if choice == "alternative" {
+        server-editor.show();
+      } else {
+        RemoteAccessStatus.tailscale-login("");
+      }
+    }
+  }
+
+  // A new instance on every show(): it opens with the server in use, if
+  // it is not the official one.
+  server-editor := TextEditPopup {
+    text: root.ts.login-server;
+    placeholder: "https://headscale.example.com";
+    validate(text) => {
+      return RemoteAccessStatus.tailscale-check-server(text) == "" ? ""
+        : RemoteAccessStatus.tailscale-check-server(text) == "empty" ? @tr("Enter the server address")
+        : @tr("Not a valid server address");
+    }
+    accepted(text) => {
+      RemoteAccessStatus.tailscale-login(text);
     }
   }
 
@@ -567,9 +602,11 @@ export component TailscalePage inherits Rectangle {
         is_ok: true;
         placeholder: root.ts.status == "NeedsLogin" ? @tr("Tap to log in") : @tr("N/A");
         value: root.ts.username;
+        // The server it logged in to, when not Tailscale's own.
+        secondary-value: root.logged-in ? root.ts.login-server-host : "";
         clicked => {
           if root.ts.status == "NeedsLogin" {
-            RemoteAccessStatus.tailscale-login();
+            login-server-popup.show();
           } else if root.logged-in {
             logout-confirm.show();
           }

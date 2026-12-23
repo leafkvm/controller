@@ -1494,3 +1494,23 @@ msgstr "No login method enabled"
 msgctxt "PasswordRow"
 msgid "Saving…"
 msgstr "Saving…"
+
+msgctxt "TailscalePage"
+msgid "Login Server"
+msgstr "Login Server"
+
+msgctxt "TailscalePage"
+msgid "Official Server"
+msgstr "Official Server"
+
+msgctxt "TailscalePage"
+msgid "Alternative Server"
+msgstr "Alternative Server"
+
+msgctxt "TailscalePage"
+msgid "Enter the server address"
+msgstr "Enter the server address"
+
+msgctxt "TailscalePage"
+msgid "Not a valid server address"
+msgstr "Not a valid server address"

@@ -1494,3 +1494,23 @@ msgstr "未启用任何登录方式"
 msgctxt "PasswordRow"
 msgid "Saving…"
 msgstr "正在保存…"
+
+msgctxt "TailscalePage"
+msgid "Login Server"
+msgstr "登录服务器"
+
+msgctxt "TailscalePage"
+msgid "Official Server"
+msgstr "官方服务器"
+
+msgctxt "TailscalePage"
+msgid "Alternative Server"
+msgstr "自定义服务器"
+
+msgctxt "TailscalePage"
+msgid "Enter the server address"
+msgstr "请输入服务器地址"
+
+msgctxt "TailscalePage"
+msgid "Not a valid server address"
+msgstr "服务器地址无效"

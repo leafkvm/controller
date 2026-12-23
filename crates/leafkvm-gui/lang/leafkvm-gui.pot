@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: leafkvm-gui VERSION\n"
-"POT-Creation-Date: 2026-12-19 19:32+0000\n"
+"POT-Creation-Date: 2026-12-23 18:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -516,178 +516,178 @@ msgctxt "EthernetPage"
 msgid "Tap right-top corner to config"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:279
+#: crates/leafkvm-gui/ui/global-state.slint:283
 msgctxt "VideoStatus"
 msgid "No EDID"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:281
+#: crates/leafkvm-gui/ui/global-state.slint:285
 msgctxt "VideoStatus"
 msgid "No signal"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:283
+#: crates/leafkvm-gui/ui/global-state.slint:287
 msgctxt "VideoStatus"
 msgid "Detecting"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:285
+#: crates/leafkvm-gui/ui/global-state.slint:289
 msgctxt "VideoStatus"
 msgid "Unstable signal"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:287
+#: crates/leafkvm-gui/ui/global-state.slint:291
 msgctxt "VideoStatus"
 msgid "Unsupported mode"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:289
+#: crates/leafkvm-gui/ui/global-state.slint:293
 msgctxt "VideoStatus"
 msgid "Not connected"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:300
+#: crates/leafkvm-gui/ui/global-state.slint:304
 msgctxt "UsbStatus"
 msgid "Not attached"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:301
+#: crates/leafkvm-gui/ui/global-state.slint:305
 msgctxt "UsbStatus"
 msgid "Attached"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:302
+#: crates/leafkvm-gui/ui/global-state.slint:306
 msgctxt "UsbStatus"
 msgid "Powered"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:303
+#: crates/leafkvm-gui/ui/global-state.slint:307
 msgctxt "UsbStatus"
 msgid "Reconnecting"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:304
+#: crates/leafkvm-gui/ui/global-state.slint:308
 msgctxt "UsbStatus"
 msgid "Unauthenticated"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:305
+#: crates/leafkvm-gui/ui/global-state.slint:309
 msgctxt "UsbStatus"
 msgid "Default"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:306
+#: crates/leafkvm-gui/ui/global-state.slint:310
 msgctxt "UsbStatus"
 msgid "Addressed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:307
+#: crates/leafkvm-gui/ui/global-state.slint:311
 msgctxt "UsbStatus"
 msgid "Configured"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:308
+#: crates/leafkvm-gui/ui/global-state.slint:312
 msgctxt "UsbStatus"
 msgid "Suspended"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:309
+#: crates/leafkvm-gui/ui/global-state.slint:313
 msgctxt "UsbStatus"
 msgid "Closed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:361
+#: crates/leafkvm-gui/ui/global-state.slint:365
 msgctxt "RemoteAccessStatus"
 msgid "Connected"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:362
+#: crates/leafkvm-gui/ui/global-state.slint:366
 msgctxt "RemoteAccessStatus"
 msgid "Disconnected"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:363
+#: crates/leafkvm-gui/ui/global-state.slint:367
 msgctxt "RemoteAccessStatus"
 msgid "Needs login"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:364
+#: crates/leafkvm-gui/ui/global-state.slint:368
 msgctxt "RemoteAccessStatus"
 msgid "Needs approval"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:365
+#: crates/leafkvm-gui/ui/global-state.slint:369
 msgctxt "RemoteAccessStatus"
 msgid "Starting"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:366
+#: crates/leafkvm-gui/ui/global-state.slint:370
 msgctxt "RemoteAccessStatus"
 msgid "Initializing"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:368
+#: crates/leafkvm-gui/ui/global-state.slint:372
 msgctxt "RemoteAccessStatus"
 msgid "Daemon inactive"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:368
+#: crates/leafkvm-gui/ui/global-state.slint:372
 msgctxt "RemoteAccessStatus"
 msgid "Not installed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:370
+#: crates/leafkvm-gui/ui/global-state.slint:374
 msgctxt "RemoteAccessStatus"
 msgid "Unknown"
 msgstr ""
 
 #. Short: the row's name leaves little room ("开放访问" in zh).
-#: crates/leafkvm-gui/ui/global-state.slint:423
+#: crates/leafkvm-gui/ui/global-state.slint:431
 msgctxt "AuthStatus"
 msgid "Open"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:424
+#: crates/leafkvm-gui/ui/global-state.slint:432
 msgctxt "AuthStatus"
 msgid "Saving…"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:425
+#: crates/leafkvm-gui/ui/global-state.slint:433
 msgctxt "AuthStatus"
 msgid "Password"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:426
+#: crates/leafkvm-gui/ui/global-state.slint:434
 msgctxt "AuthStatus"
 msgid "Approval"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:427
+#: crates/leafkvm-gui/ui/global-state.slint:435
 msgctxt "AuthStatus"
 msgid "None"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:430
+#: crates/leafkvm-gui/ui/global-state.slint:438
 msgctxt "AuthStatus"
 msgid "+ Approval"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:532
+#: crates/leafkvm-gui/ui/global-state.slint:540
 msgctxt "MacroStatus"
 msgid "Failed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:533
+#: crates/leafkvm-gui/ui/global-state.slint:541
 msgctxt "MacroStatus"
 msgid "Paused"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:534
+#: crates/leafkvm-gui/ui/global-state.slint:542
 msgctxt "MacroStatus"
 msgid "Running"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/global-state.slint:535
+#: crates/leafkvm-gui/ui/global-state.slint:543
 msgctxt "MacroStatus"
 msgid "Completed"
 msgstr ""
@@ -1331,177 +1331,202 @@ msgctxt "TailscalePage"
 msgid "China Accelerated"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:240
+#: crates/leafkvm-gui/ui/tailscale-page.slint:244
+msgctxt "TailscalePage"
+msgid "Login Server"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:246
+msgctxt "TailscalePage"
+msgid "Official Server"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:247
+msgctxt "TailscalePage"
+msgid "Alternative Server"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:266
+msgctxt "TailscalePage"
+msgid "Enter the server address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:267
+msgctxt "TailscalePage"
+msgid "Not a valid server address"
+msgstr ""
+
+#: crates/leafkvm-gui/ui/tailscale-page.slint:275
 msgctxt "TailscalePage"
 msgid "Log out of Tailscale?"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:241
+#: crates/leafkvm-gui/ui/tailscale-page.slint:276
 msgctxt "TailscalePage"
 msgid "You will need to log in again to reconnect."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:268
+#: crates/leafkvm-gui/ui/tailscale-page.slint:303
 msgctxt "TailscalePage"
 msgid "Tailscale Settings"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:268
+#: crates/leafkvm-gui/ui/tailscale-page.slint:303
 msgctxt "TailscalePage"
 msgid "Tailscale"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:278
-#: crates/leafkvm-gui/ui/tailscale-page.slint:278
+#: crates/leafkvm-gui/ui/tailscale-page.slint:313
+#: crates/leafkvm-gui/ui/tailscale-page.slint:313
 msgctxt "TailscalePage"
 msgid "Service"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:279
+#: crates/leafkvm-gui/ui/tailscale-page.slint:314
 msgctxt "TailscalePage"
 msgid "Enable"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:288
+#: crates/leafkvm-gui/ui/tailscale-page.slint:323
 msgctxt "TailscalePage"
 msgid "Action"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:289
+#: crates/leafkvm-gui/ui/tailscale-page.slint:324
 msgctxt "TailscalePage"
 msgid "Install"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:299
+#: crates/leafkvm-gui/ui/tailscale-page.slint:334
 msgctxt "TailscalePage"
 msgid "Start"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:308
+#: crates/leafkvm-gui/ui/tailscale-page.slint:343
 msgctxt "TailscalePage"
 msgid "Manage"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:309
+#: crates/leafkvm-gui/ui/tailscale-page.slint:344
 msgctxt "TailscalePage"
 msgid "Settings"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:326
+#: crates/leafkvm-gui/ui/tailscale-page.slint:361
 msgctxt "TailscalePage"
 msgid "Downloading Tailscale..."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:327
+#: crates/leafkvm-gui/ui/tailscale-page.slint:362
 msgctxt "TailscalePage"
 msgid "Extracting..."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:328
+#: crates/leafkvm-gui/ui/tailscale-page.slint:363
 msgctxt "TailscalePage"
 msgid "Installing..."
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:336
-#: crates/leafkvm-gui/ui/tailscale-page.slint:336
+#: crates/leafkvm-gui/ui/tailscale-page.slint:371
+#: crates/leafkvm-gui/ui/tailscale-page.slint:371
 msgctxt "TailscalePage"
 msgid "Version {}"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:388
+#: crates/leafkvm-gui/ui/tailscale-page.slint:423
 msgctxt "TailscalePage"
 msgid "Cancel"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:407
+#: crates/leafkvm-gui/ui/tailscale-page.slint:442
 msgctxt "TailscalePage"
 msgid "Service disabled"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:416
+#: crates/leafkvm-gui/ui/tailscale-page.slint:451
 msgctxt "TailscalePage"
 msgid "Tap Enable in the top-right corner"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:436
+#: crates/leafkvm-gui/ui/tailscale-page.slint:471
 msgctxt "TailscalePage"
 msgid "Installation failed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:437
+#: crates/leafkvm-gui/ui/tailscale-page.slint:472
 msgctxt "TailscalePage"
 msgid "Tailscale not installed"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:438
+#: crates/leafkvm-gui/ui/tailscale-page.slint:473
 msgctxt "TailscalePage"
 msgid "Daemon inactive"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:456
+#: crates/leafkvm-gui/ui/tailscale-page.slint:491
 msgctxt "TailscalePage"
 msgid "Tap Install in the top-right corner"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:456
+#: crates/leafkvm-gui/ui/tailscale-page.slint:491
 msgctxt "TailscalePage"
 msgid "Tap Start in the top-right corner"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:474
+#: crates/leafkvm-gui/ui/tailscale-page.slint:509
 msgctxt "TailscalePage"
 msgid "Accept Routes"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:485
+#: crates/leafkvm-gui/ui/tailscale-page.slint:520
 msgctxt "TailscalePage"
 msgid "Accept DNS"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:497
+#: crates/leafkvm-gui/ui/tailscale-page.slint:532
 msgctxt "TailscalePage"
 msgid "Reinstall / Update"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:517
-#: crates/leafkvm-gui/ui/tailscale-page.slint:517
+#: crates/leafkvm-gui/ui/tailscale-page.slint:552
+#: crates/leafkvm-gui/ui/tailscale-page.slint:552
 msgctxt "TailscalePage"
 msgid "Status"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:518
+#: crates/leafkvm-gui/ui/tailscale-page.slint:553
 msgctxt "TailscalePage"
 msgid "Connected"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:518
+#: crates/leafkvm-gui/ui/tailscale-page.slint:553
 msgctxt "TailscalePage"
 msgid "Disconnected"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:543
+#: crates/leafkvm-gui/ui/tailscale-page.slint:578
 msgctxt "TailscalePage"
 msgid "IP"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:545
-#: crates/leafkvm-gui/ui/tailscale-page.slint:545
-#: crates/leafkvm-gui/ui/tailscale-page.slint:545
+#: crates/leafkvm-gui/ui/tailscale-page.slint:580
+#: crates/leafkvm-gui/ui/tailscale-page.slint:580
+#: crates/leafkvm-gui/ui/tailscale-page.slint:580
 msgctxt "TailscalePage"
 msgid "N/A"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:555
+#: crates/leafkvm-gui/ui/tailscale-page.slint:590
 msgctxt "TailscalePage"
 msgid "Hostname"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:566
+#: crates/leafkvm-gui/ui/tailscale-page.slint:601
 msgctxt "TailscalePage"
 msgid "User"
 msgstr ""
 
-#: crates/leafkvm-gui/ui/tailscale-page.slint:568
+#: crates/leafkvm-gui/ui/tailscale-page.slint:603
 msgctxt "TailscalePage"
 msgid "Tap to log in"
 msgstr ""

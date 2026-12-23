@@ -119,6 +119,10 @@ export struct TailscaleStatus {
     has-prefs: bool,
     accept-routes: bool,
     accept-dns: bool,
+    // The coordination server, when not Tailscale's own (e.g. Headscale):
+    // its URL as set, and its host for display. Both "" for the official one.
+    login-server: string,
+    login-server-host: string,
 }
 
 export struct TailscaleInstallState {
@@ -372,7 +376,11 @@ export global RemoteAccessStatus {
     }
 
     callback tailscale-enable-service();
-    callback tailscale-login();
+    // "" logs in to Tailscale's own server, else to this one (as typed:
+    // tailscale-check-server must have accepted it).
+    callback tailscale-login(string);
+    // A typed login server: "" when usable, else "empty" or "invalid".
+    pure callback tailscale-check-server(string) -> string;
     callback tailscale-up();
     callback tailscale-down();
     callback tailscale-logout();
