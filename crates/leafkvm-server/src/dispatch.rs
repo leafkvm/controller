@@ -541,6 +541,20 @@ pub async fn handle(
             ),
             Err(e) => failed(id, "failed to run the tailscale command", &e),
         },
+        // Like run_tailscale_command, with the command chosen here.
+        Req::TailscaleLogin(r) => match crate::vpn::login(r, &state.bus).await {
+            Ok(Ok(pid)) => respond(
+                id,
+                proto::response::Resp::TailscaleLogin(proto::RunTailscaleCommandResponse { pid }),
+            ),
+            Ok(Err(e)) => error(
+                id,
+                Code::InvalidArgument,
+                "invalid login server",
+                e.to_string(),
+            ),
+            Err(e) => failed(id, "failed to log in to Tailscale", &e),
+        },
         Req::TerminateTailscaleCommand(r) => match crate::vpn::terminate(r.pid) {
             Ok(()) => ok(id),
             Err(e) => failed(id, "failed to terminate the tailscale command", &e),

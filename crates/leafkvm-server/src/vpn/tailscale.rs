@@ -24,6 +24,7 @@ use tracing::warn;
 use crate::properties::{Bus, PropertySource, SetError};
 use crate::sys::dbus;
 use crate::vpn::installer::{self, InstallConfig};
+use crate::vpn::login_server::{self, Carried, InvalidLoginServer};
 
 const DIR: &str = "/userdata/tailscale";
 const BIN: &str = "/userdata/tailscale/bin/tailscale";
@@ -263,17 +264,24 @@ async fn read_status() -> proto::TailscaleStatus {
     }
 
     match localapi_get("status").await {
-        Ok(status_json) => proto::TailscaleStatus {
-            daemon_active: true,
-            installed,
-            status_json,
+        Ok(status_json) => {
             // The settings the page offers to change; a failed read only
             // hides them, the status stands on its own.
-            prefs_json: localapi_get("prefs").await.unwrap_or_else(|e| {
+            let prefs_json = localapi_get("prefs").await.unwrap_or_else(|e| {
                 warn!("failed to read the tailscaled prefs: {e:#}");
                 String::new()
-            }),
-        },
+            });
+            let login_server = parse_prefs(&prefs_json)
+                .map(|p| login_server::custom(&p.control_url).to_string())
+                .unwrap_or_default();
+            proto::TailscaleStatus {
+                daemon_active: true,
+                installed,
+                status_json,
+                prefs_json,
+                login_server,
+            }
+        }
         Err(e) => {
             // The unit is up but not answering (still starting, or
             // wedged). Reported as "active with no status" rather than
@@ -287,6 +295,26 @@ async fn read_status() -> proto::TailscaleStatus {
             }
         }
     }
+}
+
+/// The prefs this module acts on, from the localapi `/v0/prefs` body.
+#[derive(Deserialize)]
+struct Prefs {
+    #[serde(rename = "ControlURL", default)]
+    control_url: String,
+    #[serde(rename = "RouteAll", default)]
+    route_all: bool,
+    #[serde(rename = "CorpDNS", default)]
+    corp_dns: bool,
+}
+
+fn parse_prefs(json: &str) -> Option<Prefs> {
+    if json.is_empty() {
+        return None;
+    }
+    serde_json::from_str(json)
+        .inspect_err(|e| warn!("failed to parse the tailscaled prefs: {e}"))
+        .ok()
 }
 
 async fn localapi_get(path: &str) -> eyre::Result<String> {
@@ -395,6 +423,39 @@ pub async fn run_command(req: proto::RunTailscaleCommandRequest, bus: &Bus) -> e
 
 /// SIGTERM a process started by [`run_command`]. The exit still arrives
 /// as an event, so the client learns about it the same way either way.
+/// Log in to `req.login_server` (unset for Tailscale's own), running the
+/// command [`login_server::login_args`] picks for the prefs as they are, as
+/// [`run_command`] does. The outer error is a failure to run it.
+pub async fn login(
+    req: proto::TailscaleLoginRequest,
+    bus: &Bus,
+) -> eyre::Result<Result<u32, InvalidLoginServer>> {
+    let target = match req.login_server.as_deref().map(login_server::parse) {
+        None => String::new(),
+        Some(Ok(target)) => target,
+        Some(Err(e)) => return Ok(Err(e)),
+    };
+    // Unreadable prefs: the daemon is not answering, and the command will
+    // say so better than a guess here.
+    let prefs = match localapi_get("prefs").await {
+        Ok(json) => parse_prefs(&json),
+        Err(e) => {
+            warn!("failed to read the tailscaled prefs before logging in: {e:#}");
+            None
+        }
+    };
+    let current = prefs.as_ref().map_or("", |p| p.control_url.as_str());
+    let carried = prefs.as_ref().map(|p| Carried {
+        accept_routes: p.route_all,
+        accept_dns: p.corp_dns,
+    });
+    let args = login_server::login_args(&target, current, carried);
+    tracing::info!("Tailscale login: tailscale {}", args.join(" "));
+    run_command(proto::RunTailscaleCommandRequest { args }, bus)
+        .await
+        .map(Ok)
+}
+
 pub fn terminate(pid: u32) -> eyre::Result<()> {
     if !SPAWNED.lock().unwrap().contains(&pid) {
         bail!("PID {pid} was not started by this API, or has already exited");

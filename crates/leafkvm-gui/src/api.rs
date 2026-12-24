@@ -220,11 +220,34 @@ pub async fn request(req: Req) -> eyre::Result<Option<Resp>> {
         .map_err(|_| eyre!("api connection task gone"))?;
     let response = rx.await.map_err(|_| eyre!("server connection lost"))?;
     match response.resp {
-        Some(Resp::Error(e)) if e.detail.is_empty() => Err(eyre!("{}", e.message)),
-        Some(Resp::Error(e)) => Err(eyre!("{}: {}", e.message, e.detail)),
+        Some(Resp::Error(e)) => {
+            let text = if e.detail.is_empty() {
+                e.message.clone()
+            } else {
+                format!("{}: {}", e.message, e.detail)
+            };
+            if e.code() == proto::ErrorCode::InvalidArgument {
+                Err(InvalidArgument(text).into())
+            } else {
+                Err(eyre!("{text}"))
+            }
+        }
         resp => Ok(resp),
     }
 }
+
+/// The server refused a request as malformed (ERROR_CODE_INVALID_ARGUMENT):
+/// found with `downcast_ref` on an error from [`request`].
+#[derive(Debug)]
+pub struct InvalidArgument(pub String);
+
+impl std::fmt::Display for InvalidArgument {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for InvalidArgument {}
 
 /// Fire-and-forget request: the only interesting outcome is failure,
 /// which is logged. Most of the server surface is still being ported —
@@ -390,6 +413,21 @@ pub async fn run_tailscale_command(args: Vec<String>) -> eyre::Result<u32> {
         Some(Resp::RunTailscaleCommand(resp)) => Ok(resp.pid),
         other => Err(eyre::eyre!(
             "unexpected run_tailscale_command response: {other:?}"
+        )),
+    }
+}
+
+/// Log in to Tailscale: `login_server` None for its own server, else an
+/// alternative one as typed. Answers with the pid of the command it runs.
+pub async fn tailscale_login(login_server: Option<String>) -> eyre::Result<u32> {
+    match request(Req::TailscaleLogin(proto::TailscaleLoginRequest {
+        login_server,
+    }))
+    .await?
+    {
+        Some(Resp::TailscaleLogin(resp)) => Ok(resp.pid),
+        other => Err(eyre::eyre!(
+            "unexpected tailscale_login response: {other:?}"
         )),
     }
 }

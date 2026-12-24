@@ -35,6 +35,9 @@ message TailscaleStatus {
     string prefs_json = 3;  // raw tailscaled localapi `/v0/prefs`
     // True when both the tailscaled binary and tailscaled.service exist.
     bool installed = 4;
+    // The coordination server in the prefs when it is not Tailscale's own
+    // (e.g. Headscale); empty for the official one or when unknown.
+    string login_server = 5;
 }
 
 // Backed by `/userdata/tailscale/disable` (`ConditionPathExists=!` on
@@ -72,7 +75,19 @@ message RunTailscaleCommandResponse {
     uint32 pid = 1;
 }
 
-// Sends SIGTERM to a process started by `run_tailscale_command`.
+// Logs in to Tailscale's own coordination server or to an alternative one
+// such as Headscale. Answered with the pid of the command it runs, as
+// `run_tailscale_command` is; the login URL is in its output
+// (`Event.tailscale_command_event`).
+message TailscaleLoginRequest {
+    // Unset: Tailscale's own. Set: the alternative server as typed, with
+    // `https://` added when no scheme is given; refused as INVALID_ARGUMENT
+    // when it is not an http(s) address (blank included).
+    optional string login_server = 1;
+}
+
+// Sends SIGTERM to a process started by `run_tailscale_command` or
+// `tailscale_login`.
 message TerminateTailscaleCommandRequest {
     uint32 pid = 1;
 }

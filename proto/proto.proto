@@ -228,6 +228,8 @@ message Request {
         StartOcrInstallRequest start_ocr_install = 55 [(leafkvm.tier) = TIER_FULL];
         CancelOcrInstallRequest cancel_ocr_install = 56 [(leafkvm.tier) = TIER_FULL];
         RemoveOcrModelsRequest remove_ocr_models = 57 [(leafkvm.tier) = TIER_FULL];
+
+        TailscaleLoginRequest tailscale_login = 58 [(leafkvm.tier) = TIER_FULL];
     }
 }
 
@@ -254,6 +256,7 @@ message Response {
         OcrSnapshotResponse ocr_snapshot = 17;
         OcrResponse ocr = 18;
         OcrSnapshotImageResponse ocr_snapshot_image = 19;
+        RunTailscaleCommandResponse tailscale_login = 20;
     }
 }
 

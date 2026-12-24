@@ -242,6 +242,19 @@ pub struct RpcTailscalePrefs {
     pub corp_dns: bool,
 }
 
+// ---- Tailscale login server -------------------------------------------------
+// The server picks the command and checks the address (tailscale_login).
+
+/// Shown instead of the server's message when it refuses the address: the
+/// page words it.
+const INVALID_LOGIN_SERVER: &str = "invalid-login-server";
+
+/// The login server's host, for display.
+fn login_server_host(url: &str) -> &str {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    rest.split(['/', '?', '#']).next().unwrap_or_default()
+}
+
 // ---- slint state update helpers --------------------------------------------
 
 fn update_video_status(update_fn: impl FnOnce(&mut VideoState) + Send + 'static) {
@@ -1090,6 +1103,20 @@ fn tailscale_error_summary(output: &str, exit_code: Option<i32>) -> String {
 }
 
 fn start_tailscale_command(action: &'static str, args: Vec<String>, silent: bool) {
+    start_tailscale(action, silent, api::run_tailscale_command(args));
+}
+
+/// Log in to `server` (None: Tailscale's own); the server picks the command.
+fn start_tailscale_login(server: Option<String>) {
+    start_tailscale("login", false, api::tailscale_login(server));
+}
+
+/// Track the command `start` runs (it answers with the pid).
+fn start_tailscale(
+    action: &'static str,
+    silent: bool,
+    start: impl std::future::Future<Output = eyre::Result<u32>> + Send + 'static,
+) {
     {
         let mut tracker = TAILSCALE_CMD.lock().unwrap();
         if let Some(prev_pid) = tracker.pid.take() {
@@ -1120,7 +1147,7 @@ fn start_tailscale_command(action: &'static str, args: Vec<String>, silent: bool
     }
 
     tokio::spawn(async move {
-        match api::run_tailscale_command(args).await {
+        match start.await {
             Ok(pid) => {
                 let replay = {
                     let mut tracker = TAILSCALE_CMD.lock().unwrap();
@@ -1150,7 +1177,12 @@ fn start_tailscale_command(action: &'static str, args: Vec<String>, silent: bool
                     tracker.early_events.clear();
                 }
                 error!("tailscale {action} failed to start: {e}");
-                let err_msg = e.to_string();
+                let err_msg =
+                    if action == "login" && e.downcast_ref::<api::InvalidArgument>().is_some() {
+                        INVALID_LOGIN_SERVER.to_string()
+                    } else {
+                        e.to_string()
+                    };
                 update_remote_access_status(move |cur_state| {
                     cur_state.tailscale_command = TailscaleCommandState {
                         active: true,
@@ -1292,6 +1324,8 @@ fn apply_tailscale_status(status: proto::TailscaleStatus) {
             has_prefs: false,
             accept_routes: false,
             accept_dns: false,
+            login_server: "".into(),
+            login_server_host: "".into(),
         };
         if !status.daemon_active {
             cur_state.tailscale = empty("TailscaleDaemonNotActive");
@@ -1311,6 +1345,7 @@ fn apply_tailscale_status(status: proto::TailscaleStatus) {
             serde_json::from_str(&status.prefs_json).ok()
         };
 
+        let login_server = status.login_server.as_str();
         let tailscale_ips = parsed.tailscale_ips.unwrap_or_default();
         let ip = tailscale_ips
             .iter()
@@ -1357,6 +1392,8 @@ fn apply_tailscale_status(status: proto::TailscaleStatus) {
             has_prefs: prefs.is_some(),
             accept_routes: prefs.as_ref().is_some_and(|p| p.route_all),
             accept_dns: prefs.as_ref().is_some_and(|p| p.corp_dns),
+            login_server: login_server.into(),
+            login_server_host: login_server_host(login_server).into(),
         };
     });
 }
@@ -2348,9 +2385,8 @@ pub fn run_app(control_socket: Option<PathBuf>) -> eyre::Result<()> {
     remote.on_tailscale_enable_service(|| {
         api::set_tailscale_enabled(true);
     });
-    remote.on_tailscale_login(|| {
-        start_tailscale_command("login", vec!["up".into()], false);
-    });
+    remote.on_tailscale_login(|| start_tailscale_login(None));
+    remote.on_tailscale_login_to(|server| start_tailscale_login(Some(server.into())));
     remote.on_tailscale_up(|| {
         start_tailscale_command("up", vec!["up".into()], false);
     });
