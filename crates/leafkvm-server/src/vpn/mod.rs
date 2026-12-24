@@ -22,10 +22,13 @@
 //!
 //! Behind the `device` feature with the rest of the systemd/D-Bus code: this
 //! subsystem is nothing but a systemd unit, a UNIX socket and a
-//! subprocess. Without it the four actions answer "not available".
+//! subprocess. Without it the actions answer "not available".
 
 #[cfg(feature = "device")]
 mod installer;
+// Only `tailscale` uses it; without the device feature it is built for its tests.
+#[cfg_attr(not(feature = "device"), allow(dead_code))]
+mod login_server;
 #[cfg(feature = "device")]
 mod tailscale;
 
@@ -43,7 +46,7 @@ mod real {
     use super::{installer, tailscale};
     use crate::properties::{Bus, PropertySource, Registry};
 
-    pub use super::tailscale::{run_command, start_install, terminate};
+    pub use super::tailscale::{login, run_command, start_install, terminate};
 
     pub async fn cancel_install() -> eyre::Result<()> {
         installer::cancel().await
@@ -109,6 +112,12 @@ mod stub {
         _req: proto::RunTailscaleCommandRequest,
         _bus: &Bus,
     ) -> eyre::Result<u32> {
+        bail!(UNAVAILABLE);
+    }
+    pub async fn login(
+        _req: proto::TailscaleLoginRequest,
+        _bus: &Bus,
+    ) -> eyre::Result<Result<u32, super::login_server::InvalidLoginServer>> {
         bail!(UNAVAILABLE);
     }
     pub fn terminate(_pid: u32) -> eyre::Result<()> {

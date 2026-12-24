@@ -210,7 +210,7 @@ export component TailscalePage inherits Rectangle {
   login-popup := TailscaleLoginPopup {
     has-qr: root.cmd.login-url != "";
     image-source: root.cmd.login-qrcode;
-    error-text: root.cmd.error;
+    error-text: root.cmd.error == "invalid-login-server" ? @tr("Not a valid server address") : root.cmd.error;
     dismissed => {
       if root.cmd.running {
         RemoteAccessStatus.tailscale-cancel-command();
@@ -251,7 +251,7 @@ export component TailscalePage inherits Rectangle {
       if choice == "alternative" {
         server-editor.show();
       } else {
-        RemoteAccessStatus.tailscale-login("");
+        RemoteAccessStatus.tailscale-login();
       }
     }
   }
@@ -261,13 +261,12 @@ export component TailscalePage inherits Rectangle {
   server-editor := TextEditPopup {
     text: root.ts.login-server;
     placeholder: "https://headscale.example.com";
+    // The device checks the rest, and says so in the login popup.
     validate(text) => {
-      return RemoteAccessStatus.tailscale-check-server(text) == "" ? ""
-        : RemoteAccessStatus.tailscale-check-server(text) == "empty" ? @tr("Enter the server address")
-        : @tr("Not a valid server address");
+      return text == "" ? @tr("Enter the server address") : "";
     }
     accepted(text) => {
-      RemoteAccessStatus.tailscale-login(text);
+      RemoteAccessStatus.tailscale-login-to(text);
     }
   }
 

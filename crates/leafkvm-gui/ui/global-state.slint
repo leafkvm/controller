@@ -376,11 +376,10 @@ export global RemoteAccessStatus {
     }
 
     callback tailscale-enable-service();
-    // "" logs in to Tailscale's own server, else to this one (as typed:
-    // tailscale-check-server must have accepted it).
-    callback tailscale-login(string);
-    // A typed login server: "" when usable, else "empty" or "invalid".
-    pure callback tailscale-check-server(string) -> string;
+    // Log in to Tailscale's own server, or to an alternative one as typed
+    // (the server checks it).
+    callback tailscale-login();
+    callback tailscale-login-to(string);
     callback tailscale-up();
     callback tailscale-down();
     callback tailscale-logout();

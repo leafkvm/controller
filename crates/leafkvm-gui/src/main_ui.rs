@@ -240,88 +240,19 @@ pub struct RpcTailscalePrefs {
     pub route_all: bool,
     #[serde(rename = "CorpDNS", default)]
     pub corp_dns: bool,
-    #[serde(rename = "ControlURL", default)]
-    pub control_url: String,
 }
 
 // ---- Tailscale login server -------------------------------------------------
+// The server picks the command and checks the address (tailscale_login).
 
-/// Tailscale's own coordination server, the CLI's default.
-const TAILSCALE_LOGIN_SERVER: &str = "https://controlplane.tailscale.com";
-
-/// A login server as typed: trimmed, `https://` when no scheme is given,
-/// no trailing slash. Errors are "empty" or "invalid", which the page words.
-fn normalize_login_server(input: &str) -> Result<String, &'static str> {
-    let input = input.trim();
-    if input.is_empty() {
-        return Err("empty");
-    }
-    let url = if input.contains("://") {
-        input.to_string()
-    } else {
-        format!("https://{input}")
-    };
-    let rest = url
-        .strip_prefix("https://")
-        .or_else(|| url.strip_prefix("http://"))
-        .ok_or("invalid")?;
-    let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if host.is_empty() || host.starts_with(':') || url.contains(char::is_whitespace) {
-        return Err("invalid");
-    }
-    Ok(url.trim_end_matches('/').to_string())
-}
-
-/// Whether two login servers are the same; "" is the official one, and
-/// login.tailscale.com is another name for it.
-fn same_login_server(a: &str, b: &str) -> bool {
-    let canonical = |url: &str| {
-        let url = url.trim_end_matches('/').to_ascii_lowercase();
-        match url.as_str() {
-            "" | "https://login.tailscale.com" => TAILSCALE_LOGIN_SERVER.to_string(),
-            _ => url,
-        }
-    };
-    canonical(a) == canonical(b)
-}
-
-/// The prefs' login server when it is not the official one, else "".
-fn custom_login_server(control_url: &str) -> &str {
-    if same_login_server(control_url, "") {
-        ""
-    } else {
-        control_url
-    }
-}
+/// Shown instead of the server's message when it refuses the address: the
+/// page words it.
+const INVALID_LOGIN_SERVER: &str = "invalid-login-server";
 
 /// The login server's host, for display.
 fn login_server_host(url: &str) -> &str {
     let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
     rest.split(['/', '?', '#']).next().unwrap_or_default()
-}
-
-/// The command that logs in to `target` ("" for the official server).
-/// Logging in to the official server while it is the one in use stays a
-/// plain `tailscale up`, which keeps every setting. Anything else takes
-/// `tailscale login`: `tailscale up` refuses while any setting differs from
-/// its default (a custom server included) unless all of them are repeated,
-/// whereas `login` starts from a fresh profile. That resets Accept Routes
-/// and Accept DNS, so they are carried over by hand.
-fn tailscale_login_args(target: &str, current: &str, prefs: Option<(bool, bool)>) -> Vec<String> {
-    if same_login_server(target, "") && same_login_server(current, "") {
-        return vec!["up".into()];
-    }
-    let target = if target.is_empty() {
-        TAILSCALE_LOGIN_SERVER
-    } else {
-        target
-    };
-    let mut args = vec!["login".into(), format!("--login-server={target}")];
-    if let Some((accept_routes, accept_dns)) = prefs {
-        args.push(format!("--accept-routes={accept_routes}"));
-        args.push(format!("--accept-dns={accept_dns}"));
-    }
-    args
 }
 
 // ---- slint state update helpers --------------------------------------------
@@ -1172,6 +1103,20 @@ fn tailscale_error_summary(output: &str, exit_code: Option<i32>) -> String {
 }
 
 fn start_tailscale_command(action: &'static str, args: Vec<String>, silent: bool) {
+    start_tailscale(action, silent, api::run_tailscale_command(args));
+}
+
+/// Log in to `server` (None: Tailscale's own); the server picks the command.
+fn start_tailscale_login(server: Option<String>) {
+    start_tailscale("login", false, api::tailscale_login(server));
+}
+
+/// Track the command `start` runs (it answers with the pid).
+fn start_tailscale(
+    action: &'static str,
+    silent: bool,
+    start: impl std::future::Future<Output = eyre::Result<u32>> + Send + 'static,
+) {
     {
         let mut tracker = TAILSCALE_CMD.lock().unwrap();
         if let Some(prev_pid) = tracker.pid.take() {
@@ -1202,7 +1147,7 @@ fn start_tailscale_command(action: &'static str, args: Vec<String>, silent: bool
     }
 
     tokio::spawn(async move {
-        match api::run_tailscale_command(args).await {
+        match start.await {
             Ok(pid) => {
                 let replay = {
                     let mut tracker = TAILSCALE_CMD.lock().unwrap();
@@ -1232,7 +1177,12 @@ fn start_tailscale_command(action: &'static str, args: Vec<String>, silent: bool
                     tracker.early_events.clear();
                 }
                 error!("tailscale {action} failed to start: {e}");
-                let err_msg = e.to_string();
+                let err_msg =
+                    if action == "login" && e.downcast_ref::<api::InvalidArgument>().is_some() {
+                        INVALID_LOGIN_SERVER.to_string()
+                    } else {
+                        e.to_string()
+                    };
                 update_remote_access_status(move |cur_state| {
                     cur_state.tailscale_command = TailscaleCommandState {
                         active: true,
@@ -1395,9 +1345,7 @@ fn apply_tailscale_status(status: proto::TailscaleStatus) {
             serde_json::from_str(&status.prefs_json).ok()
         };
 
-        let login_server = prefs
-            .as_ref()
-            .map_or("", |p| custom_login_server(&p.control_url));
+        let login_server = status.login_server.as_str();
         let tailscale_ips = parsed.tailscale_ips.unwrap_or_default();
         let ip = tailscale_ips
             .iter()
@@ -2437,33 +2385,8 @@ pub fn run_app(control_socket: Option<PathBuf>) -> eyre::Result<()> {
     remote.on_tailscale_enable_service(|| {
         api::set_tailscale_enabled(true);
     });
-    remote.on_tailscale_login({
-        let ui = ui.as_weak();
-        move |server| {
-            let Some(ui) = ui.upgrade() else {
-                return;
-            };
-            let target = if server.is_empty() {
-                String::new()
-            } else {
-                match normalize_login_server(&server) {
-                    Ok(url) => url,
-                    Err(e) => {
-                        warn!("Tailscale login server {server:?} not used: {e}");
-                        return;
-                    }
-                }
-            };
-            let ts = ui.global::<RemoteAccessStatus>().get_remote().tailscale;
-            let prefs = ts.has_prefs.then_some((ts.accept_routes, ts.accept_dns));
-            let args = tailscale_login_args(&target, &ts.login_server, prefs);
-            start_tailscale_command("login", args, false);
-        }
-    });
-    remote.on_tailscale_check_server(|server| match normalize_login_server(&server) {
-        Ok(_) => "".into(),
-        Err(e) => e.into(),
-    });
+    remote.on_tailscale_login(|| start_tailscale_login(None));
+    remote.on_tailscale_login_to(|server| start_tailscale_login(Some(server.into())));
     remote.on_tailscale_up(|| {
         start_tailscale_command("up", vec!["up".into()], false);
     });
@@ -2636,77 +2559,4 @@ fn load_license_lines() -> Vec<slint::SharedString> {
         }
     }
     out
-}
-
-#[cfg(test)]
-mod tailscale_login_tests {
-    use super::*;
-
-    #[test]
-    fn typed_servers_are_normalized() {
-        assert_eq!(
-            normalize_login_server(" hs.example.com/ "),
-            Ok("https://hs.example.com".into())
-        );
-        assert_eq!(
-            normalize_login_server("http://10.0.0.2:8080"),
-            Ok("http://10.0.0.2:8080".into())
-        );
-        assert_eq!(
-            normalize_login_server("https://hs.example.com/base/"),
-            Ok("https://hs.example.com/base".into())
-        );
-        assert_eq!(normalize_login_server("  "), Err("empty"));
-        assert_eq!(
-            normalize_login_server("ftp://hs.example.com"),
-            Err("invalid")
-        );
-        assert_eq!(normalize_login_server("https://"), Err("invalid"));
-        assert_eq!(normalize_login_server("https://:443"), Err("invalid"));
-        assert_eq!(normalize_login_server("hs.example .com"), Err("invalid"));
-    }
-
-    #[test]
-    fn official_server_names() {
-        assert_eq!(custom_login_server(""), "");
-        assert_eq!(
-            custom_login_server("https://controlplane.tailscale.com"),
-            ""
-        );
-        assert_eq!(custom_login_server("https://login.tailscale.com/"), "");
-        assert_eq!(
-            custom_login_server("https://hs.example.com"),
-            "https://hs.example.com"
-        );
-        assert_eq!(
-            login_server_host("https://hs.example.com:8443/base"),
-            "hs.example.com:8443"
-        );
-    }
-
-    #[test]
-    fn official_keeps_up_custom_logs_in() {
-        assert_eq!(tailscale_login_args("", "", Some((true, false))), ["up"]);
-        assert_eq!(
-            tailscale_login_args("https://login.tailscale.com/", "", None),
-            ["up"]
-        );
-        assert_eq!(
-            tailscale_login_args("https://hs.example.com", "https://hs.example.com", None),
-            ["login", "--login-server=https://hs.example.com"]
-        );
-        assert_eq!(
-            tailscale_login_args("https://hs.example.com", "", Some((true, false))),
-            [
-                "login",
-                "--login-server=https://hs.example.com",
-                "--accept-routes=true",
-                "--accept-dns=false"
-            ]
-        );
-        assert_eq!(
-            tailscale_login_args("", "https://hs.example.com", None),
-            ["login", "--login-server=https://controlplane.tailscale.com"]
-        );
-    }
 }

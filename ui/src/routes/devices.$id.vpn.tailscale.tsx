@@ -13,7 +13,7 @@ import Modal, { ModalCloseButton } from "@components/Modal";
 import { useDeviceUiNavigation } from "@/hooks/useAppNavigation";
 import CopyButton from "@components/CopyButton";
 import { TailscaleLoginDialog } from "@components/TailscaleLoginDialog";
-import { customLoginServer } from "@/lib/tailscale";
+import { ErrorCode } from "@/api/gen/common_pb";
 
 import { SettingsItem } from "./devices.$id.settings";
 
@@ -44,7 +44,6 @@ interface TailscaleStatus {
 interface TailscalePrefs {
   RouteAll: boolean; // --accept-routes
   CorpDNS: boolean; // --accept-dns
-  ControlURL?: string; // the login server ("" or Tailscale's own when official)
 }
 
 const PREF_FLAGS = [
@@ -345,7 +344,24 @@ export default function TailscaleSettings() {
 
   const loginName = getCurrentUserLoginName();
   const isLoggedIn = status?.Self?.UserID ? true : false;
-  const loginServer = customLoginServer(prefs?.ControlURL);
+  // The alternative server in use, as the device reports it; "" = official.
+  const loginServer = tailscaleStatus?.loginServer ?? "";
+
+  const login = useCallback(
+    async (server: string | undefined) => {
+      resetCommand();
+      const outcome = await requestValue(
+        { case: "tailscaleLogin", value: { loginServer: server } },
+        "tailscaleLogin",
+        { handles: [ErrorCode.INVALID_ARGUMENT] },
+      );
+      if (!outcome.ok) return outcome.code === ErrorCode.INVALID_ARGUMENT ? "invalid" : "failed";
+      setCommandDialogOpen(true);
+      startCommand(outcome.value.pid);
+      return null;
+    },
+    [resetCommand, startCommand],
+  );
 
   const handleUp = useCallback(() => {
     runTailscaleCommand(["up"]);
@@ -590,9 +606,8 @@ export default function TailscaleSettings() {
       <TailscaleLoginDialog
         open={loginDialogOpen}
         currentServer={loginServer}
-        prefs={prefs && { acceptRoutes: prefs.RouteAll, acceptDns: prefs.CorpDNS }}
         onClose={() => setLoginDialogOpen(false)}
-        onLogin={runTailscaleCommand}
+        onLogin={login}
       />
 
       {/* Tailscale Command Dialog */}

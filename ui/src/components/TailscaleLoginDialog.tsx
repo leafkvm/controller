@@ -8,17 +8,18 @@ import { Button } from "@/components/Button";
 import { InputFieldWithLabel } from "@/components/InputField";
 import Modal, { ModalCloseButton } from "@/components/Modal";
 import { OptionCard } from "@/components/OptionCard";
-import { normalizeLoginServer, tailscaleLoginArgs } from "@/lib/tailscale";
 
 interface TailscaleLoginDialogProps {
   open: boolean;
-  /** The login server in the prefs when it is not the official one, else "". */
+  /** The alternative server in use (TailscaleStatus.login_server), or "". */
   currentServer: string;
-  /** Accept Routes and Accept DNS, carried over to a fresh profile. */
-  prefs?: { acceptRoutes: boolean; acceptDns: boolean };
   onClose: () => void;
-  /** Runs `tailscale <args>`; its output shows the login link. */
-  onLogin: (args: string[]) => void;
+  /**
+   * Logs in (`tailscale_login`): `server` undefined for Tailscale's own.
+   * Resolves to "invalid" when the device refuses the address, "failed" on
+   * another error (already notified), null once the command runs.
+   */
+  onLogin: (server: string | undefined) => Promise<"invalid" | "failed" | null>;
 }
 
 /**
@@ -39,33 +40,25 @@ export function TailscaleLoginDialog({ open, onClose, ...form }: TailscaleLoginD
 }
 
 // Mounted anew each time the dialog opens, starting from the server in use.
-function LoginForm({
-  currentServer,
-  prefs,
-  onClose,
-  onLogin,
-}: Omit<TailscaleLoginDialogProps, "open">) {
+function LoginForm({ currentServer, onClose, onLogin }: Omit<TailscaleLoginDialogProps, "open">) {
   const { t } = useTranslation();
   const [alternative, setAlternative] = useState(currentServer !== "");
   const [address, setAddress] = useState(currentServer);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const submit = () => {
-    let target = "";
-    if (alternative) {
-      const server = normalizeLoginServer(address);
-      if ("error" in server) {
-        setError(
-          server.error === "empty"
-            ? t("SettingsVpn.LoginServer.EnterAddress")
-            : t("SettingsVpn.LoginServer.InvalidAddress"),
-        );
-        return;
-      }
-      target = server.url;
+  // The device checks the address; only a blank one is caught here.
+  const submit = async () => {
+    if (busy) return;
+    if (alternative && address.trim() === "") {
+      setError(t("SettingsVpn.LoginServer.EnterAddress"));
+      return;
     }
-    onLogin(tailscaleLoginArgs(target, currentServer, prefs));
-    onClose();
+    setBusy(true);
+    const result = await onLogin(alternative ? address : undefined);
+    setBusy(false);
+    if (result === "invalid") setError(t("SettingsVpn.LoginServer.InvalidAddress"));
+    else if (result === null) onClose();
   };
 
   return (
@@ -73,7 +66,7 @@ function LoginForm({
       className="space-y-4"
       onSubmit={event => {
         event.preventDefault();
-        submit();
+        void submit();
       }}
     >
       <h2 className="pr-8 text-lg font-bold leading-tight text-black dark:text-white">
@@ -119,7 +112,13 @@ function LoginForm({
       </p>
       <div className="flex justify-end gap-x-2">
         <Button size="SM" theme="light" text={t("SettingsVpn.Cancel")} onClick={onClose} />
-        <Button type="submit" size="SM" theme="primary" text={t("SettingsVpn.Login")} />
+        <Button
+          type="submit"
+          size="SM"
+          theme="primary"
+          text={t("SettingsVpn.Login")}
+          loading={busy}
+        />
       </div>
     </form>
   );
